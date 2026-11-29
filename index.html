@@ -1059,6 +1059,10 @@
       border-color: #9B8B77;
       box-shadow: 0 0 0 3px rgba(89,70,56,.08);
     }
+    .product-pack-toggle { display:flex; align-items:flex-start; gap:9px; padding:10px 11px; border:1px solid var(--border); border-radius:11px; background:#fff; cursor:pointer; }
+    .product-pack-toggle input { width:17px; height:17px; flex:none; margin:2px 0 0; accent-color:var(--primary); }
+    .product-pack-toggle strong { display:block; color:var(--primary); font-size:12.5px; }
+    .product-pack-toggle small { display:block; margin-top:2px; color:var(--muted); font-size:11.5px; line-height:1.4; }
     .pill {
       background: #fff;
       border-color: var(--border);
@@ -1703,11 +1707,12 @@
         <input type="hidden" id="prodId" />
 
         <div class="form-group">
-          <label for="prodType">Phân loại cách bán *</label>
+          <label for="prodType">Loại sản phẩm *</label>
           <select id="prodType" class="select" onchange="toggleProductTypeFields()">
-            <option value="paper">Giấy / Bao thư (Tính tồn kho theo tờ/bao, có bán theo gói &amp; bán lẻ)</option>
+            <option value="paper">Giấy / Bao thư (tồn kho theo tờ/bao; bán lẻ, có thể bật thêm bán theo gói)</option>
             <option value="item">Bộ kit / Sổ tay / Dụng cụ (Bán trực tiếp theo từng cái/bộ)</option>
           </select>
+          <div style="margin-top:3px; color:var(--muted); font-size:11.5px; line-height:1.4;">Mặc định là giấy/bao thư; chỉ đổi loại nếu đang thêm bộ kit, sổ tay hoặc dụng cụ.</div>
         </div>
 
         <div class="grid-2">
@@ -1737,20 +1742,25 @@
           </div>
         </div>
 
-        <div id="paperPackSection" style="background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:8px;">
-          <div style="font-size:12px; font-weight:700; color:var(--primary);">Cấu hình bán theo gói &amp; bán lẻ</div>
+        <label class="product-pack-toggle" id="paperPackToggleGroup" for="prodHasPack">
+          <input type="checkbox" id="prodHasPack" onchange="toggleProductTypeFields()" />
+          <span><strong>Sản phẩm này có bán theo gói</strong><small>Mặc định chỉ bán theo đơn vị tính bên dưới. Tích chọn nếu cần thêm quy cách và giá gói.</small></span>
+        </label>
+
+        <div id="paperPackSection" style="background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:10px; display:none; flex-direction:column; gap:8px;">
+          <div style="font-size:12px; font-weight:700; color:var(--primary);">Thông tin bán theo gói</div>
           <div class="grid-3">
             <div class="form-group">
-              <label for="prodPackUnit">Tên đơn vị gói</label>
+              <label for="prodPackUnit">Tên đơn vị gói *</label>
               <input type="text" id="prodPackUnit" class="input" placeholder="gói / xấp / túi" />
             </div>
             <div class="form-group">
-              <label for="prodPackSize">Số lượng / 1 gói</label>
-              <input type="number" id="prodPackSize" min="1" class="input" value="10" />
+              <label for="prodPackSize">Số lượng / 1 gói *</label>
+              <input type="number" id="prodPackSize" min="2" class="input" value="10" />
             </div>
             <div class="form-group">
-              <label for="prodPackPrice">Giá bán 1 gói (VNĐ)</label>
-              <input type="number" id="prodPackPrice" min="0" class="input" value="0" />
+              <label for="prodPackPrice">Giá bán 1 gói (VNĐ) *</label>
+              <input type="number" id="prodPackPrice" min="1" class="input" value="0" />
             </div>
           </div>
         </div>
@@ -4400,7 +4410,15 @@
 
     function toggleProductTypeFields() {
       const isItem = document.getElementById("prodType").value === "item";
-      document.getElementById("paperPackSection").style.display = isItem ? "none" : "flex";
+      const packToggleGroup = document.getElementById("paperPackToggleGroup");
+      const packToggle = document.getElementById("prodHasPack");
+      const hasPack = !isItem && Boolean(packToggle && packToggle.checked);
+      if (packToggleGroup) packToggleGroup.style.display = isItem ? "none" : "flex";
+      document.getElementById("paperPackSection").style.display = hasPack ? "flex" : "none";
+      ["prodPackUnit", "prodPackSize", "prodPackPrice"].forEach(id => {
+        const field = document.getElementById(id);
+        if (field) field.required = hasPack;
+      });
       document.getElementById("unsizedGroup").style.display = isItem ? "none" : "flex";
       document.getElementById("lblUnitPrice").textContent = isItem
         ? "Giá bán 1 sản phẩm (VNĐ) *"
@@ -4490,6 +4508,7 @@
       document.getElementById("prodPackUnit").value = p ? (p.packUnit || "gói") : "gói";
       document.getElementById("prodPackSize").value = p ? Number(p.packSize || 10) : 10;
       document.getElementById("prodPackPrice").value = p ? Number(p.packPrice || 0) : 0;
+      document.getElementById("prodHasPack").checked = Boolean(p && p.productType !== "item" && Number(p.packSize || 1) > 1 && Number(p.packPrice || 0) > 0);
       document.getElementById("prodUnitPrice").value = p ? Number(p.unitPrice || 0) : 0;
       document.getElementById("prodVisible").value = p ? (p.visible ? "true" : "false") : "true";
       document.getElementById("prodSpecs").value = p ? (p.specs || "") : "";
@@ -4519,6 +4538,7 @@
       btn.textContent = "Đang lưu...";
 
       const pType = document.getElementById("prodType").value;
+      const hasPack = pType !== "item" && document.getElementById("prodHasPack").checked;
       const cleanImgs = currentProductImages.map(u => String(u || "").trim()).filter(Boolean);
 
       const productPayload = {
@@ -4529,9 +4549,9 @@
         baseUnit: document.getElementById("prodBaseUnit").value.trim(),
         stock: Number(document.getElementById("prodStock").value || 0),
         unsizedStock: pType === "item" ? 0 : Number(document.getElementById("prodUnsizedStock").value || 0),
-        packUnit: pType === "item" ? "" : document.getElementById("prodPackUnit").value.trim(),
-        packSize: pType === "item" ? 1 : Math.max(1, Number(document.getElementById("prodPackSize").value || 1)),
-        packPrice: pType === "item" ? 0 : Number(document.getElementById("prodPackPrice").value || 0),
+        packUnit: hasPack ? document.getElementById("prodPackUnit").value.trim() : "",
+        packSize: hasPack ? Math.max(2, Number(document.getElementById("prodPackSize").value || 2)) : 1,
+        packPrice: hasPack ? Number(document.getElementById("prodPackPrice").value || 0) : 0,
         unitPrice: Number(document.getElementById("prodUnitPrice").value || 0),
         visible: document.getElementById("prodVisible").value === "true",
         specs: document.getElementById("prodSpecs").value.trim(),
