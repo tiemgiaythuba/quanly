@@ -3081,10 +3081,43 @@
     // -------------------------------------------------------------------------
     // TAB 1: QUẢN LÝ ĐƠN HÀNG & THỐNG KÊ TỐI GIẢN
     // -------------------------------------------------------------------------
-    function extractOrderMonth(createdAtStr) {
-      const m = String(createdAtStr || "").match(/(\d{2})\/(\d{2})\/(\d{4})/);
-      if (!m) return "";
-      return `${m[3]}-${m[2]}`;
+    function orderDateFromId(orderId) {
+      const m = String(orderId || "").match(/^DH(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})/i);
+      if (!m) return null;
+      return {
+        year: 2000 + Number(m[1]), month: Number(m[2]), day: Number(m[3]),
+        hour: Number(m[4]), minute: Number(m[5]), second: Number(m[6])
+      };
+    }
+
+    function extractOrderMonth(createdAtStr, orderId) {
+      const raw = String(createdAtStr || "").trim();
+      const textDate = raw.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+      if (textDate) return `${textDate[3]}-${textDate[2].padStart(2, "0")}`;
+
+      // A Sheets Date serialized as ISO may reflect locale-dependent reinterpretation
+      // of the original dd/MM string; the server-generated DH timestamp is authoritative.
+      const idDate = orderDateFromId(orderId);
+      if (idDate) return `${idDate.year}-${String(idDate.month).padStart(2, "0")}`;
+
+      const ms = parseVnDateMs(raw);
+      if (!ms) return "";
+      const d = new Date(ms + 7 * 3600000);
+      return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+    }
+
+    function formatOrderCreatedAt(createdAtStr, orderId) {
+      const raw = String(createdAtStr || "").trim();
+      if (/^\d{1,2}\/\d{1,2}\/\d{4}/.test(raw)) return raw;
+      const idDate = orderDateFromId(orderId);
+      if (idDate) {
+        const dd = String(idDate.day).padStart(2, "0");
+        const mm = String(idDate.month).padStart(2, "0");
+        const hh = String(idDate.hour).padStart(2, "0");
+        const mi = String(idDate.minute).padStart(2, "0");
+        return `${dd}/${mm}/${idDate.year} ${hh}:${mi}`;
+      }
+      return formatVnDateDisplay(raw) || raw;
     }
 
     function formatMonthLabel(ym) {
@@ -3097,7 +3130,7 @@
       const sel = document.getElementById("orderMonthFilter");
       if (!sel) return;
       const curVal = sel.value;
-      const months = [...new Set(allOrders.map(o => extractOrderMonth(o.createdAt)).filter(Boolean))].sort().reverse();
+      const months = [...new Set(allOrders.map(o => extractOrderMonth(o.createdAt, o.orderId)).filter(Boolean))].sort().reverse();
       sel.innerHTML = `<option value="">Tất cả các tháng</option>` +
         months.map(ym => `<option value="${ym}">${formatMonthLabel(ym)}</option>`).join("");
       if (months.includes(curVal)) sel.value = curVal;
@@ -3303,7 +3336,7 @@
       const searchQ = normalizeText(document.getElementById("orderSearchInput")?.value || "");
       const monthFilter = document.getElementById("orderMonthFilter")?.value || "";
       return allOrders.filter(o => {
-        if (monthFilter && extractOrderMonth(o.createdAt) !== monthFilter) return false;
+        if (monthFilter && extractOrderMonth(o.createdAt, o.orderId) !== monthFilter) return false;
         if (searchQ) {
           const hay = normalizeText(`${o.orderId} ${o.customerName} ${o.phone} ${o.socialHandle} ${o.address} ${o.itemsSummary} ${o.trackingCode} ${o.voucherCode || ""}`);
           if (!hay.includes(searchQ)) return false;
@@ -3446,7 +3479,7 @@
                 <strong style="display:block; color:var(--primary); font-size:14.5px;">#${escapeHtml(o.orderId)}</strong>
                 <div style="font-size:13px; font-weight:700; color:var(--text); margin-top:3px; overflow-wrap:anywhere;">${escapeHtml(o.customerName)}</div>
                 <div style="font-size:13px; font-weight:700; color:var(--primary); margin-top:3px;">Tổng: ${fmtVND(o.total)}</div>
-                <div style="font-size:12px; color:var(--muted);">${escapeHtml(o.createdAt)}</div>
+                <div style="font-size:12px; color:var(--muted);">${escapeHtml(formatOrderCreatedAt(o.createdAt, o.orderId))}</div>
               </div>
               <div style="display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end;">
                 ${hasPreorder ? `<span class="badge badge-warn">Đặt làm 2–3 tuần</span>` : ""}
