@@ -4571,7 +4571,7 @@
             </div>
 
             <div class="item-action-grid ${!isItem && Number(p.unsizedStock || 0) > 0 ? 'has-4' : ''}">
-              ${!isItem ? `<button type="button" class="btn btn-soft btn-sm" onclick="openPaperLotsModal('${safeId}')">Tồn kho</button>` : ""}
+              ${!isItem ? `<button type="button" class="btn btn-soft btn-sm" onclick="openPaperLotsModal('${safeId}')">tồn kho</button>` : ""}
               ${!isItem && Number(p.unsizedStock || 0) > 0 ? `<button type="button" class="btn btn-accent btn-sm" onclick="openConvertUnsizedModal('${safeId}')">Gia keo xong (${p.unsizedStock})</button>` : ""}
               <button type="button" class="btn btn-soft btn-sm" onclick="openProductModal('${safeId}')">Sửa</button>
               <button type="button" class="btn btn-soft btn-sm" onclick="toggleProdVis('${safeId}', ${!p.visible}, this)">${p.visible ? "Ẩn menu" : "Hiện menu"}</button>
@@ -6934,7 +6934,28 @@
         renderOrders();
         renderProducts();
 
-        const created = res.createdOrder || { orderId: "MOI", ...orderPayload };
+        const returnedOrder = res.createdOrder && typeof res.createdOrder === "object" ? res.createdOrder : {};
+        const returnedOrderId = String(returnedOrder.orderId || res.orderId || "").trim();
+        if (!returnedOrderId || /^MOI$/i.test(returnedOrderId)) {
+          const resultBox = document.getElementById("quickOrderResultBox");
+          resultBox.innerHTML = `
+            <div style="background:#FFF4E5; border:1px solid #E8C98D; border-radius:12px; padding:12px; color:#6B4A12;">
+              Máy chủ báo đã xử lý nhưng không trả về mã đơn hợp lệ. Để tránh tạo QR sai nội dung hoặc tạo trùng đơn, hệ thống chưa tạo QR. Vui lòng kiểm tra danh sách đơn trước khi thử lại.
+            </div>
+            <button type="button" class="btn btn-soft" onclick="closeQuickOrderModal()">Xong</button>
+          `;
+          document.getElementById("quickOrderForm").style.display = "none";
+          resultBox.style.display = "flex";
+          showToast("Thiếu mã đơn từ máy chủ; chưa tạo QR, hãy kiểm tra danh sách đơn.");
+          return;
+        }
+        const created = {
+          ...orderPayload,
+          ...returnedOrder,
+          orderId: returnedOrderId,
+          total: Number(returnedOrder.total ?? res.total ?? orderPayload.total ?? 0),
+          discountAmount: Number(returnedOrder.discountAmount ?? res.discountAmount ?? orderPayload.discountAmount ?? 0)
+        };
         const bankId = document.getElementById("bankIdInput")?.value.trim() || "";
         const accNo = document.getElementById("bankAccountNoInput")?.value.trim() || "";
         const accName = document.getElementById("bankAccountNameInput")?.value.trim() || "";
