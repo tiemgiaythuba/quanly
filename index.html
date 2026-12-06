@@ -2121,7 +2121,7 @@
         <div class="grid-3">
           <div class="form-group">
             <label for="qoDiscountType">Chiết khấu</label>
-            <select id="qoDiscountType" class="select" onchange="markQuickOrderDiscountManual(); recalcQuickOrderTotals()">
+            <select id="qoDiscountType" class="select" onchange="switchQuickOrderDiscountToManual(); recalcQuickOrderTotals()">
               <option value="amount">Giảm tiền (VNĐ)</option>
               <option value="percent">Giảm (%)</option>
             </select>
@@ -2132,7 +2132,11 @@
           </div>
           <div class="form-group">
             <label for="qoShipFee">Ship khách trả (VNĐ)</label>
-            <input type="number" id="qoShipFee" min="0" value="15000" class="input" oninput="recalcQuickOrderTotals()" />
+            <input type="number" id="qoShipFee" min="0" step="1" value="15000" class="input" oninput="recalcQuickOrderTotals()" disabled />
+            <label class="paste-helper" style="display:flex; align-items:center; gap:6px; margin-top:4px;">
+              <input type="checkbox" id="qoShipManualOverride" onchange="toggleQuickOrderShipManual()" /> Nhập phí ship riêng thay vì áp chính sách cửa hàng
+            </label>
+            <div id="qoShipPolicyHint" class="paste-helper" aria-live="polite"></div>
           </div>
         </div>
 
@@ -2241,6 +2245,13 @@
     let currentProductImages = [];
     let allWaitlist = [];
     let quickOrderItems = [];
+    let shippingPolicyState = {
+      customerShipFee: 15000,
+      freeshipEnabled: true,
+      freeshipMinOrder: 200000,
+      freeshipKit: true
+    };
+    let qoShipManualOverride = false;
     let linkingSessionId = "";
     let quickFieldSaveStates = Object.create(null);
 
@@ -2464,7 +2475,7 @@
       const sub = Math.max(0, Number(subtotal || 0));
       const pct = Math.max(0, Math.min(100, Number(percent || 0)));
       if (sub <= 0 || pct <= 0) return 0;
-      return Math.min(sub, Math.round((sub * pct) / 100000) * 1000);
+      return Math.min(sub, Math.round((sub * pct) / 100));
     }
 
     function isStorePromoActiveNow(nowMs = Date.now()) {
@@ -2478,7 +2489,9 @@
       const base = Math.max(0, Number(baseAmount || 0));
       if (!voucher || base <= 0) return 0;
       if (voucher.discountType === "percent") {
-        return calcRoundedPercentDiscount(base, Number(voucher.discountValue || 0));
+        const percentDiscount = calcRoundedPercentDiscount(base, Number(voucher.discountValue || 0));
+        const maxDiscount = Math.max(0, Number(voucher.maxDiscount || 0));
+        return maxDiscount > 0 ? Math.min(percentDiscount, maxDiscount) : percentDiscount;
       }
       return Math.min(base, Math.max(0, Number(voucher.discountValue || 0)));
     }
@@ -2828,6 +2841,12 @@
         : (policySrc.freeshipThreshold !== undefined ? Math.max(0, Number(policySrc.freeshipThreshold)) : 200000);
       const freeshipKitVal = parseConfigBoolean(policySrc.freeshipKit, true);
       const freeshipEnabledVal = parseConfigBoolean(policySrc.freeshipEnabled, true);
+      shippingPolicyState = {
+        customerShipFee: custShipFee,
+        freeshipEnabled: freeshipEnabledVal,
+        freeshipMinOrder: freeshipThresh,
+        freeshipKit: freeshipKitVal
+      };
 
       const custShipInp = document.getElementById("customerShipFeeInput");
       const threshInp = document.getElementById("freeshipThresholdInput");
@@ -4571,7 +4590,7 @@
             </div>
 
             <div class="item-action-grid ${!isItem && Number(p.unsizedStock || 0) > 0 ? 'has-4' : ''}">
-              ${!isItem ? `<button type="button" class="btn btn-soft btn-sm" onclick="openPaperLotsModal('${safeId}')">tồn kho</button>` : ""}
+              ${!isItem ? `<button type="button" class="btn btn-soft btn-sm" onclick="openPaperLotsModal('${safeId}')">Tồn kho</button>` : ""}
               ${!isItem && Number(p.unsizedStock || 0) > 0 ? `<button type="button" class="btn btn-accent btn-sm" onclick="openConvertUnsizedModal('${safeId}')">Gia keo xong (${p.unsizedStock})</button>` : ""}
               <button type="button" class="btn btn-soft btn-sm" onclick="openProductModal('${safeId}')">Sửa</button>
               <button type="button" class="btn btn-soft btn-sm" onclick="toggleProdVis('${safeId}', ${!p.visible}, this)">${p.visible ? "Ẩn menu" : "Hiện menu"}</button>
@@ -6101,6 +6120,7 @@
           freeshipKit,
           freeshipEnabled
         });
+        shippingPolicyState = { customerShipFee, freeshipEnabled, freeshipMinOrder: freeshipThreshold, freeshipKit };
         updateCustomerShipPolicyPreview();
         showToast("Đã lưu chính sách phí ship & freeship");
       } catch (err) {
@@ -6525,6 +6545,7 @@
     function openQuickOrderModal() {
       quickOrderItems = [];
       qoDiscountManualOverride = false;
+      qoShipManualOverride = false;
       qoResolvedDiscountSource = "";
       qoResolvedVoucherCode = "";
       document.getElementById("qoPasteCustomer").value = "";
@@ -6538,7 +6559,9 @@
       document.getElementById("qoStatus").value = "Đã xác nhận";
       document.getElementById("qoDiscountType").value = "amount";
       document.getElementById("qoDiscountValue").value = "0";
-      document.getElementById("qoShipFee").value = document.getElementById("customerShipFeeInput")?.value || "15000";
+      document.getElementById("qoShipFee").value = String(shippingPolicyState.customerShipFee);
+      document.getElementById("qoShipManualOverride").checked = false;
+      document.getElementById("qoShipFee").disabled = true;
       document.getElementById("qoPaymentMethod").value = "Chuyển khoản trước";
       document.getElementById("qoTrackingCode").value = "";
       document.getElementById("qoNote").value = "";
@@ -6563,6 +6586,24 @@
 
     function closeQuickOrderModal() {
       document.getElementById("quickOrderModal").classList.remove("open");
+    }
+
+    function quickOrderPolicyShipFee(discountedSubtotal) {
+      const isMarketplace = ["Shopee", "Ký gửi"].includes(document.getElementById("qoChannel")?.value || "");
+      if (isMarketplace) return 0;
+      const policy = shippingPolicyState || {};
+      const qualifiesBySubtotal = policy.freeshipEnabled && Number(policy.freeshipMinOrder || 0) > 0 && discountedSubtotal >= Number(policy.freeshipMinOrder || 0);
+      const qualifiesByKit = policy.freeshipEnabled && policy.freeshipKit && quickOrderItems.some(item => /kit/i.test(`${item.name || ""} ${item.category || ""}`));
+      if (qualifiesBySubtotal || qualifiesByKit) return 0;
+      return Math.max(0, Number(policy.customerShipFee || 0));
+    }
+
+    function toggleQuickOrderShipManual() {
+      const checkbox = document.getElementById("qoShipManualOverride");
+      const input = document.getElementById("qoShipFee");
+      qoShipManualOverride = Boolean(checkbox?.checked);
+      if (input) input.disabled = !qoShipManualOverride;
+      recalcQuickOrderTotals();
     }
 
     let quickOrderLastChannel = "";
@@ -6696,6 +6737,7 @@
         quickOrderItems.push({
           id: p.id,
           name: p.name,
+          category: p.category || "",
           buyMode: mode,
           unitLabel,
           qty,
@@ -6776,6 +6818,11 @@
       qoResolvedDiscountSource = "manual";
     }
 
+    function switchQuickOrderDiscountToManual() {
+      document.getElementById("qoDiscountValue").value = "0";
+      markQuickOrderDiscountManual();
+    }
+
     function recalcQuickOrderTotals() {
       const subtotal = quickOrderItems.reduce((s, it) => s + Number(it.price || 0) * Number(it.qty || 1), 0);
       const hintEl = document.getElementById("qoVoucherHint");
@@ -6787,14 +6834,19 @@
 
       if (qoDiscountManualOverride) {
         if (dType === "percent") {
+          dVal = Math.min(100, dVal);
+          document.getElementById("qoDiscountValue").value = String(dVal);
           discountAmount = Math.round(subtotal * Math.min(100, dVal) / 100);
         } else {
           discountAmount = Math.min(subtotal, dVal);
         }
         qoResolvedDiscountSource = discountAmount > 0 ? "manual" : "";
-        qoResolvedVoucherCode = rawCode;
+        qoResolvedVoucherCode = "";
         if (hintEl) {
-          hintEl.textContent = discountAmount > 0 ? "Đang áp dụng chiết khấu nhập tay (manual)." : "";
+          hintEl.textContent = [
+            discountAmount > 0 ? "Đang áp dụng chiết khấu nhập tay; voucher không được áp dụng hoặc tính lượt dùng." : "",
+            rawCode ? `Đang nhập chiết khấu tay nên mã ${rawCode} sẽ được giữ nguyên, không sử dụng cho đơn này.` : ""
+          ].filter(Boolean).join(" ");
         }
       } else {
         const promoActive = isStorePromoActiveNow();
@@ -6812,9 +6864,15 @@
             const isExp = expMs > 0 && Date.now() > expMs;
             const isExh = Number(found.usedCount || 0) >= Math.max(1, Number(found.maxUses || 1));
             const minOrd = Math.max(0, Number(found.minOrder || 0));
+            const phoneDigits = String(document.getElementById("qoCustPhone")?.value || "").replace(/\D/g, "");
+            const assignedDigits = String(found.assignedPhone || "").replace(/\D/g, "");
+            const phoneMismatch = assignedDigits.length >= 9 && (!phoneDigits || phoneDigits.slice(-9) !== assignedDigits.slice(-9));
+            const alreadyUsedByPhone = found.voucherType === "public" && phoneDigits.length >= 9 && String(found.usedByOrders || "").includes(phoneDigits.slice(-9));
             if (!isAct) vchError = `Mã ${rawCode} đang tạm khóa.`;
             else if (isExp) vchError = `Mã ${rawCode} đã hết hạn.`;
             else if (isExh) vchError = `Mã ${rawCode} đã hết lượt dùng.`;
+            else if (phoneMismatch) vchError = `Mã ${rawCode} chỉ áp dụng cho số điện thoại được tặng.`;
+            else if (alreadyUsedByPhone) vchError = `Số điện thoại này đã sử dụng mã ${rawCode} trước đó.`;
             else if (subtotal < minOrd) vchError = `Mã ${rawCode} áp dụng cho đơn từ ${fmtVND(minOrd)}.`;
             else validVch = found;
           }
@@ -6868,7 +6926,24 @@
         }
       }
 
-      const shipFee = Math.max(0, Number(document.getElementById("qoShipFee").value || 0));
+      const shipInput = document.getElementById("qoShipFee");
+      const manualShip = document.getElementById("qoShipManualOverride")?.checked === true;
+      qoShipManualOverride = manualShip;
+      const policyShipFee = quickOrderPolicyShipFee(Math.max(0, subtotal - discountAmount));
+      const shipFee = manualShip
+        ? Math.max(0, Number(shipInput?.value || 0))
+        : policyShipFee;
+      if (!manualShip && shipInput) shipInput.value = String(policyShipFee);
+      const shipHint = document.getElementById("qoShipPolicyHint");
+      if (shipHint) {
+        shipHint.textContent = manualShip
+          ? "Đang dùng mức phí nhập tay; hãy kiểm tra lại trước khi lưu đơn."
+          : (["Shopee", "Ký gửi"].includes(document.getElementById("qoChannel")?.value || "")
+            ? "Theo cách ghi nhận đơn sàn/ký gửi hiện tại: ship khách trả 0đ."
+            : policyShipFee === 0
+              ? "Tự áp dụng freeship theo chính sách cửa hàng."
+              : `Tự áp dụng phí ship cửa hàng: ${fmtVND(policyShipFee)}.`);
+      }
       const total = Math.max(0, subtotal - discountAmount + shipFee);
       const payMethod = document.getElementById("qoPaymentMethod").value;
       const isPaid = payMethod === "Đã thanh toán CK";
@@ -6916,7 +6991,8 @@
         itemsSummary,
         ...totals,
         discountSource: totals.discountAmount > 0 ? (qoResolvedDiscountSource || "manual") : "",
-        voucherCode: qoResolvedVoucherCode || "",
+        shipFeeMode: qoShipManualOverride ? "manual" : "policy",
+        voucherCode: qoResolvedDiscountSource === "manual" ? "" : (qoResolvedVoucherCode || ""),
         paymentMethod: payMethod,
         status,
         trackingCode,
