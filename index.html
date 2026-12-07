@@ -4847,15 +4847,24 @@
       document.getElementById("paperPackSection").style.display = hasPack ? "flex" : "none";
       ["prodPackUnit", "prodPackSize", "prodPackPrice"].forEach(id => {
         const field = document.getElementById(id);
-        if (field) field.required = hasPack;
+        if (field) {
+          field.required = hasPack;
+          field.disabled = !hasPack;
+        }
       });
       const stockGroup = document.getElementById("prodStockGroup");
       const stockInput = document.getElementById("prodStock");
       const unsizedGroup = document.getElementById("unsizedGroup");
+      const unsizedInput = document.getElementById("prodUnsizedStock");
       const managedNote = document.getElementById("paperStockManagedNote");
+      const showUnsizedInput = !isItem && !isExistingPaper;
       if (stockGroup) stockGroup.style.display = isExistingPaper ? "none" : "flex";
-      if (stockInput) stockInput.required = !isExistingPaper;
-      if (unsizedGroup) unsizedGroup.style.display = (!isItem && !isExistingPaper) ? "flex" : "none";
+      if (stockInput) {
+        stockInput.required = !isExistingPaper;
+        stockInput.disabled = isExistingPaper;
+      }
+      if (unsizedGroup) unsizedGroup.style.display = showUnsizedInput ? "flex" : "none";
+      if (unsizedInput) unsizedInput.disabled = !showUnsizedInput;
       if (managedNote) managedNote.style.display = isItem ? "none" : "block";
       const stockLabel = document.getElementById("lblStock");
       if (stockLabel) stockLabel.textContent = isItem ? "Tồn kho *" : "Tồn ban đầu sẵn bán *";
