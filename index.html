@@ -1248,12 +1248,12 @@
   <main class="container">
     <!-- Màn hình đăng nhập -->
     <div id="loginView" class="login-box">
-      <h2 style="font-family:'Lora', serif; color:var(--primary); margin-bottom:6px;">Đăng nhập vào tiệm</h2>
-      <p style="font-size:13px; color:var(--muted); margin-bottom:16px;">Nhập mật khẩu và tên người thực hiện để quản lý kho giấy, đơn hàng, lịch sử chat &amp; cài đặt.</p>
+      <h2 style="font-family:'Lora', serif; color:var(--primary); margin-bottom:6px;">Đăng nhập quản trị</h2>
+      <p style="font-size:13px; color:var(--muted); margin-bottom:16px;">Quản lý đơn hàng, kho, ghi chú và cài đặt.</p>
       <form onsubmit="handleLogin(event)" style="display:flex; flex-direction:column; gap:10px;">
         <input type="text" id="adminActor" aria-label="Tên người thực hiện" class="input" placeholder="Tên người thực hiện (ví dụ: Bao)" maxlength="60" />
         <input type="password" id="adminPass" aria-label="Mật khẩu" class="input" placeholder="Mật khẩu quản lý..." required />
-        <button type="submit" class="btn btn-primary" id="loginBtn">Vào trang quản lý</button>
+        <button type="submit" class="btn btn-primary" id="loginBtn">Đăng nhập</button>
       </form>
       <div id="loginError" style="color:var(--danger); font-size:12.5px; margin-top:10px; display:none;"></div>
     </div>
@@ -1266,29 +1266,29 @@
           <button type="button" class="tab-btn admin-nav-item" id="navProducts" onclick="switchTab('products')" aria-label="Kho giấy" title="Kho giấy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 9-4 9 4-9 4-9-4Z M3 7v10l9 4 9-4V7M12 11v10"/></svg></button>
           <button type="button" class="tab-btn admin-nav-item" id="navFaqs" onclick="switchTab('faqs')" aria-label="Hỏi đáp" title="Hỏi - Đáp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 3.9a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/><path d="M9 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg></button>
           <button type="button" class="tab-btn admin-nav-item" id="navChats" onclick="switchTab('chats')" aria-label="Lịch sử chat" title="Lịch sử chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 3.9a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/></svg></button>
-          <button type="button" class="tab-btn admin-nav-item" id="navFeedback" onclick="switchTab('feedback')" aria-label="Feedback khách hàng" title="Feedback khách hàng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.7c0 5.2-8.8 10.1-8.8 10.1S3.2 13.9 3.2 8.7A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.8 2.5Z"/></svg></button>
+          <button type="button" class="tab-btn admin-nav-item" id="navFeedback" onclick="switchTab('feedback')" aria-label="Đánh giá khách hàng" title="Đánh giá khách hàng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.7c0 5.2-8.8 10.1-8.8 10.1S3.2 13.9 3.2 8.7A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.8 2.5Z"/></svg></button>
           <button type="button" class="tab-btn admin-nav-item" id="navSettings" onclick="switchTab('settings')" aria-label="Cài đặt" title="Cài đặt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.31.06-.62.06-.94s-.02-.63-.07-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.3 7.3 0 0 0-1.63-.94l-.36-2.54a.49.49 0 0 0-.49-.42h-3.84a.49.49 0 0 0-.49.42l-.36 2.54c-.59.23-1.13.55-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.65 8.84a.5.5 0 0 0 .12.64L4.8 11.06a6.5 6.5 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32a.5.5 0 0 0 .6.22l2.39-.96c.5.39 1.04.71 1.63.94l.36 2.54a.49.49 0 0 0 .49.42h3.84a.49.49 0 0 0 .49-.42l.36-2.54c.59-.23 1.13-.55 1.63-.94l2.39.96a.5.5 0 0 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58Z"/><circle cx="12" cy="12" r="3"/></svg></button>
         </div>
         <button type="button" class="nav-fab" id="adminNavToggle" aria-label="Mở điều hướng" aria-expanded="false" aria-controls="adminNavMenu" onclick="toggleAdminNav(event)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       </nav>
 
       <div class="admin-notes-dock" id="adminNotesDock">
-        <button type="button" class="nav-fab admin-notes-fab" id="adminNotesToggle" aria-label="Mở ghi chú công việc" aria-expanded="false" aria-controls="adminNotesPanel" onclick="toggleAdminNotes(event)">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.8h8l4 4V20a1.2 1.2 0 0 1-1.2 1.2H6A1.2 1.2 0 0 1 4.8 20V5A1.2 1.2 0 0 1 6 3.8Z"/><path d="M14 4v4h4M8 12h7M8 15.5h7M8 19h4"/></svg>
+        <button type="button" class="nav-fab admin-notes-fab" id="adminNotesToggle" aria-label="Mở ghi chú" aria-expanded="false" aria-controls="adminNotesPanel" onclick="toggleAdminNotes(event)">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 3.5h10.5A1.5 1.5 0 0 1 20 5v14a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 19V5A1.5 1.5 0 0 1 8 3.5Z"/><path d="M6.5 7H4.5M6.5 12H4.5M6.5 17H4.5M10 8h7M10 12h7M10 16h7"/></svg>
           <span class="admin-notes-badge" id="adminNotesBadge" aria-label="Số ghi chú quá hạn">0</span>
         </button>
-        <section class="admin-notes-panel" id="adminNotesPanel" role="dialog" aria-label="Ghi chú việc cần làm" aria-hidden="true">
-          <div class="admin-notes-panel-head"><strong>Ghi chú việc cần làm</strong><button type="button" class="mini-pill-btn" aria-label="Đóng ghi chú" onclick="closeAdminNotes()">Đóng</button></div>
+        <section class="admin-notes-panel" id="adminNotesPanel" role="dialog" aria-label="Ghi chú công việc" aria-hidden="true">
+          <div class="admin-notes-panel-head"><strong>Ghi chú công việc</strong><button type="button" class="mini-pill-btn" aria-label="Đóng ghi chú" onclick="closeAdminNotes()">Đóng</button></div>
           <div class="admin-notes-panel-body">
             <form id="adminNoteForm" class="admin-note-form" onsubmit="submitAdminNote(event)">
               <input type="hidden" id="adminNoteId" value="" />
-              <label class="sr-only" for="adminNoteText">Nội dung việc cần làm</label>
-              <textarea id="adminNoteText" class="input" maxlength="500" required placeholder="Việc cần làm (tối đa 500 ký tự)"></textarea>
-              <label class="sr-only" for="adminNoteDueAt">Thời hạn ngày và giờ</label>
-              <input type="datetime-local" id="adminNoteDueAt" class="input" required aria-label="Thời hạn ngày và giờ" />
-              <div class="admin-note-form-actions"><button type="submit" class="btn btn-primary btn-sm" id="saveAdminNoteBtn">Thêm ghi chú</button><button type="button" class="btn btn-soft btn-sm" id="cancelAdminNoteEditBtn" style="display:none;" onclick="resetAdminNoteForm()">Hủy sửa</button></div>
+              <label class="sr-only" for="adminNoteText">Nội dung ghi chú</label>
+              <textarea id="adminNoteText" class="input" maxlength="500" required placeholder="Nhập việc cần làm (tối đa 500 ký tự)"></textarea>
+              <label class="sr-only" for="adminNoteDueAt">Hạn hoàn thành</label>
+              <input type="datetime-local" id="adminNoteDueAt" class="input" required aria-label="Hạn hoàn thành" />
+              <div class="admin-note-form-actions"><button type="submit" class="btn btn-primary btn-sm" id="saveAdminNoteBtn">Thêm ghi chú</button><button type="button" class="btn btn-soft btn-sm" id="cancelAdminNoteEditBtn" style="display:none;" onclick="resetAdminNoteForm()">Hủy</button></div>
             </form>
-            <div class="admin-note-list-head"><strong id="adminNoteListTitle" style="font-size:12px;color:var(--primary);">Việc cần làm</strong><button type="button" class="mini-pill-btn" id="toggleCompletedAdminNotesBtn" onclick="toggleCompletedAdminNotes()">Xem đã xong</button></div>
+            <div class="admin-note-list-head"><strong id="adminNoteListTitle" style="font-size:12px;color:var(--primary);">Việc cần làm</strong><button type="button" class="mini-pill-btn" id="toggleCompletedAdminNotesBtn" onclick="toggleCompletedAdminNotes()">Xem đã hoàn tất</button></div>
             <div id="adminNotesList" class="admin-note-list" aria-live="polite"></div>
           </div>
         </section>
@@ -1308,11 +1308,11 @@
         </section>
         <div id="topProductsChartBox"></div>
         <div class="search-filter-bar">
-          <input type="text" id="orderSearchInput" aria-label="Tìm đơn hàng" class="input" style="flex:1; min-width:190px;" placeholder="Tìm tên khách, SĐT, tài khoản, mã đơn..." oninput="renderOrders()" />
+          <input type="text" id="orderSearchInput" aria-label="Tìm đơn hàng" class="input" style="flex:1; min-width:190px;" placeholder="Tìm khách, SĐT, tài khoản hoặc mã đơn" oninput="renderOrders()" />
           <select id="orderMonthFilter" aria-label="Lọc đơn hàng theo tháng" class="select" style="width:155px;" onchange="renderOrders()">
             <option value="">Tất cả các tháng</option>
           </select>
-          <button type="button" class="btn btn-primary btn-sm" onclick="openQuickOrderModal()">+ Đơn hàng mới</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="openQuickOrderModal()">+ Tạo đơn</button>
           <button type="button" class="btn btn-soft btn-sm" onclick="exportTaxRevenueCsv()">Xuất sổ thuế (.csv)</button>
         </div>
         <div class="order-filter-row">
@@ -1332,8 +1332,8 @@
       <!-- TAB 2: KHO GIẤY -->
       <section id="tabProducts" style="display:none;">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
-          <input type="text" id="productSearchInput" aria-label="Tìm mẫu giấy trong kho" class="input" style="flex:1; min-width:190px;" placeholder="Tìm tên giấy, danh mục..." oninput="renderProducts()" />
-          <button type="button" class="btn btn-primary" onclick="openProductModal()">+ Thêm sản phẩm mới</button>
+          <input type="text" id="productSearchInput" aria-label="Tìm sản phẩm trong kho" class="input" style="flex:1; min-width:190px;" placeholder="Tìm sản phẩm..." oninput="renderProducts()" />
+          <button type="button" class="btn btn-primary" onclick="openProductModal()">+ Thêm sản phẩm</button>
         </div>
         <div class="filter-pills" id="productStatusFilters">
           <button type="button" class="pill active" onclick="setProductFilter('all', this)">Tất cả</button>
@@ -1375,10 +1375,10 @@
         <!-- Quản lý feedback khách hàng -->
         <div class="card">
           <div class="card-top">
-            <strong style="font-size:14.5px; color:var(--primary);">Feedback khách hàng</strong>
+            <strong style="font-size:14.5px; color:var(--primary);">Đánh giá khách hàng</strong>
             <span id="feedbackAdminCountBadge" class="badge badge-info">0 đã đăng</span>
           </div>
-          <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">Liên kết đơn hàng để tự điền sản phẩm, ngày mua và tài khoản khách. Khi tạo mới, tick checkbox đồng ý để đăng ngay lúc lưu; nếu chưa tick, feedback được giữ ở bản nháp. Feedback đã ẩn vẫn giữ trạng thái đó khi chỉ sửa nội dung. Kéo tay nắm ⋮⋮ trên mỗi thẻ để đổi thứ tự; vị trí mới cũng áp dụng trên trang khách.</p>
+          <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">Liên kết đơn để tự điền sản phẩm, ngày mua và tài khoản khách. Chỉ đăng khi khách đồng ý; nếu chưa, nội dung được lưu ở bản nháp. Đánh giá đã ẩn vẫn giữ trạng thái khi chỉ sửa nội dung. Kéo ⋮⋮ để sắp xếp; thứ tự này cũng áp dụng trên trang khách.</p>
           <form id="feedbackForm" class="feedback-form" onsubmit="saveFeedback(event)" style="display:flex; flex-direction:column; gap:9px; margin-bottom:12px;">
             <input type="hidden" id="feedbackEditId" />
             <div class="feedback-field-stack">
@@ -1390,27 +1390,27 @@
               <div class="form-group"><label for="feedbackPurchaseDateInput">Ngày mua</label><input id="feedbackPurchaseDateInput" class="input" type="date" /><label style="display:flex; align-items:center; gap:6px; margin-top:6px; font-size:11.5px; color:var(--muted);"><input type="checkbox" id="feedbackHideDateInput" /> Ẩn ngày mua khi đăng</label></div>
               <div class="form-group"><label for="feedbackPaperInput">Loại giấy / sản phẩm nhập tay</label><input id="feedbackPaperInput" class="input" maxlength="180" placeholder="Dùng cho đơn ngoài web hoặc bổ sung" /></div>
             </div>
-            <div class="form-group"><label>Sản phẩm trong đơn — tick loại giấy muốn ghi nhận</label><div id="feedbackProductsPicker" style="display:flex; flex-direction:column; gap:6px; padding:9px; border:1px solid var(--border); border-radius:10px; background:var(--surface);"><span style="font-size:12px; color:var(--muted);">Chọn một đơn để xem sản phẩm.</span></div></div>
-            <div class="form-group"><label for="feedbackContentInput">Nội dung feedback *</label><textarea id="feedbackContentInput" class="textarea" required maxlength="1000" rows="4" placeholder="Nhập lời nhận xét của khách..."></textarea></div>
+            <div class="form-group"><label>Chọn sản phẩm cần ghi nhận</label><div id="feedbackProductsPicker" style="display:flex; flex-direction:column; gap:6px; padding:9px; border:1px solid var(--border); border-radius:10px; background:var(--surface);"><span style="font-size:12px; color:var(--muted);">Chọn một đơn để xem sản phẩm.</span></div></div>
+            <div class="form-group"><label for="feedbackContentInput">Nội dung đánh giá *</label><textarea id="feedbackContentInput" class="textarea" required maxlength="1000" rows="4" placeholder="Nhập nội dung đánh giá..."></textarea></div>
             <div class="form-group">
-              <label>Ảnh feedback (không bắt buộc)</label>
+              <label>Ảnh đánh giá (không bắt buộc)</label>
               <input type="hidden" id="feedbackImageInput" />
               <input type="hidden" id="feedbackImageUrlsInput" value="[]" />
               <input type="file" id="feedbackImageFile" accept="image/*" multiple style="display:none;" onchange="handleFeedbackImageUpload(event)" />
               <div style="display:flex; gap:7px; flex-wrap:wrap;">
-                <button type="button" id="feedbackImagePickBtn" class="btn btn-soft btn-sm" onclick="document.getElementById('feedbackImageFile').click()">Chọn nhiều ảnh từ thiết bị</button>
-                <button type="button" id="feedbackImageClearBtn" class="btn btn-danger btn-sm" style="display:none;" onclick="clearFeedbackImage()">Gỡ hết ảnh</button>
+                <button type="button" id="feedbackImagePickBtn" class="btn btn-soft btn-sm" onclick="document.getElementById('feedbackImageFile').click()">Chọn ảnh từ thiết bị</button>
+                <button type="button" id="feedbackImageClearBtn" class="btn btn-danger btn-sm" style="display:none;" onclick="clearFeedbackImage()">Xóa ảnh đã chọn</button>
               </div>
-              <span id="feedbackImageCount" style="font-size:11.5px; color:var(--muted);">Chưa chọn ảnh (tối đa 8).</span>
-              <div id="feedbackImagePreviewList" class="feedback-image-preview-list" aria-label="Ảnh đã chọn cho feedback"></div>
+              <span id="feedbackImageCount" style="font-size:11.5px; color:var(--muted);">Chưa chọn ảnh (tối đa 8 ảnh).</span>
+              <div id="feedbackImagePreviewList" class="feedback-image-preview-list" aria-label="Ảnh đánh giá đã chọn"></div>
               <span id="feedbackImageStatus" style="font-size:11.5px; color:var(--accent);"></span>
               <span style="font-size:11px; color:var(--muted);">Mỗi ảnh tối đa 8 MB; ảnh sẽ tải lên Google Drive khi chọn.</span>
             </div>
             <div style="display:flex; flex-direction:column; gap:4px;">
-              <label style="display:flex; align-items:center; gap:7px; font-size:12px; color:var(--muted);"><input type="checkbox" id="feedbackConsentInput" /> Khách đồng ý cho đăng feedback</label>
-              <span class="feedback-consent-hint">Feedback mới sẽ được đăng khi lưu nếu đã xác nhận đồng ý; nếu chưa tick thì sẽ ở bản nháp.</span>
+              <label style="display:flex; align-items:center; gap:7px; font-size:12px; color:var(--muted);"><input type="checkbox" id="feedbackConsentInput" /> Khách đồng ý đăng đánh giá</label>
+              <span class="feedback-consent-hint">Chỉ đăng khi khách đồng ý; nếu chưa xác nhận, đánh giá được lưu ở bản nháp.</span>
             </div>
-            <div style="display:flex; gap:7px; flex-wrap:wrap;"><button type="submit" id="saveFeedbackBtn" class="btn btn-primary btn-sm">Lưu feedback</button><button type="button" id="cancelFeedbackBtn" class="btn btn-soft btn-sm" onclick="resetFeedbackForm()" style="display:none;">Hủy chỉnh sửa</button></div>
+            <div style="display:flex; gap:7px; flex-wrap:wrap;"><button type="submit" id="saveFeedbackBtn" class="btn btn-primary btn-sm">Lưu đánh giá</button><button type="button" id="cancelFeedbackBtn" class="btn btn-soft btn-sm" onclick="resetFeedbackForm()" style="display:none;">Hủy</button></div>
           </form>
           <div id="feedbackAdminList"></div>
         </div>
@@ -1614,45 +1614,45 @@
           </p>
           <div class="grid-2" style="margin-bottom:10px;">
             <div class="form-group">
-              <label for="customerShipFeeInput">Phí ship thu khách (VNĐ)</label>
+              <label for="customerShipFeeInput">Phí giao hàng thu khách (VNĐ)</label>
               <input type="number" id="customerShipFeeInput" min="0" step="1000" class="input" value="15000" oninput="updateCustomerShipPolicyPreview()" />
             </div>
             <div class="form-group">
-              <label for="freeshipThresholdInput">Mốc Freeship cho đơn hàng từ (VNĐ)</label>
+              <label for="freeshipThresholdInput">Đơn tối thiểu được Freeship (VNĐ)</label>
               <input type="number" id="freeshipThresholdInput" min="0" step="10000" class="input" value="200000" oninput="updateCustomerShipPolicyPreview()" />
             </div>
           </div>
           <div class="grid-2" style="margin-bottom:10px;">
             <div class="form-group">
-              <label for="freeshipKitInput">Freeship khi khách mua Bộ kit</label>
+              <label for="freeshipKitInput">Freeship cho Bộ kit</label>
               <select id="freeshipKitInput" class="select" onchange="updateCustomerShipPolicyPreview()">
-                <option value="true">Bật — Miễn phí ship cho Bộ kit</option>
-                <option value="false">Tắt — Tính phí ship như đơn thường</option>
+                <option value="true">Bật — Miễn phí giao hàng</option>
+                <option value="false">Tắt — Theo phí giao hàng thường</option>
               </select>
             </div>
             <div class="form-group">
-              <label for="freeshipEnabledInput">Chế độ Freeship tổng</label>
+              <label for="freeshipEnabledInput">Freeship toàn shop</label>
               <select id="freeshipEnabledInput" class="select" onchange="updateCustomerShipPolicyPreview()">
                 <option value="true">Đang bật Freeship</option>
-                <option value="false">Tắt Freeship (luôn thu phí ship)</option>
+                <option value="false">Tắt — Luôn thu phí giao hàng</option>
               </select>
             </div>
           </div>
           <div id="customerShipPolicyPreview" style="background:var(--surface); border:1px solid var(--border); border-radius:9px; padding:8px 11px; font-size:12px; color:var(--text); margin-bottom:10px;"></div>
-          <button type="button" id="saveCustomerShipPolicyBtn" class="btn btn-primary btn-sm" onclick="saveCustomerShipPolicy()">Lưu chính sách ship &amp; freeship</button>
+          <button type="button" id="saveCustomerShipPolicyBtn" class="btn btn-primary btn-sm" onclick="saveCustomerShipPolicy()">Lưu chính sách giao hàng</button>
         </div>
 
         <!-- Cài đặt Chi phí ship thực tế của tiệm -->
         <div class="card">
           <div class="card-top">
-            <strong style="font-size:14.5px; color:var(--primary);">Phí ship thực tế tiệm trả đơn vị vận chuyển</strong>
+            <strong style="font-size:14.5px; color:var(--primary);">Phí vận chuyển thực tế tiệm trả</strong>
           </div>
           <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">
-            Dùng để thống kê chính xác phần phí ship tiệm cho các đơn khách được Freeship (mặc định 15.000đ/đơn).
+            Dùng để tính phí vận chuyển tiệm trả cho đơn được Freeship (mặc định 15.000đ/đơn).
           </p>
           <div style="display:flex; gap:8px; align-items:center;">
-            <input type="number" id="shopShipCostInput" aria-label="Phí ship thực tế mỗi đơn" min="0" step="1000" class="input" style="max-width:180px;" value="15000" />
-            <button type="button" id="saveShipCostBtn" class="btn btn-primary btn-sm" onclick="saveShopShipCost()">Lưu mức phí ship</button>
+            <input type="number" id="shopShipCostInput" aria-label="Phí vận chuyển thực tế mỗi đơn" min="0" step="1000" class="input" style="max-width:180px;" value="15000" />
+            <button type="button" id="saveShipCostBtn" class="btn btn-primary btn-sm" onclick="saveShopShipCost()">Lưu mức phí</button>
           </div>
         </div>
 
@@ -1703,7 +1703,7 @@
       <form onsubmit="saveVoucher(event)" style="display:flex; flex-direction:column; gap:10px;">
         <input type="hidden" id="vchId" />
         <div class="form-group">
-          <label for="vchCode">Mã voucher (In hoa, không khoảng trắng) *</label>
+          <label for="vchCode">Mã voucher (chữ in hoa, không dấu cách) *</label>
           <div style="display:flex; gap:6px;">
             <input type="text" id="vchCode" class="input" style="text-transform:uppercase;" placeholder="VD: THUBA-10A8" required oninput="this.value=this.value.toUpperCase().replace(/\s+/g,'')" />
             <button type="button" class="btn btn-soft btn-sm" style="white-space:nowrap;" onclick="generateRandomVoucherCode()">Tạo mã ngẫu nhiên</button>
@@ -1847,12 +1847,12 @@
         </div>
 
         <div class="form-group">
-          <label for="prodSpecs">Đặc điểm &amp; thông số (cách nhau bằng dấu chấm để tự xuống dòng đẹp)</label>
+          <label for="prodSpecs">Đặc điểm, thông số (ngăn cách bằng dấu chấm)</label>
           <textarea id="prodSpecs" rows="2" class="textarea" placeholder="VD: Kích thước 14.8x21cm. Định lượng 150gsm. Có hương vỏ quýt tự nhiên."></textarea>
         </div>
 
         <div class="form-group">
-          <label>Hình ảnh sản phẩm (Tối đa 3 ảnh, 8 MB/ảnh — chọn từ máy để tải tự động)</label>
+          <label>Ảnh sản phẩm (tối đa 3 ảnh, 8 MB/ảnh)</label>
           <div class="img-slots-grid">
             <div class="img-slot-box">
               <img id="imgPrev0" class="img-slot-preview" alt="Ảnh 1" />
@@ -2002,7 +2002,7 @@
             <input type="number" id="editDiscountValue" min="0" value="0" class="input" oninput="markEditDiscountManual(); recalcEditOrderTotals()" />
           </div>
           <div class="form-group">
-            <label for="editShipFee">Phí ship (VNĐ)</label>
+            <label for="editShipFee">Phí giao hàng (VNĐ)</label>
             <input type="number" id="editShipFee" min="0" value="15000" class="input" oninput="recalcEditOrderTotals()" />
           </div>
         </div>
@@ -2128,7 +2128,7 @@
 
         <div class="grid-2">
           <div class="form-group">
-            <label for="qoSocialHandle">Tài khoản DM / Mã đơn sàn</label>
+            <label for="qoSocialHandle">Tài khoản mạng xã hội / mã đơn sàn</label>
             <input type="text" id="qoSocialHandle" class="input" placeholder="@username hoặc mã đơn Shopee..." />
           </div>
           <div class="form-group">
@@ -2193,7 +2193,7 @@
             <input type="number" id="qoDiscountValue" min="0" value="0" class="input" oninput="markQuickOrderDiscountManual(); recalcQuickOrderTotals()" />
           </div>
           <div class="form-group">
-            <label for="qoShipFee">Ship khách trả (VNĐ)</label>
+            <label for="qoShipFee">Phí giao hàng khách trả (VNĐ)</label>
             <input type="number" id="qoShipFee" min="0" step="1" value="15000" class="input" oninput="recalcQuickOrderTotals()" disabled />
             <label class="paste-helper" style="display:flex; align-items:center; gap:6px; margin-top:4px;">
               <input type="checkbox" id="qoShipManualOverride" onchange="toggleQuickOrderShipManual()" /> Nhập phí ship riêng thay vì áp chính sách cửa hàng
@@ -2218,7 +2218,7 @@
         </div>
 
         <div class="form-group">
-          <label for="qoNote">Ghi chú đơn</label>
+          <label for="qoNote">Ghi chú đơn hàng</label>
           <input type="text" id="qoNote" class="input" />
         </div>
 
@@ -2985,7 +2985,7 @@
       if (!dock || !toggle || !panel) return;
       const isOpen = dock.classList.toggle("open");
       toggle.setAttribute("aria-expanded", String(isOpen));
-      toggle.setAttribute("aria-label", isOpen ? "Đóng ghi chú công việc" : "Mở ghi chú công việc");
+      toggle.setAttribute("aria-label", isOpen ? "Đóng ghi chú" : "Mở ghi chú");
       panel.setAttribute("aria-hidden", String(!isOpen));
       if (isOpen) renderAdminNotes();
     }
@@ -2997,7 +2997,7 @@
       if (!dock || !toggle || !panel) return;
       dock.classList.remove("open");
       toggle.setAttribute("aria-expanded", "false");
-      toggle.setAttribute("aria-label", "Mở ghi chú công việc");
+      toggle.setAttribute("aria-label", "Mở ghi chú");
       panel.setAttribute("aria-hidden", "true");
     }
 
@@ -3021,10 +3021,10 @@
       const title = document.getElementById("adminNoteListTitle");
       if (title) title.textContent = showCompletedAdminNotes ? "Việc đã hoàn tất" : "Việc cần làm";
       const toggle = document.getElementById("toggleCompletedAdminNotesBtn");
-      if (toggle) toggle.textContent = showCompletedAdminNotes ? "Xem việc cần làm" : `Xem đã xong (${allAdminNotes.filter(note => note.isDone).length})`;
+      if (toggle) toggle.textContent = showCompletedAdminNotes ? "Xem việc cần làm" : `Xem việc đã xong (${allAdminNotes.filter(note => note.isDone).length})`;
       const notes = allAdminNotes.filter(note => Boolean(note.isDone) === showCompletedAdminNotes);
       if (!notes.length) {
-        list.innerHTML = `<div style="padding:9px 4px;color:var(--muted);font-size:12px;">${showCompletedAdminNotes ? "Chưa có ghi chú hoàn tất." : "Chưa có việc cần làm. Thêm ghi chú ở khung phía trên."}</div>`;
+        list.innerHTML = `<div style="padding:9px 4px;color:var(--muted);font-size:12px;">${showCompletedAdminNotes ? "Chưa có việc nào hoàn tất." : "Chưa có việc cần làm. Thêm ghi chú ở trên."}</div>`;
         return;
       }
       list.innerHTML = notes.map(note => {
@@ -3094,7 +3094,7 @@
     }
 
     async function deleteAdminNote(noteId) {
-      if (!window.confirm("Xóa ghi chú này? Thao tác này không thể hoàn tác.")) return;
+      if (!window.confirm("Xóa ghi chú này? Không thể hoàn tác.")) return;
       try {
         const result = await callApi({ action: "delete_admin_note", noteId });
         allAdminNotes = Array.isArray(result.adminNotes) ? result.adminNotes : allAdminNotes;
@@ -3572,6 +3572,7 @@
           }
           const preUnits = Math.max(0, Number(it.preorderUnits || 0));
           const readyUnits = Math.max(0, Number(it.deductedReadyUnits || 0));
+          const showPreorderNotice = !["Đã hủy", "Đang giao", "Hoàn thành"].includes(String(o.status || ""));
           const paperProd = it.id ? allProducts.find(p => String(p.id) === String(it.id)) : null;
           let lotActionHtml = "";
           if (paperProd && paperProd.productType !== "item" && it.buyMode !== "mix" && !["Đã hủy","Hoàn thành"].includes(String(o.status || ""))) {
@@ -3586,7 +3587,7 @@
             </div>`;
           }
           let preorderSubHtml = "";
-          if (preUnits > 0 || it.isPreorder) {
+          if (showPreorderNotice && (preUnits > 0 || it.isPreorder)) {
             const prod = it.id ? allProducts.find(p => p.id === it.id) : null;
             const bUnit = prod ? prod.baseUnit : "đơn vị";
             preorderSubHtml = readyUnits > 0
@@ -3617,6 +3618,7 @@
 
     function orderHasPreorderItems(o) {
       if (!o) return false;
+      if (["Đã hủy", "Đang giao", "Hoàn thành"].includes(String(o.status || ""))) return false;
       if (o.hasPreorder === true || o.isPreorder === true) return true;
       try {
         const parsed = JSON.parse(o.itemsJson || "[]");
@@ -3724,7 +3726,7 @@
       const tasks = [
         { key:"waiting", label:"Đơn chờ xác nhận", count:waiting },
         { key:"payment", label:"Đối soát chuyển khoản", count:payments },
-        { key:"feedback", label:"Feedback bản nháp", count:drafts },
+        { key:"feedback", label:"Đánh giá nháp", count:drafts },
         { key:"stock", label:`Sản phẩm tồn thấp (≤ ${lowStockThreshold})`, count:low }
       ];
       const total = tasks.reduce((sum, task) => sum + task.count, 0);
@@ -4584,7 +4586,7 @@
     function computePreorderNeedsByProduct() {
       const needsMap = {};
       allOrders.forEach(o => {
-        if (["Đã hủy", "Hoàn thành"].includes(String(o.status || ""))) return;
+        if (["Đã hủy", "Đang giao", "Hoàn thành"].includes(String(o.status || ""))) return;
         let items = [];
         try { items = JSON.parse(o.itemsJson || "[]"); } catch (e) {}
         if (!Array.isArray(items)) return;
@@ -4605,7 +4607,7 @@
     function computeReadyReservationsByProduct() {
       const reservations = {};
       allOrders.forEach(o => {
-        if (["Đã hủy", "Hoàn thành"].includes(String(o.status || ""))) return;
+        if (["Đã hủy", "Đang giao", "Hoàn thành"].includes(String(o.status || ""))) return;
         let items = [];
         try { items = JSON.parse(o.itemsJson || "[]"); } catch (e) {}
         if (!Array.isArray(items)) return;
@@ -4673,11 +4675,11 @@
           const result = await callApi({ action: "reorder_feedbacks", ids });
           allFeedbacks = Array.isArray(result.feedbacks) ? result.feedbacks : allFeedbacks;
           renderFeedbackAdminList();
-          showToast("Đã lưu thứ tự feedback; trang khách sẽ thấy thứ tự mới sau khi tải lại.");
+          showToast("Đã lưu thứ tự đánh giá; trang khách thấy thứ tự mới sau khi tải lại.");
         } catch (err) {
           allFeedbacks = previous;
           renderFeedbackAdminList();
-          showToast("Chưa lưu được thứ tự feedback: " + err.message);
+          showToast("Chưa lưu được thứ tự đánh giá: " + err.message);
         }
       }
       adminSortPersistBusy = false;
@@ -5547,7 +5549,7 @@
       const count = document.getElementById("feedbackImageCount");
       if (box) {
         box.innerHTML = imageUrls.map((url, index) => `<div class="feedback-image-preview-item">
-          <img src="${escapeHtml(url)}" alt="Ảnh feedback ${index + 1}" loading="lazy" onerror="this.style.opacity='.35'" />
+          <img src="${escapeHtml(url)}" alt="Ảnh đánh giá ${index + 1}" loading="lazy" onerror="this.style.opacity='.35'" />
           <button type="button" class="feedback-image-remove" aria-label="Gỡ ảnh ${index + 1}" title="Gỡ ảnh này" onclick="removeFeedbackImage(${index})">×</button>
         </div>`).join("");
       }
@@ -5578,7 +5580,7 @@
       if (!files.length) return;
       const currentUrls = getFeedbackImageUrls();
       if (currentUrls.length + files.length > MAX_FEEDBACK_IMAGES) {
-        showToast(`Mỗi feedback tối đa ${MAX_FEEDBACK_IMAGES} ảnh; hiện đã chọn ${currentUrls.length}`);
+        showToast(`Mỗi đánh giá tối đa ${MAX_FEEDBACK_IMAGES} ảnh; hiện đã chọn ${currentUrls.length}`);
         input.value = "";
         return;
       }
@@ -5619,10 +5621,10 @@
           setFeedbackImageUrls([...getFeedbackImageUrls(), result.imageUrl]);
           uploadedCount++;
         }
-        if (status) status.textContent = `${uploadedCount} ảnh đã tải lên. Hãy lưu feedback để áp dụng.`;
+        if (status) status.textContent = `${uploadedCount} ảnh đã tải lên. Lưu đánh giá để áp dụng.`;
       } catch (err) {
         if (status) status.textContent = uploadedCount ? `Đã tải ${uploadedCount}/${files.length} ảnh; bạn có thể lưu hoặc thử tải phần còn lại.` : "";
-        showToast("Lỗi tải ảnh feedback: " + (err.message || "Không xác định"));
+        showToast("Lỗi tải ảnh đánh giá: " + (err.message || "Không xác định"));
       } finally {
         feedbackImageUploadInProgress = false;
         [saveBtn, cancelBtn, pickBtn, clearBtn, input].forEach(button => { if (button) button.disabled = false; });
@@ -5642,14 +5644,14 @@
       const publishedCount = list.filter(item => item.status === "published").length;
       if (badge) badge.textContent = `${publishedCount} đã đăng`;
       if (!list.length) {
-        box.innerHTML = `<div style="padding:14px 0; color:var(--muted); font-size:12px;">Chưa có feedback nào. Bạn có thể tạo feedback đầu tiên ở form trên.</div>`;
+        box.innerHTML = `<div style="padding:14px 0; color:var(--muted); font-size:12px;">Chưa có đánh giá. Tạo đánh giá đầu tiên ở biểu mẫu trên.</div>`;
         return;
       }
       box.innerHTML = list.map(item => {
         const statusLabel = item.status === "published" ? "Đã đăng" : (item.status === "hidden" ? "Đang ẩn" : "Bản nháp");
         const statusClass = item.status === "published" ? "badge-ok" : (item.status === "hidden" ? "badge-hidden" : "badge-warn");
         return `<div class="feedback-admin-card admin-sortable-card ${item.status !== "published" ? "is-hidden" : ""}" data-sort-card="feedback" data-sort-id="${escapeHtml(item.id)}">
-          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;"><div style="display:flex;align-items:flex-start;gap:8px;min-width:0;"><button type="button" class="admin-sort-handle" data-sort-handle="feedback" aria-label="Kéo để sắp xếp feedback của ${escapeHtml(item.customerHandle || "Khách hàng")}" title="Kéo để sắp xếp feedback">⋮⋮</button><strong style="font-size:13px;">${escapeHtml(item.customerHandle || "Khách hàng")}</strong></div><span style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;"><span class="badge ${statusClass}">${statusLabel}</span><span class="badge badge-info" title="Tổng lượt thích công khai">♥ ${Math.max(0, Number(item.likes || 0))}</span></span></div>
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;"><div style="display:flex;align-items:flex-start;gap:8px;min-width:0;"><button type="button" class="admin-sort-handle" data-sort-handle="feedback" aria-label="Kéo để sắp xếp đánh giá của ${escapeHtml(item.customerHandle || "Khách hàng")}" title="Kéo để sắp xếp đánh giá">⋮⋮</button><strong style="font-size:13px;">${escapeHtml(item.customerHandle || "Khách hàng")}</strong></div><span style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;"><span class="badge ${statusClass}">${statusLabel}</span><span class="badge badge-info" title="Tổng lượt thích công khai">♥ ${Math.max(0, Number(item.likes || 0))}</span></span></div>
           <div style="font-size:12.5px; line-height:1.5; margin-top:5px; white-space:pre-line;">${escapeHtml(item.content || "")}</div>
           <div class="feedback-admin-meta"><span>${escapeHtml(item.paperType || "Chưa ghi loại giấy")}</span>${item.purchaseDate ? `<span>Mua ${escapeHtml(feedbackDateDisplay(item.purchaseDate))}</span>` : ""}${item.orderId ? `<span>Đơn #${escapeHtml(item.orderId)}</span>` : ""}${item.consent ? `<span>Đã có đồng ý</span>` : `<span style="color:var(--warn-text);">Chưa xác nhận đồng ý</span>`}</div>
           <div class="feedback-admin-actions"><button type="button" class="btn btn-soft btn-sm" ${feedbackActionBusy.has(String(item.id)) ? "disabled" : ""} onclick="editFeedback('${escapeAttrJs(item.id)}')">Sửa</button><button type="button" class="btn btn-soft btn-sm" ${feedbackActionBusy.has(String(item.id)) ? "disabled" : ""} onclick="toggleFeedbackStatus('${escapeAttrJs(item.id)}', this)">${feedbackActionBusy.has(String(item.id)) ? "Đang cập nhật..." : (item.status === "published" ? "Ẩn" : "Đăng")}</button><button type="button" class="btn ${feedbackDeleteConfirmTimers.has(String(item.id)) ? "btn-danger-confirm" : "btn-danger"} btn-sm" ${feedbackActionBusy.has(String(item.id)) ? "disabled" : ""} onclick="deleteFeedback('${escapeAttrJs(item.id)}', this)">${feedbackActionBusy.has(String(item.id)) ? "Đang xóa..." : (feedbackDeleteConfirmTimers.has(String(item.id)) ? "Bấm lại để xóa" : "Xóa")}</button></div>
@@ -5763,12 +5765,12 @@
       try {
         if (existing) allFeedbacks = allFeedbacks.map(feedback => String(feedback.id) === editId ? item : feedback);
         else allFeedbacks.unshift(item);
-        await persistFeedbacks(existing ? "Đã cập nhật feedback" : "Đã tạo feedback");
+        await persistFeedbacks(existing ? "Đã cập nhật đánh giá" : "Đã tạo đánh giá");
         resetFeedbackForm();
       } catch (err) {
         allFeedbacks = previousFeedbacks;
         renderFeedbackAdminList();
-        showToast("Lỗi lưu feedback: " + err.message);
+        showToast("Lỗi lưu đánh giá: " + err.message);
       } finally {
         feedbackSaveBusy = false;
         btn.removeAttribute("aria-busy");
