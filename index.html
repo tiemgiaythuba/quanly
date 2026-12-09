@@ -1249,6 +1249,41 @@
     .feedback-admin-card.is-hidden { opacity:.72; }
     .feedback-admin-meta { display:flex; flex-wrap:wrap; gap:5px 10px; color:var(--muted); font-size:11.5px; margin-top:5px; }
     .feedback-admin-actions { display:flex; flex-wrap:wrap; gap:6px; margin-top:9px; }
+
+    /* Các phần giao diện bổ sung: tin cậy thiết bị, thống kê gọn, nhắc việc và toast. */
+    .admin-trust-option { display:flex; align-items:flex-start; gap:9px; margin:1px 0 3px; padding:10px 11px; border:1px solid var(--border); border-radius:11px; background:rgba(255,255,255,.72); cursor:pointer; }
+    .admin-trust-option input { width:16px; height:16px; margin:2px 0 0; flex:0 0 16px; accent-color:var(--accent); }
+    .admin-trust-option strong,.admin-trust-option small { display:block; }
+    .admin-trust-option strong { color:var(--primary); font-size:12px; }
+    .admin-trust-option small { margin-top:2px; color:var(--muted); font-size:10.8px; line-height:1.4; }
+    .admin-notes-todo-badge { position:absolute; top:-4px; left:-4px; min-width:19px; height:19px; padding:0 4px; display:none; place-items:center; border:2px solid #fff; border-radius:999px; background:#527D78; color:#fff; font-size:10px; font-weight:700; line-height:1; box-shadow:0 2px 6px rgba(46,41,35,.2); }
+    .month-summary-heading { display:flex; align-items:baseline; gap:9px; min-width:0; }
+    .month-summary-head,.stats-collapse-head { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .stats-collapse-head { margin:0 0 6px; }
+    .stats-collapse-head .stats-scope-label { margin:0; min-width:0; }
+    .stats-collapse-toggle { flex:0 0 auto; border:1px solid var(--border); border-radius:999px; background:#fff; color:var(--primary); padding:5px 10px; font-family:inherit; font-size:11px; font-weight:600; line-height:1.25; cursor:pointer; }
+    .stats-collapse-toggle:hover { background:#F0ECE4; }
+    .month-summary-card.collapsed .month-summary-grid,.order-stats-section.collapsed #orderStatsContent { display:none; }
+    .order-stats-section { margin:0 0 10px; }
+    .admin-reminders-layer { position:fixed; inset:0; z-index:11000; display:grid; place-items:center; padding:18px; overflow-y:auto; background:rgba(39,33,27,.42); -webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px); }
+    .admin-reminders-layer[hidden] { display:none; }
+    .admin-reminders-card { width:min(100%,520px); max-height:min(84vh,760px); overflow:auto; padding:20px; border:1px solid rgba(255,255,255,.85); border-radius:20px; background:#FCFBF8; box-shadow:0 22px 64px rgba(35,29,23,.24); outline:none; }
+    .admin-reminders-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+    .admin-reminders-kicker { display:block; margin-bottom:3px; color:var(--accent); font-size:10px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+    .admin-reminders-head h2 { color:var(--primary); font:600 20px/1.25 'Lora',serif; }
+    .admin-reminders-summary { margin:8px 0 14px; color:var(--muted); font-size:12px; }
+    .admin-reminders-list { display:grid; gap:8px; }
+    .admin-reminder-item { width:100%; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:11px 12px; border:1px solid var(--border); border-radius:12px; background:#fff; color:var(--text); text-align:left; cursor:pointer; }
+    .admin-reminder-item:hover { border-color:#C9BDAE; background:#FAF7F2; }
+    .admin-reminder-copy { min-width:0; }
+    .admin-reminder-title { display:block; font-size:12.5px; font-weight:650; line-height:1.4; overflow-wrap:anywhere; }
+    .admin-reminder-meta { display:block; margin-top:3px; color:var(--muted); font-size:10.8px; }
+    .admin-reminder-count { flex:0 0 auto; min-width:25px; height:25px; display:grid; place-items:center; border-radius:999px; background:#F5E8D6; color:#8B5B2D; font-size:11px; font-weight:700; }
+    .admin-reminder-item.note-item .admin-reminder-count { background:#E7EFED; color:#426D67; }
+    .admin-reminders-actions { display:flex; justify-content:flex-end; margin-top:15px; }
+    .toast { position:fixed; left:50%; bottom:max(18px,env(safe-area-inset-bottom)); z-index:9000; width:max-content; min-width:min(180px,calc(100vw - 28px)); max-width:min(440px,calc(100vw - 28px)); padding:11px 15px; border:1px solid rgba(89,70,56,.16); border-left:4px solid var(--accent); border-radius:13px; background:rgba(252,251,248,.97); color:var(--text); box-shadow:0 10px 30px rgba(45,36,30,.16); font-size:12.5px; font-weight:550; line-height:1.45; text-align:left; white-space:normal; overflow-wrap:anywhere; word-break:normal; opacity:0; visibility:hidden; pointer-events:none; transform:translate(-50%,12px); transition:opacity .2s ease,transform .2s ease,visibility .2s; }
+    .toast.show { opacity:1; visibility:visible; transform:translate(-50%,0); }
+    @media (max-width:520px) { .admin-reminders-card { padding:16px; border-radius:16px; } .admin-reminders-head h2 { font-size:18px; } .admin-reminders-layer { padding:12px; } .stats-collapse-toggle { padding:5px 8px; } }
   </style>
 </head>
 <body>
@@ -1279,6 +1314,7 @@
       <form onsubmit="handleLogin(event)" style="display:flex; flex-direction:column; gap:10px;">
         <input type="text" id="adminActor" aria-label="Tên người thực hiện" class="input" placeholder="Tên người thực hiện (ví dụ: Bao)" maxlength="60" />
         <input type="password" id="adminPass" aria-label="Mật khẩu" class="input" placeholder="Mật khẩu quản lý..." required />
+        <label class="admin-trust-option" for="trustAdminDevice"><input type="checkbox" id="trustAdminDevice" checked /><span><strong>Tin cậy trình duyệt này</strong><small>Tự đăng nhập lại trong 30 ngày. Bỏ chọn trên thiết bị dùng chung.</small></span></label>
         <button type="submit" class="btn btn-primary" id="loginBtn">Đăng nhập</button>
       </form>
       <div id="loginError" style="color:var(--danger); font-size:12.5px; margin-top:10px; display:none;"></div>
@@ -1301,6 +1337,7 @@
       <div class="admin-notes-dock" id="adminNotesDock">
         <button type="button" class="nav-fab admin-notes-fab" id="adminNotesToggle" aria-label="Mở ghi chú" aria-expanded="false" aria-controls="adminNotesPanel" onclick="toggleAdminNotes(event)">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 3.5h10.5A1.5 1.5 0 0 1 20 5v14a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 19V5A1.5 1.5 0 0 1 8 3.5Z"/><path d="M6.5 7H4.5M6.5 12H4.5M6.5 17H4.5M10 8h7M10 12h7M10 16h7"/></svg>
+          <span class="admin-notes-todo-badge" id="adminNotesTodoBadge" aria-label="Số việc cần làm">0</span>
           <span class="admin-notes-badge" id="adminNotesBadge" aria-label="Số ghi chú quá hạn">0</span>
         </button>
         <section class="admin-notes-panel" id="adminNotesPanel" role="dialog" aria-label="Ghi chú công việc" aria-hidden="true">
@@ -1331,12 +1368,14 @@
 
       <!-- TAB 1: ĐƠN HÀNG -->
       <section id="tabOrders">
-        <section class="month-summary-card" aria-labelledby="monthlySummaryTitle">
-          <div class="month-summary-head"><strong class="month-summary-title" id="monthlySummaryTitle">Tháng hiện tại</strong><span id="monthlySummaryMonth" style="font-size:11px;color:var(--muted);"></span></div>
+        <section class="month-summary-card" id="monthlySummaryCard" aria-labelledby="monthlySummaryTitle">
+          <div class="month-summary-head"><div class="month-summary-heading"><strong class="month-summary-title" id="monthlySummaryTitle">Tháng hiện tại</strong><span id="monthlySummaryMonth" style="font-size:11px;color:var(--muted);"></span></div><button type="button" class="stats-collapse-toggle" id="monthlySummaryToggle" aria-expanded="true" onclick="toggleOrderStatsSection('monthlySummaryCard','monthlySummaryStats')">Thu gọn</button></div>
           <div class="month-summary-grid" id="monthlySummaryStats" aria-live="polite"></div>
         </section>
-        <div class="stats-scope-label" id="orderStatsScope">Các chỉ số dưới đây theo bộ lọc danh sách đơn</div>
-        <div class="stats-bar" id="orderStats"></div>
+        <section class="order-stats-section" id="orderStatsSection" aria-label="Thống kê đơn hàng">
+          <div class="stats-collapse-head"><div class="stats-scope-label" id="orderStatsScope">Các chỉ số dưới đây theo bộ lọc danh sách đơn</div><button type="button" class="stats-collapse-toggle" id="orderStatsToggle" aria-expanded="true" onclick="toggleOrderStatsSection('orderStatsSection','orderStatsContent')">Thu gọn</button></div>
+          <div id="orderStatsContent"><div class="stats-bar" id="orderStats"></div></div>
+        </section>
         <section id="adminActionCard" class="admin-action-card" aria-labelledby="adminActionTitle">
           <div class="admin-action-head"><strong id="adminActionTitle" style="font-size:14px;color:var(--primary);">Danh sách cần xử lý</strong><span id="adminActionTotal" class="badge badge-info">0 việc</span></div>
           <div id="adminActionList" class="admin-action-list"></div>
@@ -2317,7 +2356,15 @@
     </div>
   </div>
 
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+  <div class="admin-reminders-layer" id="adminRemindersLayer" hidden aria-hidden="true" onclick="if(event.target===this) closeAdminReminders()">
+    <section class="admin-reminders-card" role="dialog" aria-modal="true" aria-labelledby="adminRemindersTitle" aria-describedby="adminRemindersSummary" tabindex="-1">
+      <div class="admin-reminders-head"><div><span class="admin-reminders-kicker">Tổng quan công việc</span><h2 id="adminRemindersTitle">Việc cần chú ý</h2></div><button type="button" class="mini-pill-btn" onclick="closeAdminReminders()" aria-label="Đóng nhắc việc">Đóng</button></div>
+      <p id="adminRemindersSummary" class="admin-reminders-summary"></p>
+      <div class="admin-reminders-list" id="adminRemindersList"></div>
+      <div class="admin-reminders-actions"><button type="button" class="btn btn-primary btn-sm" onclick="closeAdminReminders()">Đã xem</button></div>
+    </section>
+  </div>
   <div class="admin-note-error-layer" id="adminNoteErrorLayer" hidden aria-hidden="true">
     <section class="admin-note-error-card" id="adminNoteErrorCard" role="alertdialog" aria-modal="true" aria-labelledby="adminNoteErrorTitle" aria-describedby="adminNoteErrorSummary" tabindex="-1">
       <div class="admin-note-error-head"><span class="admin-note-error-mark" aria-hidden="true">!</span><strong id="adminNoteErrorTitle">Không lưu được ghi chú</strong></div>
@@ -2349,8 +2396,13 @@
     let allFeedbacks = [];
     let allAdminNotes = [];
     let showCompletedAdminNotes = false;
+    let confirmedAdminNotes = [];
+    let adminNoteMutationQueue = [];
+    let adminNoteQueueProcessing = false;
     let adminNotesMutationInFlight = false;
     let adminNoteErrorConfirmResolver = null;
+    let adminReminderPrompted = false;
+    let adminReminderTimer = null;
     let shopShipCost = 15000;
     let orderFilter = "Tất cả";
     let productFilter = "all";
@@ -2398,17 +2450,43 @@
 
     const ADMIN_AUTH_STORAGE_KEY = "tiemgiay_admin_session_v2";
     const ADMIN_CACHE_STORAGE_KEY = "tiemgiay_admin_cache_v2";
-    const ADMIN_SESSION_TTL_MS = 6 * 60 * 60 * 1000;
+    const ADMIN_TRUSTED_DEVICE_STORAGE_KEY = "tiemgiay_admin_trusted_device_v1";
+    const ADMIN_TAB_STORAGE_KEY = "tiemgiay_admin_active_tab_v1";
+    const ADMIN_TRUSTED_DEVICE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+    const ADMIN_VALID_TABS = ["orders", "products", "faqs", "chats", "feedback", "settings"];
 
     function saveAdminSession(token) {
       adminSessionToken = String(token || "");
       try {
         if (adminSessionToken) sessionStorage.setItem(ADMIN_AUTH_STORAGE_KEY, JSON.stringify({ token: adminSessionToken, savedAt: Date.now() }));
         else sessionStorage.removeItem(ADMIN_AUTH_STORAGE_KEY);
-        // Remove legacy long-lived plaintext password and persistent order cache.
         localStorage.removeItem("tiemgiay_admin_auth_v1");
         localStorage.removeItem("tiemgiay_admin_cache_v1");
       } catch (e) {}
+    }
+
+    function saveTrustedAdminDevice(token, expiresAt) {
+      try {
+        if (token) localStorage.setItem(ADMIN_TRUSTED_DEVICE_STORAGE_KEY, JSON.stringify({ token: String(token), expiresAt: Number(expiresAt || Date.now() + ADMIN_TRUSTED_DEVICE_TTL_MS) }));
+        else localStorage.removeItem(ADMIN_TRUSTED_DEVICE_STORAGE_KEY);
+      } catch (e) {}
+    }
+
+    function loadTrustedAdminDevice() {
+      try {
+        const raw = localStorage.getItem(ADMIN_TRUSTED_DEVICE_STORAGE_KEY);
+        if (!raw) return "";
+        const saved = JSON.parse(raw);
+        if (!saved || !saved.token || Number(saved.expiresAt || 0) <= Date.now()) {
+          localStorage.removeItem(ADMIN_TRUSTED_DEVICE_STORAGE_KEY);
+          return "";
+        }
+        return String(saved.token);
+      } catch (e) { return ""; }
+    }
+
+    function clearTrustedAdminDevice() {
+      try { localStorage.removeItem(ADMIN_TRUSTED_DEVICE_STORAGE_KEY); } catch (e) {}
     }
 
     function clearAdminSession() {
@@ -2423,24 +2501,67 @@
 
     function loadSavedAdminSession() {
       try {
-        // Migrate safely by discarding any previous raw password instead of reusing it.
         localStorage.removeItem("tiemgiay_admin_auth_v1");
         localStorage.removeItem("tiemgiay_admin_cache_v1");
         const raw = sessionStorage.getItem(ADMIN_AUTH_STORAGE_KEY);
         if (!raw) return "";
         const parsed = JSON.parse(raw);
-        if (!parsed || !parsed.token || Date.now() - Number(parsed.savedAt || 0) > ADMIN_SESSION_TTL_MS) {
-          clearAdminSession();
-          return "";
-        }
+        if (!parsed || !parsed.token) { clearAdminSession(); return ""; }
+        // Cache session có thể hết hạn hoặc bị Google Apps Script thu hồi sớm; tin cậy trình duyệt sẽ tự khôi phục.
         return String(parsed.token);
-      } catch (e) {
-        return "";
-      }
+      } catch (e) { return ""; }
+    }
+
+    function saveAdminTab(tab) {
+      if (!ADMIN_VALID_TABS.includes(tab)) return;
+      try { localStorage.setItem(ADMIN_TAB_STORAGE_KEY, tab); } catch (e) {}
+    }
+
+    function loadAdminTab() {
+      try {
+        const tab = localStorage.getItem(ADMIN_TAB_STORAGE_KEY) || "orders";
+        return ADMIN_VALID_TABS.includes(tab) ? tab : "orders";
+      } catch (e) { return "orders"; }
+    }
+
+    function applyOrderStatsCollapse(sectionId, contentId, collapsed) {
+      const section = document.getElementById(sectionId);
+      const content = document.getElementById(contentId);
+      const toggle = document.getElementById(sectionId === "monthlySummaryCard" ? "monthlySummaryToggle" : "orderStatsToggle");
+      if (!section || !content || !toggle) return;
+      section.classList.toggle("collapsed", Boolean(collapsed));
+      content.hidden = Boolean(collapsed);
+      toggle.setAttribute("aria-expanded", String(!collapsed));
+      toggle.textContent = collapsed ? "Mở" : "Thu gọn";
+    }
+
+    function initOrderStatsCollapse() {
+      let state = {};
+      try { state = JSON.parse(localStorage.getItem("tiemgiay_admin_stats_collapsed_v1") || "{}"); } catch (e) {}
+      applyOrderStatsCollapse("monthlySummaryCard", "monthlySummaryStats", Boolean(state.monthly));
+      applyOrderStatsCollapse("orderStatsSection", "orderStatsContent", Boolean(state.filtered));
+    }
+
+    function toggleOrderStatsSection(sectionId, contentId) {
+      const section = document.getElementById(sectionId);
+      if (!section) return;
+      const collapsed = !section.classList.contains("collapsed");
+      applyOrderStatsCollapse(sectionId, contentId, collapsed);
+      try {
+        const state = JSON.parse(localStorage.getItem("tiemgiay_admin_stats_collapsed_v1") || "{}");
+        state[sectionId === "monthlySummaryCard" ? "monthly" : "filtered"] = collapsed;
+        localStorage.setItem("tiemgiay_admin_stats_collapsed_v1", JSON.stringify(state));
+      } catch (e) {}
     }
 
     function saveAdminDataCache(data) {
-      try { sessionStorage.setItem(ADMIN_CACHE_STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
+      try {
+        const safeCache = { ...data };
+        delete safeCache.sessionToken;
+        delete safeCache.trustedDeviceToken;
+        delete safeCache.trustedDeviceExpiresAt;
+        sessionStorage.setItem(ADMIN_CACHE_STORAGE_KEY, JSON.stringify(safeCache));
+      } catch (e) {}
     }
 
     function loadAdminDataCache() {
@@ -2458,8 +2579,9 @@
     }
 
     async function handleLogout() {
-      try { if (adminSessionToken) await callApi({ action: "admin_logout" }); } catch (e) {}
+      try { if (adminSessionToken || loadTrustedAdminDevice()) await callApi({ action: "admin_logout" }); } catch (e) {}
       adminPassword = "";
+      clearTrustedAdminDevice();
       clearAdminSession();
       document.getElementById("adminPass").value = "";
       setLoggedInUi(false);
@@ -2688,14 +2810,27 @@
       };
     }
 
+    const toastQueue = [];
     let toastTimer = null;
+    let toastActive = false;
     function showToast(msg) {
+      const text = String(msg ?? "").trim();
+      if (!text) return;
+      toastQueue.push(text);
+      if (!toastActive) displayNextToast();
+    }
+
+    function displayNextToast() {
       const el = document.getElementById("toast");
-      if (!el) return;
-      el.textContent = msg;
+      if (!el || !toastQueue.length) { toastActive = false; return; }
+      toastActive = true;
+      el.textContent = toastQueue.shift();
       el.classList.add("show");
       if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+      toastTimer = setTimeout(() => {
+        el.classList.remove("show");
+        toastTimer = setTimeout(() => { toastActive = false; displayNextToast(); }, 220);
+      }, 3000);
     }
 
     function fallbackCopyText(text, successMsg) {
@@ -2744,14 +2879,13 @@
       }
     }
 
-    async function callApi(payload) {
-      apiRequestsInFlight++;
-      updateApiActivity();
+    async function sendAdminApiRequest(payload) {
+      const requestBody = { ...payload, adminActor };
+      if (!["admin_login", "admin_restore"].includes(payload.action)) requestBody.adminSessionToken = adminSessionToken;
+      if (payload.action === "admin_logout") requestBody.trustedDeviceToken = loadTrustedAdminDevice();
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 30000);
       try {
-        const requestBody = { ...payload, adminActor };
-        if (payload.action !== "admin_login") requestBody.adminSessionToken = adminSessionToken;
         const res = await fetch(SCRIPT_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -2763,19 +2897,48 @@
         catch (parseErr) { throw new Error(`Máy chủ trả về dữ liệu không hợp lệ (HTTP ${res.status})`); }
         if (!res.ok) throw new Error(data.error || `Yêu cầu thất bại (HTTP ${res.status})`);
         if (!data.ok) throw new Error(data.error || "Thao tác thất bại");
-        if (Array.isArray(data.auditLogs)) allAuditLogs = data.auditLogs;
         return data;
       } catch (err) {
         if (err && err.name === "AbortError") throw new Error("Yêu cầu quá thời gian chờ. Kiểm tra kết nối rồi thử lại.");
         if (err instanceof TypeError) throw new Error("Mất kết nối tới máy chủ. Kiểm tra mạng rồi thử lại.");
         throw err;
+      } finally { clearTimeout(timeoutId); }
+    }
+
+    function isAdminSessionError(err) {
+      return /phiên đăng nhập|không hợp lệ|hết hạn/i.test(String(err && err.message || ""));
+    }
+
+    async function callApi(payload) {
+      apiRequestsInFlight++;
+      updateApiActivity();
+      try {
+        let data;
+        try {
+          data = await sendAdminApiRequest(payload);
+        } catch (err) {
+          const isAuthFlow = ["admin_login", "admin_restore", "admin_logout"].includes(payload.action);
+          const deviceToken = loadTrustedAdminDevice();
+          if (isAuthFlow || !deviceToken || !isAdminSessionError(err)) throw err;
+          try {
+            const restored = await sendAdminApiRequest({ action: "admin_restore", trustedDeviceToken: deviceToken });
+            if (!restored.sessionToken) throw new Error("Thiết bị tin cậy không cấp lại được phiên đăng nhập.");
+            saveAdminSession(restored.sessionToken);
+            data = await sendAdminApiRequest(payload);
+          } catch (restoreErr) {
+            if (isAdminSessionError(restoreErr)) clearTrustedAdminDevice();
+            throw restoreErr;
+          }
+        }
+        if (Array.isArray(data.auditLogs)) allAuditLogs = data.auditLogs;
+        return data;
       } finally {
-        clearTimeout(timeoutId);
         apiRequestsInFlight = Math.max(0, apiRequestsInFlight - 1);
         updateApiActivity();
       }
     }
 
+    // -------------------------------------------------------------------------
     // -------------------------------------------------------------------------
     // ĐĂNG NHẬP & TẢI DỮ LIỆU
     // -------------------------------------------------------------------------
@@ -2787,18 +2950,20 @@
       adminActor = (document.getElementById("adminActor").value || "Quản trị viên").trim() || "Quản trị viên";
       errBox.style.display = "none";
       btn.disabled = true;
-      btn.textContent = "Đang kiểm tra...";
-
+      btn.textContent = "Đang kiểm tra…";
       try {
-        const data = await callApi({ action: "admin_login", password: adminPassword });
+        const trustDevice = Boolean(document.getElementById("trustAdminDevice")?.checked);
+        const data = await callApi({ action: "admin_login", password: adminPassword, trustDevice });
         if (!data.sessionToken) throw new Error("Máy chủ chưa cấp phiên đăng nhập. Hãy triển khai lại code.gs rồi thử lại.");
         saveAdminSession(data.sessionToken);
+        if (data.trustedDeviceToken) saveTrustedAdminDevice(data.trustedDeviceToken, data.trustedDeviceExpiresAt);
+        else clearTrustedAdminDevice();
         adminPassword = "";
         document.getElementById("adminPass").value = "";
         saveAdminDataCache(data);
         setLoggedInUi(true);
         applyAllData(data);
-        showToast("Đăng nhập thành công — phiên có hiệu lực tối đa 6 giờ");
+        showToast(data.trustedDeviceToken ? "Đăng nhập thành công · thiết bị được tin cậy 30 ngày" : "Đăng nhập thành công");
       } catch (err) {
         adminPassword = "";
         document.getElementById("adminPass").value = "";
@@ -2806,7 +2971,7 @@
         errBox.style.display = "block";
       } finally {
         btn.disabled = false;
-        btn.textContent = "Vào trang quản lý";
+        btn.textContent = "Đăng nhập";
       }
     }
 
@@ -2818,17 +2983,16 @@
       try {
         const data = await callApi({ action: "get_all" });
         saveAdminDataCache(data);
+        setLoggedInUi(true);
         applyAllData(data);
         if (!silent) showToast("Đã cập nhật dữ liệu mới nhất");
       } catch (err) {
-        if (String(err.message || "").includes("Sai mật khẩu") || String(err.message || "").includes("Phiên đăng nhập")) {
+        if (isAdminSessionError(err)) {
           clearAdminSession();
           adminPassword = "";
           setLoggedInUi(false);
-          showToast("Phiên đăng nhập hết hạn, vui lòng nhập lại mật khẩu");
-        } else if (!silent) {
-          showToast("Lỗi tải dữ liệu: " + err.message);
-        }
+          showToast("Phiên không khôi phục được. Vui lòng đăng nhập lại.");
+        } else if (!silent) showToast("Lỗi tải dữ liệu: " + err.message);
       } finally {
         btn.disabled = false;
         btn.classList.remove("is-loading");
@@ -2839,12 +3003,13 @@
     window.addEventListener("DOMContentLoaded", () => {
       initCustomSelects();
       initAdminReordering();
+      initOrderStatsCollapse();
+      switchTab(loadAdminTab());
       const savedToken = loadSavedAdminSession();
-      if (savedToken) {
-        adminSessionToken = savedToken;
+      const trustedDevice = loadTrustedAdminDevice();
+      if (savedToken || trustedDevice) {
+        if (savedToken) adminSessionToken = savedToken;
         setLoggedInUi(true);
-        const cached = loadAdminDataCache();
-        if (cached) applyAllData(cached);
         loadAllData(true);
       }
       window.setInterval(() => {
@@ -2862,7 +3027,10 @@
       allChatLogs = data.chatLogs || [];
       chatRateLimitStats = data.chatRateLimitStats || { blocked: 0, byReason: {} };
       allAuditLogs = Array.isArray(data.auditLogs) ? data.auditLogs : [];
-      allAdminNotes = Array.isArray(data.adminNotes) ? data.adminNotes : [];
+      const incomingAdminNotes = Array.isArray(data.adminNotes) ? data.adminNotes : [];
+      confirmedAdminNotes = incomingAdminNotes.map(note => ({ ...note }));
+      if (adminNoteMutationQueue.length) rebuildAdminNotesFromQueue();
+      else allAdminNotes = confirmedAdminNotes.map(note => ({ ...note }));
       allWaitlist = data.waitlist || [];
       allVouchers = data.vouchers || [];
       allFeedbacks = Array.isArray(data.feedbacks)
@@ -2992,9 +3160,12 @@
       renderChatLogs();
       renderVouchers();
       initCustomSelects();
+      scheduleAdminReminders();
     }
 
     function switchTab(tab) {
+      if (!ADMIN_VALID_TABS.includes(tab)) return;
+      saveAdminTab(tab);
       if (tab !== "orders") adminOrderTaskFilter = "";
       const tabs = ["orders", "products", "faqs", "chats", "feedback", "settings"];
       tabs.forEach(t => {
@@ -3054,7 +3225,6 @@
     }
 
     function toggleCompletedAdminNotes() {
-      if (adminNotesMutationInFlight) return;
       showCompletedAdminNotes = !showCompletedAdminNotes;
       renderAdminNotes();
     }
@@ -3079,6 +3249,12 @@
         badge.style.display = overdue ? "grid" : "none";
         badge.setAttribute("aria-label", `${overdue} ghi chú quá hạn`);
       }
+      const todoBadge = document.getElementById("adminNotesTodoBadge");
+      if (todoBadge) {
+        todoBadge.textContent = active.length > 99 ? "99+" : String(active.length);
+        todoBadge.style.display = active.length ? "grid" : "none";
+        todoBadge.setAttribute("aria-label", `${active.length} việc cần làm`);
+      }
       const title = document.getElementById("adminNoteListTitle");
       if (title) title.textContent = showCompletedAdminNotes ? "Việc đã hoàn tất" : "Việc cần làm";
       const toggle = document.getElementById("toggleCompletedAdminNotesBtn");
@@ -3098,7 +3274,7 @@
         const dueText = dueDateDisplay ? dueDateDisplay.split(" ")[0] : "Chưa có thời hạn";
         const safeId = escapeAttrJs(note.id);
         const pending = Boolean(note._syncPending);
-        const disabled = adminNotesMutationInFlight ? "disabled" : "";
+        const disabled = String(note.id || "").startsWith("pending-") ? "disabled" : "";
         return `<article class="admin-note-item ${isOverdue ? "overdue" : ""} ${note.isDone ? "done" : ""} ${pending ? "sync-pending" : ""}">
           <div class="admin-note-text">${escapeHtml(note.text)}</div>
           <div class="admin-note-meta"><span class="${isOverdue ? "overdue-label" : ""}">${isOverdue ? "Quá hạn · " : "Hạn · "}${escapeHtml(dueText)}</span><span>${pending ? "Đang đồng bộ…" : escapeHtml(note.createdBy || "")}</span></div>
@@ -3128,160 +3304,116 @@
     function setAdminNotesMutationBusy(isBusy, message = "") {
       adminNotesMutationInFlight = Boolean(isBusy);
       const form = document.getElementById("adminNoteForm");
+      const hasQueuedSave = adminNoteMutationQueue.some(entry => entry.operation.kind === "save");
       if (form) {
-        form.querySelectorAll("textarea, input:not([type=hidden]), button").forEach(control => { control.disabled = adminNotesMutationInFlight; });
+        form.querySelectorAll("textarea, input:not([type=hidden]), button").forEach(control => { control.disabled = hasQueuedSave; });
         const saveBtn = document.getElementById("saveAdminNoteBtn");
-        if (saveBtn) {
-          saveBtn.textContent = adminNotesMutationInFlight
-            ? "Đang đồng bộ…"
-            : (document.getElementById("adminNoteId").value ? "Lưu thay đổi" : "Thêm ghi chú");
-        }
+        if (saveBtn) saveBtn.textContent = hasQueuedSave
+          ? "Đang đồng bộ…"
+          : (document.getElementById("adminNoteId").value ? "Lưu thay đổi" : "Thêm ghi chú");
       }
       setAdminNotesSyncStatus(message);
+    }
+
+    function rebuildAdminNotesFromQueue() {
+      allAdminNotes = confirmedAdminNotes.map(note => ({ ...note }));
+      adminNoteMutationQueue.forEach(entry => {
+        try { entry.config.optimisticUpdate(); } catch (e) { console.error("Không áp dụng được trạng thái ghi chú đang chờ:", e); }
+      });
+      sortAdminNotesForDisplay();
       renderAdminNotes();
     }
 
-    function adminNoteErrorTimeText() {
-      return new Intl.DateTimeFormat("vi-VN", {
-        timeZone: "Asia/Ho_Chi_Minh", year: "numeric", month: "2-digit", day: "2-digit",
-        hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
-      }).format(new Date());
+    function settleAdminNoteQueueEntry(entry, ok) {
+      if (typeof entry.resolve === "function") entry.resolve(Boolean(ok));
     }
 
-    function openAdminNoteErrorDialog({ action, location, message }) {
-      const layer = document.getElementById("adminNoteErrorLayer");
-      document.getElementById("adminNoteErrorTitle").textContent = "Không xác nhận được thao tác";
-      document.getElementById("adminNoteErrorSummary").textContent = "Đang đối soát dữ liệu với máy chủ để xác định ghi chú đã được lưu hay chưa.";
-      document.getElementById("adminNoteErrorAction").textContent = action;
-      document.getElementById("adminNoteErrorLocation").textContent = location;
-      document.getElementById("adminNoteErrorMessage").textContent = message || "Lỗi không xác định.";
-      document.getElementById("adminNoteErrorTime").textContent = adminNoteErrorTimeText();
-      document.getElementById("adminNoteErrorCard").classList.remove("is-reconciled");
-      const confirmBtn = document.getElementById("adminNoteErrorConfirmBtn");
-      confirmBtn.disabled = true;
-      confirmBtn.textContent = "Đang đối soát…";
-      layer.hidden = false;
-      layer.setAttribute("aria-hidden", "false");
-      window.requestAnimationFrame(() => document.getElementById("adminNoteErrorCard").focus());
-      return new Promise(resolve => { adminNoteErrorConfirmResolver = resolve; });
-    }
-
-    function updateAdminNoteErrorDialog({ title, summary, reconciled = false, confirmText = "Xác nhận & tiếp tục" }) {
-      document.getElementById("adminNoteErrorTitle").textContent = title;
-      document.getElementById("adminNoteErrorSummary").textContent = summary;
-      document.getElementById("adminNoteErrorCard").classList.toggle("is-reconciled", reconciled);
-      const confirmBtn = document.getElementById("adminNoteErrorConfirmBtn");
-      confirmBtn.disabled = false;
-      confirmBtn.textContent = confirmText;
-      confirmBtn.focus();
-    }
-
-    function acknowledgeAdminNoteError() {
-      const layer = document.getElementById("adminNoteErrorLayer");
-      const confirmBtn = document.getElementById("adminNoteErrorConfirmBtn");
-      if (!layer || layer.hidden || confirmBtn.disabled) return;
-      layer.hidden = true;
-      layer.setAttribute("aria-hidden", "true");
-      const resolve = adminNoteErrorConfirmResolver;
-      adminNoteErrorConfirmResolver = null;
-      if (typeof resolve === "function") resolve();
-      const notesOpen = document.getElementById("adminNotesDock")?.classList.contains("open");
-      const focusTarget = notesOpen ? document.getElementById("adminNoteText") : document.getElementById("adminNotesToggle");
-      if (focusTarget && typeof focusTarget.focus === "function") focusTarget.focus();
-    }
-
-    function adminNoteDateValue(note) {
-      return note && Number(note.dueAtMs) > 0 ? vnEpochMsToDatetimeLocal(note.dueAtMs).slice(0, 10) : "";
-    }
-
-    function adminNoteOperationIsApplied(notes, operation) {
-      const targetId = String(operation.noteId || "");
-      if (operation.kind === "delete") return !notes.some(note => String(note.id) === targetId);
-      if (operation.kind === "toggle") {
-        const note = notes.find(item => String(item.id) === targetId);
-        return Boolean(note) && Boolean(note.isDone) === Boolean(operation.expected.isDone);
+    async function processAdminNoteMutationQueue() {
+      if (adminNoteQueueProcessing) return;
+      adminNoteQueueProcessing = true;
+      setAdminNotesMutationBusy(true, `Đang đồng bộ ${adminNoteMutationQueue.length} thao tác…`);
+      try {
+        while (adminNoteMutationQueue.length) {
+          const entry = adminNoteMutationQueue[0];
+          try {
+            const result = await callApi(entry.config.payload);
+            if (!Array.isArray(result.adminNotes)) throw new Error("Máy chủ không trả danh sách ghi chú để xác nhận.");
+            confirmedAdminNotes = result.adminNotes.map(note => ({ ...note }));
+            adminNoteMutationQueue.shift();
+            if (entry.config.afterApplied) entry.config.afterApplied();
+            rebuildAdminNotesFromQueue();
+            setAdminNotesMutationBusy(true, adminNoteMutationQueue.length ? `Đang đồng bộ ${adminNoteMutationQueue.length} thao tác…` : "");
+            showToast(entry.config.successMessage);
+            settleAdminNoteQueueEntry(entry, true);
+          } catch (err) {
+            const confirmPromise = openAdminNoteErrorDialog({
+              action: entry.config.actionLabel,
+              location: entry.config.location,
+              message: err && err.message ? err.message : "Lỗi không xác định."
+            });
+            let outcome = "unknown";
+            let reconcileError = "";
+            try {
+              const latest = await callApi({ action: "get_all" });
+              if (!Array.isArray(latest.adminNotes)) throw new Error("Dữ liệu tải lại không có danh sách ghi chú.");
+              confirmedAdminNotes = latest.adminNotes.map(note => ({ ...note }));
+              outcome = adminNoteOperationIsApplied(confirmedAdminNotes, entry.operation) ? "applied" : "not-applied";
+            } catch (readErr) {
+              reconcileError = readErr && readErr.message ? readErr.message : "Không đọc lại được dữ liệu ghi chú.";
+            }
+            adminNoteMutationQueue.shift();
+            rebuildAdminNotesFromQueue();
+            if (outcome === "applied") {
+              updateAdminNoteErrorDialog({
+                title: "Ghi chú đã được lưu",
+                summary: "Phản hồi lưu bị gián đoạn, nhưng đối soát xác nhận máy chủ đã áp dụng thao tác. Không cần gửi lại.",
+                reconciled: true,
+                confirmText: "Đã hiểu, tiếp tục"
+              });
+            } else if (outcome === "not-applied") {
+              updateAdminNoteErrorDialog({
+                title: "Chưa lưu được ghi chú",
+                summary: "Đối soát xác nhận máy chủ chưa có thay đổi này. Bạn có thể tiếp tục hoặc thử lại khi sẵn sàng."
+              });
+            } else {
+              updateAdminNoteErrorDialog({
+                title: "Chưa xác định được kết quả",
+                summary: `Không đọc lại được dữ liệu ghi chú (${reconcileError}). Kết quả thao tác hiện tại chưa xác định. Các thao tác tiếp theo vẫn trong hàng đợi và sẽ gửi lần lượt sau khi xác nhận.`
+              });
+            }
+            await confirmPromise;
+            if (outcome === "applied") {
+              if (entry.config.afterApplied) entry.config.afterApplied();
+              rebuildAdminNotesFromQueue();
+              showToast(entry.config.successMessage);
+              settleAdminNoteQueueEntry(entry, true);
+            } else {
+              if (outcome === "not-applied") rebuildAdminNotesFromQueue();
+              settleAdminNoteQueueEntry(entry, false);
+            }
+            setAdminNotesMutationBusy(true, adminNoteMutationQueue.length ? `Đang đồng bộ ${adminNoteMutationQueue.length} thao tác…` : "");
+          }
+        }
+      } finally {
+        adminNoteQueueProcessing = false;
+        setAdminNotesMutationBusy(false, "");
+        rebuildAdminNotesFromQueue();
       }
-      if (operation.kind === "save") {
-        const matches = note => note && String(note.text || "").trim() === operation.expected.text && adminNoteDateValue(note) === operation.expected.dueDate;
-        if (targetId) return matches(notes.find(item => String(item.id) === targetId));
-        return notes.some(note => !operation.baselineIds.has(String(note.id)) && matches(note) && !note.isDone);
-      }
-      return false;
     }
 
-    async function runAdminNoteMutation(config) {
-      if (adminNotesMutationInFlight) return false;
-      const snapshot = allAdminNotes.map(note => ({ ...note }));
+    function runAdminNoteMutation(config) {
       const operation = {
         kind: config.kind,
         noteId: config.noteId || "",
         expected: config.expected || {},
-        baselineIds: new Set(snapshot.map(note => String(note.id)))
+        baselineIds: new Set(confirmedAdminNotes.map(note => String(note.id)))
       };
-      setAdminNotesMutationBusy(true, `Đang đồng bộ ${config.actionLabel.toLowerCase()}…`);
-
-      try {
-        config.optimisticUpdate();
-        sortAdminNotesForDisplay();
-        renderAdminNotes();
-        const result = await callApi(config.payload);
-        if (!Array.isArray(result.adminNotes)) throw new Error("Máy chủ không trả danh sách ghi chú để xác nhận.");
-        allAdminNotes = result.adminNotes;
-        sortAdminNotesForDisplay();
-        if (config.afterApplied) config.afterApplied();
-        renderAdminNotes();
-        showToast(config.successMessage);
-        return true;
-      } catch (err) {
-        const confirmPromise = openAdminNoteErrorDialog({
-          action: config.actionLabel,
-          location: config.location,
-          message: err && err.message ? err.message : "Lỗi không xác định."
-        });
-        let outcome = "unknown";
-        let reconcileError = "";
-        try {
-          const latest = await callApi({ action: "get_all" });
-          if (!Array.isArray(latest.adminNotes)) throw new Error("Dữ liệu tải lại không có danh sách ghi chú.");
-          allAdminNotes = latest.adminNotes;
-          sortAdminNotesForDisplay();
-          outcome = adminNoteOperationIsApplied(allAdminNotes, operation) ? "applied" : "not-applied";
-          renderAdminNotes();
-        } catch (readErr) {
-          allAdminNotes = snapshot;
-          reconcileError = readErr && readErr.message ? readErr.message : "Không đọc lại được dữ liệu ghi chú.";
-          renderAdminNotes();
-        }
-
-        if (outcome === "applied") {
-          updateAdminNoteErrorDialog({
-            title: "Ghi chú đã được lưu",
-            summary: "Phản hồi lưu bị gián đoạn, nhưng đối soát xác nhận máy chủ đã áp dụng thao tác. Không cần gửi lại.",
-            reconciled: true,
-            confirmText: "Đã hiểu, tiếp tục"
-          });
-        } else if (outcome === "not-applied") {
-          updateAdminNoteErrorDialog({
-            title: "Chưa lưu được ghi chú",
-            summary: "Đối soát xác nhận máy chủ chưa có thay đổi này. Nội dung nhập vẫn được giữ; xác nhận để quay lại và thử lại khi sẵn sàng."
-          });
-        } else {
-          updateAdminNoteErrorDialog({
-            title: "Chưa xác định được kết quả",
-            summary: `Không đọc lại được dữ liệu ghi chú (${reconcileError}). Nội dung nhập vẫn được giữ. Nếu lỗi do mất kết nối hoặc quá thời gian, hãy làm mới dữ liệu và kiểm tra danh sách trước khi gửi lại để tránh tạo trùng.`
-          });
-        }
-        await confirmPromise;
-        if (outcome === "applied") {
-          if (config.afterApplied) config.afterApplied();
-          renderAdminNotes();
-          showToast(config.successMessage);
-          return true;
-        }
-        return false;
-      } finally {
-        setAdminNotesMutationBusy(false, "");
-      }
+      return new Promise(resolve => {
+        adminNoteMutationQueue.push({ config, operation, resolve });
+        rebuildAdminNotesFromQueue();
+        setAdminNotesMutationBusy(true, `Đang đồng bộ ${adminNoteMutationQueue.length} thao tác…`);
+        processAdminNoteMutationQueue();
+      });
     }
 
     function setAdminNoteDueDays(days) {
@@ -3321,7 +3453,7 @@
 
     async function submitAdminNote(event) {
       event.preventDefault();
-      if (adminNotesMutationInFlight) return;
+      if (adminNoteMutationQueue.some(entry => entry.operation.kind === "save")) return;
       const form = document.getElementById("adminNoteForm");
       if (!form.reportValidity()) return;
       const noteId = document.getElementById("adminNoteId").value;
@@ -3371,7 +3503,6 @@
     }
 
     async function toggleAdminNoteDone(noteId, done) {
-      if (adminNotesMutationInFlight) return;
       const now = Date.now();
       await runAdminNoteMutation({
         kind: "toggle",
@@ -3391,7 +3522,6 @@
     }
 
     async function deleteAdminNote(noteId) {
-      if (adminNotesMutationInFlight) return;
       if (!window.confirm("Xóa ghi chú này? Không thể hoàn tác.")) return;
       await runAdminNoteMutation({
         kind: "delete",
@@ -3415,7 +3545,9 @@
       const dock = document.getElementById("adminNavDock");
       if (dock && !dock.contains(event.target)) closeAdminNav();
       const notesDock = document.getElementById("adminNotesDock");
-      if (notesDock && !notesDock.contains(event.target)) closeAdminNotes();
+      const originalPath = typeof event.composedPath === "function" ? event.composedPath() : [];
+      const clickWasInsideNotes = notesDock && (originalPath.includes(notesDock) || notesDock.contains(event.target));
+      if (notesDock && !clickWasInsideNotes) closeAdminNotes();
       if (!event.target.closest(".order-more")) closeAllOrderTemplateMenus();
       if (!event.target.closest(".tg-select")) closeAllCustomSelects();
     });
@@ -3432,6 +3564,8 @@
         }
       }
       if (event.key === "Escape") {
+        const remindersLayer = document.getElementById("adminRemindersLayer");
+        if (remindersLayer && !remindersLayer.hidden) { closeAdminReminders(); return; }
         closeAdminNotes();
         closeAllOrderTemplateMenus();
         closeAllCustomSelects();
@@ -4034,23 +4168,81 @@
       return validOrders;
     }
 
-    function renderAdminActionList() {
-      const box = document.getElementById("adminActionList");
-      if (!box) return;
+    function getAdminActionTasks() {
       const waiting = allOrders.filter(o => String(o.status || "") === "Chờ xác nhận").length;
       const payments = allOrders.filter(o => String(o.status || "") !== "Đã hủy" && ["Chuyển khoản trước", "Khách báo đã CK"].includes(String(o.paymentMethod || ""))).length;
       const drafts = allFeedbacks.filter(f => String(f.status || "draft").toLowerCase() === "draft").length;
       const low = lowStockThreshold > 0 ? allProducts.filter(p => p.visible !== false && Number(p.stock || 0) <= lowStockThreshold).length : 0;
-      const tasks = [
+      return [
         { key:"waiting", label:"Đơn chờ xác nhận", count:waiting },
         { key:"payment", label:"Đối soát chuyển khoản", count:payments },
         { key:"feedback", label:"Đánh giá nháp", count:drafts },
         { key:"stock", label:`Sản phẩm tồn thấp (≤ ${lowStockThreshold})`, count:low }
       ];
+    }
+
+    function renderAdminActionList() {
+      const box = document.getElementById("adminActionList");
+      if (!box) return;
+      const tasks = getAdminActionTasks();
       const total = tasks.reduce((sum, task) => sum + task.count, 0);
       const totalEl = document.getElementById("adminActionTotal");
       if (totalEl) { totalEl.textContent = `${total} việc`; totalEl.className = `badge ${total ? "badge-warn" : "badge-ok"}`; }
       box.innerHTML = tasks.map(task => `<button type="button" class="admin-action-item" onclick="openAdminTask('${task.key}')"><span class="admin-action-label">${escapeHtml(task.label)}</span><span class="admin-action-count ${task.count ? "" : "zero"}">${task.count}</span></button>`).join("");
+    }
+
+    function renderAdminReminders() {
+      const box = document.getElementById("adminRemindersList");
+      if (!box) return;
+      const actionTasks = getAdminActionTasks().filter(task => task.count > 0);
+      const activeNotes = allAdminNotes.filter(note => !note.isDone).sort((a, b) => Number(a.dueAtMs || 0) - Number(b.dueAtMs || 0));
+      const summary = document.getElementById("adminRemindersSummary");
+      const actionCount = actionTasks.reduce((sum, task) => sum + task.count, 0);
+      if (summary) summary.textContent = `${activeNotes.length} ghi chú đang mở · ${actionCount} mục cần xử lý trong đơn hàng, thanh toán, đánh giá hoặc kho.`;
+      const parts = actionTasks.map(task => `<button type="button" class="admin-reminder-item" onclick="openAdminReminderTask('${task.key}')"><span class="admin-reminder-copy"><span class="admin-reminder-title">${escapeHtml(task.label)}</span><span class="admin-reminder-meta">Mở danh sách liên quan</span></span><span class="admin-reminder-count">${task.count > 99 ? "99+" : task.count}</span></button>`);
+      activeNotes.slice(0, 8).forEach(note => {
+        const due = formatVnDateDisplay(Number(note.dueAtMs || 0)).split(" ")[0] || "Chưa có hạn";
+        parts.push(`<button type="button" class="admin-reminder-item note-item" onclick="openAdminReminderTask('notes')"><span class="admin-reminder-copy"><span class="admin-reminder-title">${escapeHtml(note.text)}</span><span class="admin-reminder-meta">Ghi chú · hạn ${escapeHtml(due)}</span></span><span class="admin-reminder-count">Mở</span></button>`);
+      });
+      box.innerHTML = parts.join("") || `<div class="admin-reminder-meta">Hiện chưa có việc cần xử lý.</div>`;
+    }
+
+    function scheduleAdminReminders() {
+      if (adminReminderPrompted) return;
+      const hasNotes = allAdminNotes.some(note => !note.isDone);
+      const hasActions = getAdminActionTasks().some(task => task.count > 0);
+      if (!hasNotes && !hasActions) return;
+      if (adminReminderTimer) clearTimeout(adminReminderTimer);
+      adminReminderTimer = setTimeout(() => {
+        const anotherDialogOpen = [...document.querySelectorAll(".modal-backdrop")].some(el => el.classList.contains("open"))
+          || !document.getElementById("adminNoteErrorLayer")?.hidden;
+        if (anotherDialogOpen) { scheduleAdminReminders(); return; }
+        renderAdminReminders();
+        const layer = document.getElementById("adminRemindersLayer");
+        if (!layer) return;
+        layer.hidden = false;
+        layer.setAttribute("aria-hidden", "false");
+        adminReminderPrompted = true;
+        window.requestAnimationFrame(() => layer.querySelector(".admin-reminders-card")?.focus());
+      }, 450);
+    }
+
+    function closeAdminReminders() {
+      const layer = document.getElementById("adminRemindersLayer");
+      if (!layer || layer.hidden) return;
+      layer.hidden = true;
+      layer.setAttribute("aria-hidden", "true");
+    }
+
+    function openAdminReminderTask(key) {
+      closeAdminReminders();
+      if (key === "notes") {
+        showCompletedAdminNotes = false;
+        if (!document.getElementById("adminNotesDock")?.classList.contains("open")) toggleAdminNotes();
+        else renderAdminNotes();
+        return;
+      }
+      openAdminTask(key);
     }
 
     function openAdminTask(key) {
