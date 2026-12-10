@@ -1,0 +1,15 @@
+{
+  "id": "https://quanly.tiemgiaythuba.store/",
+  "name": "Tiệm giấy Thứ Ba — Quản lý",
+  "short_name": "Quản lý",
+  "description": "Trang quản lý đơn hàng và kho giấy Tiệm giấy Thứ Ba",
+  "start_url": "https://quanly.tiemgiaythuba.store/",
+  "scope": "https://quanly.tiemgiaythuba.store/",
+  "display": "standalone",
+  "background_color": "#F5F3EE",
+  "theme_color": "#594638",
+  "icons": [
+    { "src": "/pwa-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/pwa-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
