@@ -3010,6 +3010,8 @@
       if (savedToken || trustedDevice) {
         if (savedToken) adminSessionToken = savedToken;
         setLoggedInUi(true);
+        const cached = loadAdminDataCache();
+        if (cached) applyAllData(cached);
         loadAllData(true);
       }
       window.setInterval(() => {
