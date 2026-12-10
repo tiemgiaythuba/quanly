@@ -4648,7 +4648,7 @@
       const isPaid = o.paymentMethod === "Đã thanh toán CK";
       const isPendingTransfer = o.paymentMethod === "Chuyển khoản trước" || o.paymentMethod === "Khách báo đã CK";
       const payText = isPaid
-        ? `Đã thanh toán CK (0đ COD — Tổng đơn: ${fmtVND(o.total)})`
+        ? `Đã thanh toán CK (Tổng đơn: ${fmtVND(o.total)})`
         : (isPendingTransfer
           ? `Chuyển khoản VietQR: ${fmtVND(o.total)} (Nội dung CK: ${o.orderId})`
           : `Thu hộ COD: ${fmtVND(o.total)}`);
@@ -7162,7 +7162,7 @@
       const isPendingTransfer = o.paymentMethod === "Chuyển khoản trước" || o.paymentMethod === "Khách báo đã CK";
       const hasPreorder = orderHasPreorderItems(o);
       const payText = isPaid
-        ? `Đã thanh toán CK (0đ COD — Tổng đơn: ${fmtVND(o.total)})`
+        ? `Đã thanh toán CK (Tổng đơn: ${fmtVND(o.total)})`
         : (isPendingTransfer
           ? `Chuyển khoản VietQR: ${fmtVND(o.total)} (Nội dung CK: ${o.orderId})`
           : `Thu hộ COD: ${fmtVND(o.total)}`);
@@ -7203,7 +7203,7 @@
             ? `• Mã vận đơn (${carrierInfo.carrier}): ${trackCode}\n• Link theo dõi hành trình: ${carrierInfo.url}`
             : `• Tiệm sẽ cập nhật mã vận đơn ngay khi bưu cục quét kiện hàng nhé.`,
           isPaid
-            ? `• Đơn đã thanh toán chuyển khoản (0đ COD khi nhận).`
+            ? `• Đơn đã thanh toán chuyển khoản.`
             : `• Phí thu hộ COD khi nhận hàng: ${fmtVND(o.total)}.`,
           `Khi nhận được giấy bạn quay video mở hộp giúp tiệm để được hỗ trợ tốt nhất nhé. Cảm ơn bạn thật nhiều!`,
           groupLink ? `Mời bạn tham gia nhóm Zalo cộng đồng Tiệm giấy Thứ Ba để nhận thông báo mẫu giấy mới & ưu đãi dành riêng thành viên: ${groupLink}` : "",
