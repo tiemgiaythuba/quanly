@@ -4632,7 +4632,7 @@
                 ${(isPendingTransfer || (hasDeposit && depositConfirmed && !isPaid && o.paymentMethod !== "COD") || (canMakeQr && o.paymentMethod !== "COD" && !isPaid)) ? `<div class="order-payment-actions">
                   ${isPendingTransfer ? `<button type="button" class="btn" onclick="toggleOrderPayment('${safeOrderId}', this)">✓ ${hasDeposit ? "Xác nhận đã nhận cọc" : "Xác nhận CK"}</button>` : ""}
                   ${hasDeposit && depositConfirmed && !isPaid && o.paymentMethod !== "COD" ? `<button type="button" class="btn" onclick="toggleOrderPayment('${safeOrderId}', this)">✓ Xác nhận đã thu đủ</button>` : ""}
-                  ${canMakeQr && o.paymentMethod !== "COD" && !isPaid ? `<button type="button" class="btn" onclick="openOrderPaymentQr('${safeOrderId}')">${qrButtonLabel} · Copy / Lưu</button>` : ""}
+                  ${canMakeQr && o.paymentMethod !== "COD" && !isPaid ? `<button type="button" class="btn" onclick="openOrderPaymentQr('${safeOrderId}')">${qrButtonLabel}</button>` : ""}
                 </div>` : ""}
                 <div style="font-size:13px; font-weight:700; color:var(--primary); margin-top:3px;">Tổng: ${fmtVND(o.total)}</div>
                 ${Number(o.depositAmount || 0) > 0 ? `<div class="order-deposit-summary">Đã cọc ${Number(o.depositPercent || 0)}%: <strong>${fmtVND(o.depositAmount)}</strong> · Còn lại: <strong>${fmtVND(balanceDue)}</strong></div>` : ""}
