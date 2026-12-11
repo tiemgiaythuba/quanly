@@ -484,15 +484,15 @@
 
     /* Tracking Input + Auto-Carrier Button */
     .tracking-row {
-      display: flex;
+      display: grid;
+      grid-template-columns: minmax(0,1fr) auto minmax(90px,115px);
       align-items: center;
       gap: 6px;
       margin-top: 4px;
-      flex-wrap: wrap;
     }
     .tracking-row .input {
-      flex: 1;
-      min-width: 155px;
+      min-width: 0;
+      width: 100%;
       padding: 6px 9px;
       font-size: 12.5px;
     }
@@ -545,6 +545,52 @@
       gap: 6px;
     }
     .order-action-grid.has-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .order-payment-actions {
+      display:grid;
+      grid-template-columns:repeat(auto-fit, minmax(165px, 1fr));
+      gap:7px;
+      margin:8px 0 5px;
+    }
+    .order-payment-actions .btn,
+    .order-action-grid .btn {
+      width:100%;
+      min-width:0;
+      min-height:40px;
+      padding:8px 10px;
+      border-radius:10px;
+      font-size:12px;
+      line-height:1.25;
+      white-space:normal;
+    }
+    .order-payment-actions .btn {
+      color:#466044;
+      background:var(--accent-soft);
+      border:1px solid #C9D6C6;
+      box-shadow:none;
+    }
+    .order-payment-actions .btn:hover:not(:disabled) { background:#E2EADF; border-color:#B7C8B3; }
+    .order-action-grid .btn {
+      color:var(--primary);
+      background:#F7F5F0;
+      border:1px solid var(--border);
+      box-shadow:none;
+    }
+    .order-action-grid .btn:hover:not(:disabled) { background:#F0ECE4; border-color:#D8CFC1; }
+    .order-action-grid .btn.btn-danger {
+      color:#A64E46;
+      background:#FFF0EE;
+      border-color:#F0D0CB;
+    }
+    .order-action-grid .btn.btn-danger:hover:not(:disabled) { background:#FBE3DF; border-color:#E7B7B0; }
+    @media (max-width:600px) {
+      .card-top { flex-direction:column; gap:7px; }
+      .card-top > div:first-child { width:100%; }
+      .card-top > div:last-child { width:100%; justify-content:flex-start !important; }
+      .order-payment-actions { grid-template-columns:1fr; gap:6px; }
+      .order-action-grid { gap:6px; }
+      .order-action-grid.has-3 { grid-template-columns:1fr 1fr; }
+      .order-action-grid .btn, .order-payment-actions .btn { min-height:42px; }
+    }
     .order-main-actions { display:grid; grid-template-columns:minmax(0,1fr) 42px; gap:7px; align-items:stretch; }
     .order-main-actions > .btn { width:100%; min-height:40px; font-size:12.5px; }
     .order-more { position:relative; min-width:0; }
@@ -1239,6 +1285,60 @@
     @media (max-width:360px) {
       .order-status-row { grid-template-columns:minmax(0,1fr); }
       .order-main-actions { grid-template-columns:minmax(0,1fr) 40px; }
+    }
+
+    /* Order controls: one balanced two-column rhythm, with calm secondary actions. */
+    .order-status-row { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+    .order-main-actions > .btn,
+    .order-main-actions > .btn.btn-primary,
+    .order-main-actions > .btn.btn-soft {
+      color:var(--primary);
+      background:#F7F5F0;
+      border:1px solid var(--border);
+      box-shadow:none;
+      font-weight:600;
+    }
+    .order-main-actions > .btn:hover:not(:disabled) { background:#F0ECE4; border-color:#D8CFC1; }
+    .order-main-actions > .btn:disabled { color:var(--muted); background:#F7F5F0; opacity:.78; }
+    .order-more-btn { color:var(--primary); background:#F7F5F0; }
+    .card-top > div:first-child { flex:1 1 auto; min-width:0; }
+    .card-top > div:last-child { flex:0 0 auto; max-width:48%; align-content:flex-start; }
+    .order-payment-actions {
+      display:flex;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:flex-start;
+      gap:6px;
+      margin:6px 0 4px;
+    }
+    .order-payment-actions .btn {
+      width:auto;
+      flex:0 1 auto;
+      min-height:32px;
+      padding:6px 9px;
+      border-radius:999px;
+      font-size:11.5px;
+      white-space:nowrap;
+    }
+    .order-deposit-summary {
+      margin-top:2px;
+      color:var(--muted);
+      font-size:11.8px;
+      line-height:1.35;
+      white-space:nowrap;
+    }
+    @media (max-width:600px) {
+      .card-top { flex-direction:row; align-items:flex-start; gap:7px; }
+      .card-top > div:first-child { width:auto; }
+      .card-top > div:last-child { width:auto; max-width:48%; justify-content:flex-end !important; }
+      .order-payment-actions { display:flex; gap:5px; }
+      .order-payment-actions .btn { min-height:32px; padding-inline:8px; font-size:11px; }
+      .order-status-row { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:6px; }
+      .order-action-grid.has-3 > .btn:first-child { grid-column:1 / -1; }
+    }
+    @media (max-width:360px) {
+      .card-top > div:last-child { max-width:52%; }
+      .order-status-row { grid-template-columns:minmax(0,1fr); }
     }
 
     /* Refined motion: same-size icon geometry, soft spring feedback, staggered menu and panel transitions */
@@ -4498,6 +4598,9 @@
         const balanceDue = Math.max(0, Number(o.balanceDue ?? (Number(o.total || 0) - Number(o.depositAmount || 0))));
         const codToCollect = isPaid ? 0 : (hasDeposit && depositConfirmed ? balanceDue : Number(o.total || 0));
         const canMakeQr = Boolean(o.qrBankId || document.getElementById("bankIdInput")?.value.trim());
+        const qrButtonLabel = hasDeposit
+          ? (depositConfirmed ? "Mở QR phần còn lại" : "Mở QR tiền cọc")
+          : "Mở QR thanh toán";
 
         const normPlatform = normalizePlatformName(o.platform);
         const parsedSocial = parseSocialHandleWithBackup(o.socialHandle, normPlatform);
@@ -4526,8 +4629,13 @@
               <div>
                 <strong style="display:block; color:var(--primary); font-size:14.5px;">#${escapeHtml(o.orderId)}</strong>
                 <div style="font-size:13px; font-weight:700; color:var(--text); margin-top:3px; overflow-wrap:anywhere;">${escapeHtml(o.customerName)}</div>
+                ${(isPendingTransfer || (hasDeposit && depositConfirmed && !isPaid && o.paymentMethod !== "COD") || (canMakeQr && o.paymentMethod !== "COD" && !isPaid)) ? `<div class="order-payment-actions">
+                  ${isPendingTransfer ? `<button type="button" class="btn" onclick="toggleOrderPayment('${safeOrderId}', this)">✓ ${hasDeposit ? "Xác nhận đã nhận cọc" : "Xác nhận CK"}</button>` : ""}
+                  ${hasDeposit && depositConfirmed && !isPaid && o.paymentMethod !== "COD" ? `<button type="button" class="btn" onclick="toggleOrderPayment('${safeOrderId}', this)">✓ Xác nhận đã thu đủ</button>` : ""}
+                  ${canMakeQr && o.paymentMethod !== "COD" && !isPaid ? `<button type="button" class="btn" onclick="openOrderPaymentQr('${safeOrderId}')">${qrButtonLabel} · Copy / Lưu</button>` : ""}
+                </div>` : ""}
                 <div style="font-size:13px; font-weight:700; color:var(--primary); margin-top:3px;">Tổng: ${fmtVND(o.total)}</div>
-                ${Number(o.depositAmount || 0) > 0 ? `<div style="font-size:11.8px;color:var(--muted);">Đã cọc ${Number(o.depositPercent || 0)}%: <strong>${fmtVND(o.depositAmount)}</strong> · Còn lại: <strong>${fmtVND(balanceDue)}</strong>${canMakeQr && o.paymentMethod !== "COD" && !isPaid ? ` · <button type="button" class="mini-pill-btn" onclick="openOrderPaymentQr('${safeOrderId}')">Mở QR phần còn lại</button>` : ""}</div>` : ""}
+                ${Number(o.depositAmount || 0) > 0 ? `<div class="order-deposit-summary">Đã cọc ${Number(o.depositPercent || 0)}%: <strong>${fmtVND(o.depositAmount)}</strong> · Còn lại: <strong>${fmtVND(balanceDue)}</strong></div>` : ""}
                 <div style="font-size:12px; color:var(--muted);">${escapeHtml(formatOrderCreatedAt(o.createdAt, o.orderId))}</div>
               </div>
               <div style="display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end;">
@@ -4606,13 +4714,11 @@
 
             <!-- Ô nhập nhanh mã vận đơn + Nút tự động nhận diện tra cứu -->
             <div class="tracking-row">
-              <span style="font-size:12px; color:var(--muted); white-space:nowrap;">Vận đơn:</span>
-              <input type="text" id="trackInp_${escapeHtml(o.orderId)}" aria-label="Mã vận đơn đơn ${escapeHtml(o.orderId)}" class="input" value="${escapeHtml(o.trackingCode || "")}" placeholder="Dán mã SPX / GHN / GHTK..." oninput="updateTrackingBtnUi('${safeOrderId}', this.value); queueSaveOrderQuickFields('${safeOrderId}')" />
+              <input type="text" id="trackInp_${escapeHtml(o.orderId)}" aria-label="Mã vận đơn đơn ${escapeHtml(o.orderId)}" class="input" value="${escapeHtml(o.trackingCode || "")}" placeholder="Nhập vận đơn (SPX / GHN / GHTK...)" oninput="updateTrackingBtnUi('${safeOrderId}', this.value); queueSaveOrderQuickFields('${safeOrderId}')" />
               <button type="button" id="trackBtn_${escapeHtml(o.orderId)}" class="track-lookup-btn" ${trackInfo.hasCode ? "" : "disabled"} onclick="openTrackingLookup('${safeOrderId}')">
                 ${trackInfo.hasCode ? `Tra ${escapeHtml(trackInfo.carrier)} ↗` : "Tra vận đơn"}
               </button>
-              <span style="font-size:12px; color:var(--muted); white-space:nowrap;">Ship tiệm trả:</span>
-              <input type="number" id="shopShipInp_${escapeHtml(o.orderId)}" aria-label="Phí vận chuyển ${escapeHtml(o.orderId)}" class="input" style="max-width:115px;" min="0" step="1000" value="${o.shopShipFee !== null && o.shopShipFee !== undefined ? escapeHtml(o.shopShipFee) : ""}" placeholder="${escapeHtml(shopShipCost)}" oninput="queueSaveOrderQuickFields('${safeOrderId}')" />
+              <input type="number" id="shopShipInp_${escapeHtml(o.orderId)}" aria-label="Phí vận chuyển ${escapeHtml(o.orderId)}" class="input" style="max-width:115px;" min="0" step="1000" value="${o.shopShipFee !== null && o.shopShipFee !== undefined ? escapeHtml(o.shopShipFee) : ""}" placeholder="Phí ship" oninput="queueSaveOrderQuickFields('${safeOrderId}')" />
             </div>
 
             <!-- Khối điều khiển cố định chống xô lệch trên điện thoại -->
@@ -4642,9 +4748,6 @@
                 </div>
               </div>
               <div class="order-action-grid ${o.paymentMethod === "COD" && !isPaid ? 'has-3' : ''}">
-                ${isPendingTransfer ? `<button type="button" class="btn btn-accent btn-sm" onclick="toggleOrderPayment('${safeOrderId}', this)">✓ ${hasDeposit ? "Xác nhận đã nhận cọc" : "Xác nhận CK"}</button>` : ""}
-                ${hasDeposit && depositConfirmed && !isPaid && o.paymentMethod !== "COD" ? `<button type="button" class="btn btn-accent btn-sm" onclick="toggleOrderPayment('${safeOrderId}', this)">✓ Xác nhận đã thu đủ</button>` : ""}
-                ${canMakeQr && o.paymentMethod !== "COD" && !isPaid ? `<button type="button" class="btn btn-soft btn-sm" onclick="openOrderPaymentQr('${safeOrderId}')">Mở QR · Copy / Lưu</button>` : ""}
                 ${o.paymentMethod === "COD" && !isPaid && !["Đã hủy","Hoàn thành"].includes(String(o.status || "")) ? `<button type="button" class="btn btn-soft btn-sm" onclick="changeOrderPaymentMethod('${safeOrderId}','Chuyển khoản trước',this)">Đổi sang CK · Tạo QR</button>` : ""}
                 <button type="button" class="btn btn-soft btn-sm" onclick="openEditOrderModal('${safeOrderId}')">Sửa đơn</button>
                 <button type="button" class="btn btn-danger btn-sm" onclick="deleteOrderWithConfirm('${safeOrderId}', this)">Xóa đơn</button>
