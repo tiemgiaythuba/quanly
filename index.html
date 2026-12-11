@@ -974,7 +974,7 @@
     .admin-confirm-card { max-width: 440px; }
     #adminQrModal { z-index: 110; }
     .admin-qr-card { max-width:460px; text-align:center; }
-    .admin-qr-image { display:block; width:min(78vw,340px); height:auto; aspect-ratio:1; object-fit:contain; margin:12px auto; padding:8px; border:1px solid var(--border); border-radius:14px; background:#fff; image-rendering:auto; }
+    .admin-qr-image { display:block; width:min(78vw,340px); height:min(78vw,340px); aspect-ratio:1 / 1; object-fit:contain; margin:12px auto; padding:8px; border:1px solid var(--border); border-radius:14px; background:#fff; image-rendering:auto; }
     .admin-qr-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
     @media(max-width:420px) { .admin-qr-actions { grid-template-columns:1fr; } }
     #adminConfirmModal { z-index: 140; }
@@ -1213,7 +1213,7 @@
     .admin-nav-dock.open .quick-order-fab { background:var(--accent); box-shadow:0 8px 24px rgba(46,41,35,.2), inset 0 1px 0 rgba(255,255,255,.3); }
     .admin-nav-dock.open .quick-order-fab svg { transform:none !important; }
     .nav-fab:active { transform:scale(.94); }
-    .admin-nav-menu { position:absolute; right:0; bottom:calc(100% + 68px); display:flex; flex-direction:column; gap:8px; padding:9px; border:1px solid rgba(255,255,255,.95); border-radius:24px; background:rgba(250,249,246,.84); box-shadow:0 12px 32px rgba(46,41,35,.14), inset 0 1px 0 #fff; -webkit-backdrop-filter:blur(18px) saturate(1.25); backdrop-filter:blur(18px) saturate(1.25); opacity:0; visibility:hidden; pointer-events:none; transform:translateY(10px) scale(.96); transform-origin:bottom right; transition:opacity .18s ease, transform .26s cubic-bezier(.2,.8,.25,1), visibility .18s; }
+    .admin-nav-menu { position:absolute; right:0; bottom:100%; z-index:4; display:flex; flex-direction:column; gap:8px; padding:9px; border:1px solid rgba(255,255,255,.95); border-radius:24px; background:rgba(250,249,246,.84); box-shadow:0 12px 32px rgba(46,41,35,.14), inset 0 1px 0 #fff; -webkit-backdrop-filter:blur(18px) saturate(1.25); backdrop-filter:blur(18px) saturate(1.25); opacity:0; visibility:hidden; pointer-events:none; transform:translateY(10px) scale(.96); transform-origin:bottom right; transition:opacity .18s ease, transform .26s cubic-bezier(.2,.8,.25,1), visibility .18s; }
     .admin-nav-dock.open .admin-nav-menu { opacity:1; visibility:visible; pointer-events:auto; transform:translateY(0) scale(1); }
     .quick-order-fab { position:absolute; right:0; bottom:68px; z-index:3; color:#fff; background:var(--accent); border-color:rgba(255,255,255,.95); box-shadow:0 8px 24px rgba(46,41,35,.2), inset 0 1px 0 rgba(255,255,255,.3); }
     .quick-order-fab:hover { background:#3E7466; }
@@ -1818,7 +1818,7 @@
         <!-- Cài đặt cộng đồng Zalo -->
         <div class="card">
           <div class="card-top"><strong style="font-size:14.5px; color:var(--primary);">Nhóm Zalo cộng đồng của tiệm</strong></div>
-          <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">Lời mời nhóm và đường dẫn ảnh QR sẽ được thêm vào mẫu tin nhắn “Copy gửi bưu cục”. Dán link mời nhóm và URL ảnh QR công khai (ví dụ ảnh đã tải lên Drive/website).</p>
+          <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">Lời mời nhóm và đường dẫn ảnh QR sẽ được thêm vào mẫu tin nhắn “Copy gửi vận đơn”. Dán link mời nhóm và URL ảnh QR công khai (ví dụ ảnh đã tải lên Drive/website).</p>
           <div class="grid-2" style="margin-bottom:10px;">
             <div class="form-group"><label for="zaloGroupLinkInput">Link mời tham gia nhóm Zalo</label><input type="url" id="zaloGroupLinkInput" class="input" placeholder="https://zalo.me/g/..." /></div>
             <div class="form-group"><label for="zaloGroupQrInput">URL ảnh mã QR nhóm</label><input type="url" id="zaloGroupQrInput" class="input" placeholder="https://.../zalo-group-qr.png" /></div>
@@ -4740,7 +4740,7 @@
                         <span>Mẫu xác nhận đơn</span>
                       </button>
                       <button type="button" class="order-more-item" role="menuitem" onclick="selectOrderTemplateOption('${safeOrderId}', 'shipped', event)">
-                        <span>Gửi bưu cục (kèm link vận đơn)</span>
+                        <span>Gửi vận đơn</span>
                       </button>
                       ${isPendingTransfer && !isPaid ? `<button type="button" class="order-more-item" role="menuitem" onclick="selectOrderTemplateOption('${safeOrderId}', 'remind_qr', event)"><span>Nhắc chuyển khoản</span></button>` : ""}
                     </div>
@@ -5008,8 +5008,8 @@
           balanceDue: Math.max(0, Number(o.balanceDue ?? (Number(o.total || 0) - Number(o.depositAmount || 0)))),
           depositConfirmed: confirmingDeposit ? true : depositConfirmed,
           qrBankId: o.qrBankId || document.getElementById("bankIdInput")?.value.trim() || "",
-          qrAccountNo: o.qrAccountNo || document.getElementById("bankAccountNoInput")?.value.trim() || "",
-          qrAccountName: o.qrAccountName || document.getElementById("bankAccountNameInput")?.value.trim() || "",
+          qrAccountNo: document.getElementById("bankAccountNoInput")?.value.trim() || String(o.qrAccountNo || "").trim(),
+          qrAccountName: document.getElementById("bankAccountNameInput")?.value.trim() || String(o.qrAccountName || "").trim(),
           trackingCode: o.trackingCode || "",
           shopShipFee: o.shopShipFee !== undefined ? o.shopShipFee : null,
           note: o.note || ""
@@ -5027,9 +5027,9 @@
     async function changeOrderPaymentMethod(orderId, paymentMethod, btn) {
       const order = allOrders.find(item => String(item.orderId) === String(orderId));
       if (!order || btn?.disabled) return;
-      const bankId = String(order.qrBankId || document.getElementById("bankIdInput")?.value || "").trim();
-      const accountNo = String(order.qrAccountNo || document.getElementById("bankAccountNoInput")?.value || "").trim();
-      const accountName = String(order.qrAccountName || document.getElementById("bankAccountNameInput")?.value || "").trim();
+      const bankId = String(document.getElementById("bankIdInput")?.value || order.qrBankId || "").trim();
+      const accountNo = String(document.getElementById("bankAccountNoInput")?.value || order.qrAccountNo || "").trim();
+      const accountName = String(document.getElementById("bankAccountNameInput")?.value || order.qrAccountName || "").trim();
       if (paymentMethod === "Chuyển khoản trước" && (!bankId || !accountNo)) { showToast("Hãy lưu thông tin VietQR trong Cài đặt trước khi đổi phương thức."); return; }
       if (btn) { btn.disabled = true; btn.textContent = "Đang đổi..."; }
       let items = []; try { items = JSON.parse(order.itemsJson || "[]"); } catch (e) {}
@@ -7689,7 +7689,7 @@
           groupLink ? `Mời bạn tham gia nhóm Zalo cộng đồng Tiệm giấy Thứ Ba để nhận thông báo mẫu giấy mới & ưu đãi dành riêng thành viên: ${groupLink}` : "",
           groupQrUrl ? `Mã QR tham gia nhóm Zalo: ${groupQrUrl}` : ""
         ].filter(Boolean).join("\n");
-        copyTextToClipboard(msg, `Đã copy tin nhắn gửi bưu cục #${o.orderId}`);
+        copyTextToClipboard(msg, `Đã copy tin nhắn gửi vận đơn #${o.orderId}`);
         return;
       }
 
@@ -8248,9 +8248,11 @@
       const amount = deposit > 0 && !depositConfirmed ? deposit : (deposit > 0 ? Math.max(0, Number(order.balanceDue || 0)) : Number(order.total || 0));
       if (amount <= 0) { showToast("Đơn này không còn khoản cần thanh toán."); return; }
       const addInfo = deposit > 0 && !depositConfirmed ? `Coc ${order.orderId}` : `Hoan tat ${order.orderId}`;
-      const bankId = String(order.qrBankId || document.getElementById("bankIdInput")?.value || "").trim().toUpperCase();
-      const accountNo = String(order.qrAccountNo || document.getElementById("bankAccountNoInput")?.value || "").trim();
-      const accountName = String(order.qrAccountName || document.getElementById("bankAccountNameInput")?.value || "").trim();
+      // Số tài khoản phải được lấy nguyên dạng chuỗi từ cấu hình hiện tại;
+      // không ưu tiên bản cũ trong đơn vì dữ liệu cũ có thể đã mất số 0 đầu.
+      const bankId = String(document.getElementById("bankIdInput")?.value || order.qrBankId || "").trim().toUpperCase();
+      const accountNo = String(document.getElementById("bankAccountNoInput")?.value || order.qrAccountNo || "").trim();
+      const accountName = String(document.getElementById("bankAccountNameInput")?.value || order.qrAccountName || "").trim();
       if (!/^[A-Z0-9]{2,20}$/.test(bankId) || !/^\d{4,25}$/.test(accountNo)) {
         showToast("Thông tin VietQR chưa hợp lệ. Kiểm tra mã ngân hàng và số tài khoản trong Cài đặt."); return;
       }
@@ -8325,7 +8327,12 @@
         const ctx = canvas.getContext("2d");
         if (!ctx) throw new Error("Trình duyệt không hỗ trợ chuyển ảnh QR.");
         ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, size, size);
-        ctx.drawImage(image, 0, 0, size, size);
+        const sourceWidth = image.naturalWidth || size;
+        const sourceHeight = image.naturalHeight || size;
+        const scale = Math.min(size / sourceWidth, size / sourceHeight);
+        const drawWidth = Math.round(sourceWidth * scale);
+        const drawHeight = Math.round(sourceHeight * scale);
+        ctx.drawImage(image, Math.round((size - drawWidth) / 2), Math.round((size - drawHeight) / 2), drawWidth, drawHeight);
         const pngBlob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
         if (!pngBlob) throw new Error("Không xuất được ảnh PNG QR.");
         return pngBlob;
@@ -8493,7 +8500,7 @@
           ${(qrUrl && payMethod === "Chuyển khoản trước") ? `
             <div style="text-align:center;background:#fff;border:1px solid var(--border);border-radius:12px;padding:10px;">
               <div style="font-size:12px;color:var(--muted);margin-bottom:7px;">QR đã lưu cùng đơn; bạn có thể mở lại trong thẻ đơn bất cứ lúc nào.</div>
-              <button type="button" class="btn btn-primary" onclick="openOrderPaymentQr('${escapeAttrJs(created.orderId)}')">Mở QR lớn · Copy / Lưu ảnh</button>
+              <button type="button" class="btn btn-primary" onclick="openOrderPaymentQr('${escapeAttrJs(created.orderId)}')">Mở QR</button>
             </div>
           ` : ""}
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
