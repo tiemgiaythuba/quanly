@@ -1210,14 +1210,15 @@
     .nav-fab svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; transition:transform .24s ease; }
     .admin-nav-dock.open .nav-fab { background:rgba(255,255,255,.94); box-shadow:0 10px 28px rgba(46,41,35,.2), inset 0 1px 0 #fff; }
     .admin-nav-dock.open .nav-fab svg { transform:rotate(90deg); }
-    .admin-nav-dock.open .quick-order-fab { background:var(--accent); box-shadow:0 8px 24px rgba(46,41,35,.2), inset 0 1px 0 rgba(255,255,255,.3); }
+    .admin-nav-dock.open .quick-order-fab { background:#C58A43; box-shadow:0 8px 24px rgba(46,41,35,.2), inset 0 1px 0 rgba(255,255,255,.3); }
     .admin-nav-dock.open .quick-order-fab svg { transform:none !important; }
     .nav-fab:active { transform:scale(.94); }
-    .admin-nav-menu { position:absolute; right:0; bottom:100%; z-index:4; display:flex; flex-direction:column; gap:8px; padding:9px; border:1px solid rgba(255,255,255,.95); border-radius:24px; background:rgba(250,249,246,.84); box-shadow:0 12px 32px rgba(46,41,35,.14), inset 0 1px 0 #fff; -webkit-backdrop-filter:blur(18px) saturate(1.25); backdrop-filter:blur(18px) saturate(1.25); opacity:0; visibility:hidden; pointer-events:none; transform:translateY(10px) scale(.96); transform-origin:bottom right; transition:opacity .18s ease, transform .26s cubic-bezier(.2,.8,.25,1), visibility .18s; }
+    .admin-nav-menu { position:absolute; right:-3px; bottom:100%; z-index:4; display:flex; flex-direction:column; gap:8px; padding:9px; border:1px solid rgba(255,255,255,.95); border-radius:24px; background:rgba(250,249,246,.84); box-shadow:0 12px 32px rgba(46,41,35,.14), inset 0 1px 0 #fff; -webkit-backdrop-filter:blur(18px) saturate(1.25); backdrop-filter:blur(18px) saturate(1.25); opacity:0; visibility:hidden; pointer-events:none; transform:translateY(10px) scale(.96); transform-origin:bottom right; transition:opacity .18s ease, transform .26s cubic-bezier(.2,.8,.25,1), visibility .18s; }
     .admin-nav-dock.open .admin-nav-menu { opacity:1; visibility:visible; pointer-events:auto; transform:translateY(0) scale(1); }
-    .quick-order-fab { position:absolute; right:0; bottom:68px; z-index:3; color:#fff; background:var(--accent); border-color:rgba(255,255,255,.95); box-shadow:0 8px 24px rgba(46,41,35,.2), inset 0 1px 0 rgba(255,255,255,.3); }
-    .quick-order-fab:hover { background:#3E7466; }
+    .quick-order-fab { position:absolute; right:0; bottom:68px; z-index:3; color:#fff; background:#C58A43; border-color:rgba(255,255,255,.95); box-shadow:0 8px 24px rgba(46,41,35,.2), inset 0 1px 0 rgba(255,255,255,.3); }
+    .quick-order-fab:hover { background:#A96F2F; }
     .quick-order-fab svg { width:26px; height:26px; stroke-width:2.2; }
+    .quick-order-fab[hidden] { display:none !important; }
     .admin-nav-item { width:46px; height:46px; min-height:46px; padding:0; display:grid; place-items:center; color:var(--muted); border:1px solid transparent; border-radius:50%; background:transparent; }
     .admin-nav-item svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
     .admin-nav-item.active { color:#fff; background:var(--primary); border-color:var(--primary); box-shadow:0 3px 9px rgba(62,46,34,.16); }
@@ -1516,7 +1517,7 @@
           <button type="button" class="tab-btn admin-nav-item" id="navFeedback" onclick="switchTab('feedback')" aria-label="Đánh giá khách hàng" title="Đánh giá khách hàng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.7c0 5.2-8.8 10.1-8.8 10.1S3.2 13.9 3.2 8.7A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.8 2.5Z"/></svg></button>
           <button type="button" class="tab-btn admin-nav-item" id="navSettings" onclick="switchTab('settings')" aria-label="Cài đặt" title="Cài đặt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.31.06-.62.06-.94s-.02-.63-.07-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.3 7.3 0 0 0-1.63-.94l-.36-2.54a.49.49 0 0 0-.49-.42h-3.84a.49.49 0 0 0-.49.42l-.36 2.54c-.59.23-1.13.55-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.65 8.84a.5.5 0 0 0 .12.64L4.8 11.06a6.5 6.5 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32a.5.5 0 0 0 .6.22l2.39-.96c.5.39 1.04.71 1.63.94l.36 2.54a.49.49 0 0 0 .49.42h3.84a.49.49 0 0 0 .49-.42l.36-2.54c.59-.23 1.13-.55 1.63-.94l2.39.96a.5.5 0 0 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58Z"/><circle cx="12" cy="12" r="3"/></svg></button>
         </div>
-        <button type="button" class="nav-fab quick-order-fab" id="quickOrderFab" aria-label="Tạo đơn mới" title="Tạo đơn mới" onclick="openQuickOrderModal()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button type="button" class="nav-fab quick-order-fab" id="quickOrderFab" aria-label="Tạo đơn mới" title="Tạo đơn mới" onclick="handleAdminQuickAdd()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
         <button type="button" class="nav-fab" id="adminNavToggle" aria-label="Mở điều hướng" aria-expanded="false" aria-controls="adminNavMenu" onclick="toggleAdminNav(event)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       </nav>
 
@@ -1818,7 +1819,7 @@
         <!-- Cài đặt cộng đồng Zalo -->
         <div class="card">
           <div class="card-top"><strong style="font-size:14.5px; color:var(--primary);">Nhóm Zalo cộng đồng của tiệm</strong></div>
-          <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">Lời mời nhóm và đường dẫn ảnh QR sẽ được thêm vào mẫu tin nhắn “Copy gửi vận đơn”. Dán link mời nhóm và URL ảnh QR công khai (ví dụ ảnh đã tải lên Drive/website).</p>
+          <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">Lời mời nhóm và đường dẫn ảnh QR sẽ được thêm vào mẫu tin nhắn “Copy gửi bưu cục”. Dán link mời nhóm và URL ảnh QR công khai (ví dụ ảnh đã tải lên Drive/website).</p>
           <div class="grid-2" style="margin-bottom:10px;">
             <div class="form-group"><label for="zaloGroupLinkInput">Link mời tham gia nhóm Zalo</label><input type="url" id="zaloGroupLinkInput" class="input" placeholder="https://zalo.me/g/..." /></div>
             <div class="form-group"><label for="zaloGroupQrInput">URL ảnh mã QR nhóm</label><input type="url" id="zaloGroupQrInput" class="input" placeholder="https://.../zalo-group-qr.png" /></div>
@@ -2335,6 +2336,7 @@
           <label for="qoPasteCustomer">Dán tin nhắn khách — tự điền tên, SĐT, địa chỉ, tài khoản</label>
           <textarea id="qoPasteCustomer" class="textarea" rows="3" placeholder="Ví dụ: Linh Nguyễn · 0905.123.456 · 12/5 đường ABC, phường X, quận Y, TP Đà Nẵng · @linhpaper" oninput="parsePastedCustomerInfo(this.value)" style="resize:vertical;"></textarea>
           <div class="paste-helper"><strong>Tự nhận diện ngay trên trình duyệt:</strong> số điện thoại Việt Nam, địa chỉ theo dòng/từ khóa hành chính, tên khách và @username/link MXH. Bạn kiểm tra lại thông tin trước khi tạo đơn nhé.</div>
+          <div id="qoPasteCustomerHint" class="paste-helper" role="status" aria-live="polite" style="display:none;"></div>
         </div>
 
         <div class="grid-3">
@@ -3300,7 +3302,6 @@
       allFeedbacks = Array.isArray(data.feedbacks)
         ? data.feedbacks
         : (Array.isArray(data.feedbackConfig?.items) ? data.feedbackConfig.items : []);
-
       const pCfg = data.promoConfig || data;
       promoConfigState = {
         enabled: parseConfigBoolean(
@@ -3427,12 +3428,42 @@
       scheduleAdminReminders();
     }
 
+    const ADMIN_QUICK_ACTIONS = {
+      orders: { label: "Tạo đơn mới", title: "Tạo đơn mới", run: "openQuickOrderModal" },
+      products: { label: "Thêm sản phẩm", title: "Thêm sản phẩm", run: "openProductModal" },
+      faqs: { label: "Thêm câu hỏi", title: "Thêm câu hỏi", run: "openFaqModal" },
+      feedback: { label: "Thêm feedback", title: "Thêm feedback", run: "resetFeedbackForm" }
+    };
+
+    function updateAdminQuickAction(tab) {
+      const btn = document.getElementById("quickOrderFab");
+      if (!btn) return;
+      const action = ADMIN_QUICK_ACTIONS[tab];
+      btn.hidden = !action;
+      if (!action) return;
+      btn.dataset.action = action.run;
+      btn.title = action.title;
+      btn.setAttribute("aria-label", action.label);
+    }
+
+    function handleAdminQuickAdd() {
+      const action = document.getElementById("quickOrderFab")?.dataset.action;
+      if (action === "resetFeedbackForm") {
+        resetFeedbackForm();
+        document.getElementById("feedbackCustomerInput")?.focus();
+        document.getElementById("tabFeedback")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+      if (typeof window[action] === "function") window[action]();
+    }
+
     function switchTab(tab) {
       if (!ADMIN_VALID_TABS.includes(tab)) return;
       saveAdminTab(tab);
       if (tab !== "orders") adminOrderTaskFilter = "";
       if (tab === "products" && productsNeedRender) { renderProducts(); productsNeedRender = false; }
       const tabs = ["orders", "products", "faqs", "chats", "feedback", "settings"];
+      updateAdminQuickAction(tab);
       tabs.forEach(t => {
         const cap = t.charAt(0).toUpperCase() + t.slice(1);
         const navBtn = document.getElementById("nav" + cap);
@@ -3870,6 +3901,10 @@
       if (event) event.stopPropagation();
       closeAllOrderTemplateMenus();
       if (!templateType) return;
+      if (templateType === "remind_qr") {
+        copyOrderTransferReminder(orderId);
+        return;
+      }
       copyOrderStatusTemplate(orderId, templateType);
     }
 
@@ -4390,7 +4425,7 @@
       const statsEl = document.getElementById("monthlySummaryStats");
       if (monthEl) monthEl.textContent = formatMonthLabel(monthKey);
       if (statsEl) statsEl.innerHTML = `
-        <div class="month-summary-item"><span class="month-summary-label">Đơn hàng</span><strong class="month-summary-value">${stats.activeOrders}</strong><span class="month-summary-label">${stats.completedOrders} hoàn tất · ${stats.totalOrders} phát sinh</span></div>
+        <div class="month-summary-item"><span class="month-summary-label">Đơn hàng</span><strong class="month-summary-value">${stats.activeOrders}</strong><span class="month-summary-label">${stats.totalOrders} phát sinh · ${stats.completedOrders} hoàn tất</span></div>
         <div class="month-summary-item"><span class="month-summary-label">Doanh thu</span><strong class="month-summary-value">${fmtVND(stats.netGoodsRevenue)}</strong></div>
         <div class="month-summary-item"><span class="month-summary-label">Đơn hủy</span><strong class="month-summary-value">${stats.canceledOrders}</strong></div>`;
     }
@@ -4632,7 +4667,7 @@
                 ${(isPendingTransfer || (hasDeposit && depositConfirmed && !isPaid && o.paymentMethod !== "COD") || (canMakeQr && o.paymentMethod !== "COD" && !isPaid)) ? `<div class="order-payment-actions">
                   ${isPendingTransfer ? `<button type="button" class="btn" onclick="toggleOrderPayment('${safeOrderId}', this)">✓ ${hasDeposit ? "Xác nhận đã nhận cọc" : "Xác nhận CK"}</button>` : ""}
                   ${hasDeposit && depositConfirmed && !isPaid && o.paymentMethod !== "COD" ? `<button type="button" class="btn" onclick="toggleOrderPayment('${safeOrderId}', this)">✓ Xác nhận đã thu đủ</button>` : ""}
-                  ${canMakeQr && o.paymentMethod !== "COD" && !isPaid ? `<button type="button" class="btn" onclick="openOrderPaymentQr('${safeOrderId}')">${qrButtonLabel}</button>` : ""}
+                  ${canMakeQr && o.paymentMethod !== "COD" && !isPaid ? `<button type="button" class="btn" onclick="openOrderPaymentQr('${safeOrderId}')">${qrButtonLabel} · Copy / Lưu</button>` : ""}
                 </div>` : ""}
                 <div style="font-size:13px; font-weight:700; color:var(--primary); margin-top:3px;">Tổng: ${fmtVND(o.total)}</div>
                 ${Number(o.depositAmount || 0) > 0 ? `<div class="order-deposit-summary">Đã cọc ${Number(o.depositPercent || 0)}%: <strong>${fmtVND(o.depositAmount)}</strong> · Còn lại: <strong>${fmtVND(balanceDue)}</strong></div>` : ""}
@@ -4703,7 +4738,7 @@
                 </div>
                 <div style="margin-top:3px; font-weight:700; color:var(--primary);">
                   ${isPaid
-                    ? `Đã thanh toán CK: 0đ COD <span style="font-weight:400; color:var(--muted);">(Tổng đơn: ${fmtVND(o.total)})</span>`
+                    ? `Đã thanh toán CK (Tổng đơn: ${fmtVND(o.total)})</span>`
                     : `Thu hộ COD: ${fmtVND(codToCollect)}`
                   }
                 </div>
@@ -4740,7 +4775,7 @@
                         <span>Mẫu xác nhận đơn</span>
                       </button>
                       <button type="button" class="order-more-item" role="menuitem" onclick="selectOrderTemplateOption('${safeOrderId}', 'shipped', event)">
-                        <span>Gửi vận đơn</span>
+                        <span>Gửi bưu cục (kèm link vận đơn)</span>
                       </button>
                       ${isPendingTransfer && !isPaid ? `<button type="button" class="order-more-item" role="menuitem" onclick="selectOrderTemplateOption('${safeOrderId}', 'remind_qr', event)"><span>Nhắc chuyển khoản</span></button>` : ""}
                     </div>
@@ -4955,7 +4990,7 @@
       const isPaid = o.paymentMethod === "Đã thanh toán CK";
       const isPendingTransfer = o.paymentMethod === "Chuyển khoản trước" || o.paymentMethod === "Khách báo đã CK";
       const payText = isPaid
-        ? `Đã thanh toán CK (0đ COD — Tổng đơn: ${fmtVND(o.total)})`
+        ? `Đã thanh toán CK (Tổng đơn: ${fmtVND(o.total)})`
         : (isPendingTransfer
           ? `Chuyển khoản VietQR: ${fmtVND(o.total)} (Nội dung CK: ${o.orderId})`
           : `Thu hộ COD: ${fmtVND(o.total)}`);
@@ -7642,7 +7677,7 @@
       const isPendingTransfer = o.paymentMethod === "Chuyển khoản trước" || o.paymentMethod === "Khách báo đã CK";
       const hasPreorder = orderHasPreorderItems(o);
       const payText = isPaid
-        ? `Đã thanh toán CK (0đ COD — Tổng đơn: ${fmtVND(o.total)})`
+        ? `Đã thanh toán CK (Tổng đơn: ${fmtVND(o.total)})`
         : (isPendingTransfer
           ? `Chuyển khoản VietQR: ${fmtVND(o.total)} (Nội dung CK: ${o.orderId})`
           : `Thu hộ COD: ${fmtVND(o.total)}`);
@@ -7683,13 +7718,13 @@
             ? `• Mã vận đơn (${carrierInfo.carrier}): ${trackCode}\n• Link theo dõi hành trình: ${carrierInfo.url}`
             : `• Tiệm sẽ cập nhật mã vận đơn ngay khi bưu cục quét kiện hàng nhé.`,
           isPaid
-            ? `• Đơn đã thanh toán chuyển khoản (0đ COD khi nhận).`
+            ? `• Đơn đã thanh toán chuyển khoản.`
             : `• Phí thu hộ COD khi nhận hàng: ${fmtVND(o.total)}.`,
           `Khi nhận được giấy bạn quay video mở hộp giúp tiệm để được hỗ trợ tốt nhất nhé. Cảm ơn bạn thật nhiều!`,
           groupLink ? `Mời bạn tham gia nhóm Zalo cộng đồng Tiệm giấy Thứ Ba để nhận thông báo mẫu giấy mới & ưu đãi dành riêng thành viên: ${groupLink}` : "",
           groupQrUrl ? `Mã QR tham gia nhóm Zalo: ${groupQrUrl}` : ""
         ].filter(Boolean).join("\n");
-        copyTextToClipboard(msg, `Đã copy tin nhắn gửi vận đơn #${o.orderId}`);
+        copyTextToClipboard(msg, `Đã copy tin nhắn gửi bưu cục #${o.orderId}`);
         return;
       }
 
@@ -7698,7 +7733,7 @@
         const accNo = document.getElementById("bankAccountNoInput")?.value.trim() || "";
         const accName = document.getElementById("bankAccountNameInput")?.value.trim() || "";
         const qrLink = (bankId && accNo)
-          ? `https://img.vietqr.io/image/${encodeURIComponent(bankId)}-${encodeURIComponent(accNo)}-compact2.png?amount=${Math.round(Number(o.total || 0))}&addInfo=${encodeURIComponent(o.orderId)}&accountName=${encodeURIComponent(accName)}`
+          ? `https://img.vietqr.io/image/${encodeURIComponent(bankId)}-${encodeURIComponent(accNo)}-compact2.png?amount=${Math.round(Number(o.total || 0))}&addInfo=${encodeURIComponent(String(o.orderId || "").trim())}&accountName=${encodeURIComponent(accName)}`
           : "";
 
         const msg = [
@@ -7713,18 +7748,103 @@
       }
     }
 
+    async function copyOrderTransferReminder(orderId) {
+      const o = allOrders.find(item => String(item.orderId) === String(orderId));
+      if (!o) return;
+      const bankId = document.getElementById("bankIdInput")?.value.trim() || "";
+      const accountNo = document.getElementById("bankAccountNoInput")?.value.trim() || "";
+      const accountName = document.getElementById("bankAccountNameInput")?.value.trim() || "";
+      const transferContent = String(o.orderId || "").trim();
+      const qrUrl = (bankId && accountNo)
+        ? buildVietQrImageUrl(bankId, accountNo, accountName, Number(o.total || 0), transferContent)
+        : "";
+      const cleanPhone = String(o.phone || "").replace(/^'/, "");
+      const text = [
+        `Chào ${o.customerName}, tiệm gửi thông tin chuyển khoản cho đơn #${o.orderId} của bạn ạ:`,
+        `• Số tiền: ${fmtVND(o.total)}`,
+        (bankId && accountNo) ? `• Ngân hàng: ${bankId} — STK: ${accountNo}${accountName ? ` (${accountName})` : ""}` : "",
+        `• Nội dung chuyển khoản: ${transferContent}`,
+        qrUrl ? `• Link mã QR quét nhanh: ${qrUrl}` : "",
+        `• SĐT liên hệ: ${cleanPhone}`,
+        `Sau khi chuyển khoản xong bạn nhắn tiệm để tiệm xác nhận và gói hàng ngay nhé!`
+      ].filter(Boolean).join("\n");
+      if (!qrUrl || !navigator.clipboard?.write || !window.ClipboardItem) {
+        copyTextToClipboard(text, `Đã copy thông tin chuyển khoản đơn #${o.orderId}`);
+        return;
+      }
+      try {
+        let imageSrc = qrUrl;
+        try {
+          const response = await callApi({ action:"get_vietqr_image", bankId, accountNo, accountName, amount:Number(o.total || 0), addInfo:transferContent });
+          if (response?.ok && isUsableQrDataUrl(response.dataUrl)) imageSrc = response.dataUrl;
+        } catch (e) { /* Giữ link QR làm fallback nếu máy chủ không trả ảnh. */ }
+        const html = `<div>${escapeHtml(text).replace(/\n/g, "<br>")}<br><br><img src="${escapeHtml(imageSrc)}" alt="Mã QR thanh toán đơn ${escapeHtml(o.orderId)}" style="width:300px;max-width:100%;height:auto;"></div>`;
+        await navigator.clipboard.write([new ClipboardItem({
+          "text/plain": new Blob([text], { type:"text/plain" }),
+          "text/html": new Blob([html], { type:"text/html" })
+        })]);
+        showToast(`Đã copy tin nhắc kèm ảnh QR đơn #${o.orderId}`);
+      } catch (e) {
+        copyTextToClipboard(text, `Đã copy thông tin chuyển khoản đơn #${o.orderId}`);
+      }
+    }
+
     // 4. Form duy nhất: Đơn hàng mới / Tạo đơn từ kênh bán (Instagram / Threads / Zalo / Shopee / Ký gửi)
+    function normalizeVietnamesePhoneCandidate(value) {
+      const raw = String(value || "").trim();
+      const digits = raw.replace(/\D/g, "");
+      if (/^0\d{9}$/.test(digits)) return digits;
+      if (/^84\d{9}$/.test(digits)) return "0" + digits.slice(2);
+      return "";
+    }
+
+    function extractVietnamesePhone(text) {
+      const candidates = String(text || "").match(/(?<!\d)(?:\+?84|0)(?:[\s.\-]*\d){8,10}(?!\d)/g) || [];
+      const valid = candidates.map(raw => ({ raw, phone: normalizeVietnamesePhoneCandidate(raw) })).filter(item => item.phone);
+      return { valid: valid[0] || null, invalid: candidates.length > 0 && valid.length === 0 };
+    }
+
+    function stripCustomerFieldLabel(value) {
+      return String(value || "")
+        .replace(/^(tên|khách|người nhận|họ tên|name|sđt|sdt|đt|điện thoại|phone|địa chỉ|dia chi|đc|address|ig|instagram|threads|zalo|fb)\s*[:：]\s*/i, "")
+        .trim();
+    }
+
+    function splitCustomerSegments(value) {
+      return String(value || "")
+        .split(/\r?\n|\s*[|;·]\s*|\s+-\s+/)
+        .map(stripCustomerFieldLabel)
+        .map(v => v.trim())
+        .filter(Boolean);
+    }
+
+    function isLikelyAddressSegment(segment) {
+      const value = String(segment || "")
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .replace(/[đĐ]/g, "d")
+        .toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().replace(/\s+/g, " ");
+      return /(^|\s)(so|ngo|ngach|hem|kiet|duong|pho|to|thon|xom|ap|khu pho|kp|can ho|chung cu|tang|block|hem)(\s|\d)/i.test(value)
+        || /\d/.test(value) && /[,/]/.test(segment);
+    }
+
+    function updatePasteCustomerHint(messages, level = "info") {
+      const box = document.getElementById("qoPasteCustomerHint");
+      if (!box) return;
+      box.textContent = messages.filter(Boolean).join(" ");
+      box.style.display = messages.length ? "block" : "none";
+      box.style.color = level === "warn" ? "var(--warn-text)" : "var(--muted)";
+      box.style.borderColor = level === "warn" ? "#E8C98D" : "var(--border)";
+      box.style.background = level === "warn" ? "#FFF8EC" : "#F6F3EC";
+    }
+
     function parsePastedCustomerInfo(rawText) {
       const text = String(rawText || "").trim();
-      if (!text) return;
+      if (!text) { updatePasteCustomerHint([]); return; }
 
-      const phoneMatch = text.match(/(?:\+?84|0)(?:[\s.\-]*\d){8,10}/);
-      let phone = "";
+      const phoneResult = extractVietnamesePhone(text);
+      const phone = phoneResult.valid?.phone || "";
       let textNoPhone = text;
-      if (phoneMatch) {
-        phone = phoneMatch[0].replace(/[\s.\-]/g, "").replace(/^\+?84/, "0");
-        textNoPhone = text.replace(phoneMatch[0], " ");
-      }
+      if (phoneResult.valid) textNoPhone = textNoPhone.replace(phoneResult.valid.raw, " ");
 
       let handle = "";
       let detectedPlatform = "";
@@ -7743,41 +7863,39 @@
         textNoPhone = textNoPhone.replace(handle, " ");
       }
 
-      const lines = textNoPhone
-        .split(/\r?\n|\s*[·|;]\s*/)
-        .map(s => s.replace(/^(tên|khách|người nhận|họ tên|sđt|đt|điện thoại|địa chỉ|đc|ig|threads|zalo|fb)\s*[:\-–]\s*/i, "").trim())
-        .filter(Boolean);
-
-      const addrRegex = /(số\s*\d|ngõ|ngách|hẻm|kiệt|đường|phố|tổ|thôn|xóm|ấp|khu phố|kp\.?|phường|p\.|xã|thị trấn|quận|q\.|huyện|thị xã|tp\.?|thành phố|tỉnh)/i;
-      let address = "";
+      const segments = splitCustomerSegments(textNoPhone);
+      const addressIndexes = segments.map((segment, index) => isLikelyAddressSegment(segment) ? index : -1).filter(index => index >= 0);
       let name = "";
-
-      const addrIdx = lines.findIndex((l, idx) => idx > 0 && addrRegex.test(l));
-      if (addrIdx !== -1) {
-        address = lines.slice(addrIdx).join(", ");
-        name = lines.slice(0, addrIdx).join(" ").trim();
-      } else if (lines.length >= 2) {
-        name = lines[0];
-        address = lines.slice(1).join(", ");
-      } else if (lines.length === 1) {
-        const single = lines[0];
-        const commaParts = single.split(",").map(s => s.trim()).filter(Boolean);
-        if (commaParts.length >= 2 && commaParts[0].split(/\s+/).length <= 5) {
+      let address = "";
+      if (addressIndexes.length) {
+        const firstAddressIndex = addressIndexes[0];
+        address = segments.slice(firstAddressIndex).join(", ");
+        name = segments.slice(0, firstAddressIndex).find(segment => !isLikelyAddressSegment(segment)) || "";
+      } else if (segments.length >= 2) {
+        name = segments[0];
+        address = segments.slice(1).join(", ");
+      } else if (segments.length === 1) {
+        const commaParts = segments[0].split(",").map(v => v.trim()).filter(Boolean);
+        if (commaParts.length >= 2 && !isLikelyAddressSegment(commaParts[0])) {
           name = commaParts[0];
           address = commaParts.slice(1).join(", ");
-        } else {
-          name = single;
-        }
+        } else name = segments[0];
       }
 
       if (name) document.getElementById("qoCustName").value = name;
-      if (phone) document.getElementById("qoCustPhone").value = phone;
+      const phoneInput = document.getElementById("qoCustPhone");
+      if (phoneInput) phoneInput.value = phone;
       if (address) document.getElementById("qoCustAddress").value = address;
       if (handle) document.getElementById("qoSocialHandle").value = handle;
       if (detectedPlatform) {
         document.getElementById("qoChannel").value = detectedPlatform;
         syncQuickOrderChannel();
       }
+
+      const warnings = [];
+      if (phoneResult.invalid) warnings.push("Không nhận được SĐT hợp lệ: SĐT Việt Nam phải đúng 10 số.");
+      if (!phone && /\d/.test(text)) warnings.push("Bạn kiểm tra lại số điện thoại trước khi tạo đơn.");
+      updatePasteCustomerHint(warnings, warnings.length ? "warn" : "info");
     }
 
     function resetQuickOrderDraft() {
@@ -8247,7 +8365,7 @@
       const depositConfirmed = order.depositConfirmed === true || String(order.depositConfirmed || "").toUpperCase() === "TRUE";
       const amount = deposit > 0 && !depositConfirmed ? deposit : (deposit > 0 ? Math.max(0, Number(order.balanceDue || 0)) : Number(order.total || 0));
       if (amount <= 0) { showToast("Đơn này không còn khoản cần thanh toán."); return; }
-      const addInfo = deposit > 0 && !depositConfirmed ? `Coc ${order.orderId}` : `Hoan tat ${order.orderId}`;
+      const addInfo = String(order.orderId || "").trim();
       // Số tài khoản phải được lấy nguyên dạng chuỗi từ cấu hình hiện tại;
       // không ưu tiên bản cũ trong đơn vì dữ liệu cũ có thể đã mất số 0 đầu.
       const bankId = String(document.getElementById("bankIdInput")?.value || order.qrBankId || "").trim().toUpperCase();
@@ -8475,7 +8593,7 @@
         const accName = document.getElementById("bankAccountNameInput")?.value.trim() || "";
         const depositAmount = Number(created.depositAmount || 0);
         const qrAmount = depositAmount > 0 ? depositAmount : Number(created.total || 0);
-        const qrInfo = depositAmount > 0 ? `Coc ${created.orderId}` : `Hoan tat ${created.orderId}`;
+        const qrInfo = String(created.orderId || "").trim();
         const qrUrl = (bankId && accNo)
           ? `https://img.vietqr.io/image/${encodeURIComponent(bankId)}-${encodeURIComponent(accNo)}-compact2.png?amount=${Math.round(qrAmount)}&addInfo=${encodeURIComponent(qrInfo)}&accountName=${encodeURIComponent(accName)}`
           : "";
@@ -8500,7 +8618,7 @@
           ${(qrUrl && payMethod === "Chuyển khoản trước") ? `
             <div style="text-align:center;background:#fff;border:1px solid var(--border);border-radius:12px;padding:10px;">
               <div style="font-size:12px;color:var(--muted);margin-bottom:7px;">QR đã lưu cùng đơn; bạn có thể mở lại trong thẻ đơn bất cứ lúc nào.</div>
-              <button type="button" class="btn btn-primary" onclick="openOrderPaymentQr('${escapeAttrJs(created.orderId)}')">Mở QR</button>
+              <button type="button" class="btn btn-primary" onclick="openOrderPaymentQr('${escapeAttrJs(created.orderId)}')">Mở QR lớn · Copy / Lưu ảnh</button>
             </div>
           ` : ""}
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
