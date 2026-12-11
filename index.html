@@ -1305,25 +1305,28 @@
     .month-summary-card.collapsed .month-summary-grid,.order-stats-section.collapsed #orderStatsContent { display:none; }
     .order-stats-section { margin:0 0 10px; }
     .admin-product-card { display:grid; gap:11px; }
-    .product-info-stack { display:grid; gap:8px; min-width:0; }
-    .product-inventory-panel,.product-lot-panel,.product-price-panel,.product-specs-panel { min-width:0; padding:9px 10px; border:1px solid var(--border); border-radius:10px; background:#FBFAF7; }
+    .product-info-stack { display:grid; gap:6px; min-width:0; }
+    .product-inventory-panel,.product-lot-panel,.product-price-panel,.product-specs-panel { min-width:0; padding:7px 9px; border:1px solid var(--border); border-radius:10px; background:#FBFAF7; }
     .product-inventory-panel { background:#F7F5F0; }
-    .product-info-heading { display:block; margin-bottom:5px; color:var(--muted); font-size:10.5px; font-weight:650; letter-spacing:.02em; }
+    .product-info-heading { display:block; margin-bottom:4px; color:var(--muted); font-size:12.5px; font-weight:700; letter-spacing:.01em; }
     .product-stock-row,.product-price-row { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; min-width:0; line-height:1.45; }
     .product-stock-row + .product-stock-row,.product-price-row + .product-price-row { margin-top:4px; }
-    .product-stock-label,.product-price-label { color:var(--muted); font-size:11.8px; }
-    .product-stock-value,.product-price-value { min-width:0; color:var(--primary); font-size:12.3px; font-weight:700; text-align:right; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+    .product-stock-label,.product-price-label { color:var(--muted); font-size:13.5px; }
+    .product-stock-value,.product-price-value { min-width:0; color:var(--primary); font-size:14.5px; font-weight:750; text-align:right; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
     .product-stock-note { display:block; margin-top:4px; color:var(--muted); font-size:11.2px; line-height:1.4; overflow-wrap:anywhere; }
-    .product-lot-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-    .product-lot-card { min-width:0; padding:8px; border:1px solid rgba(221,214,202,.85); border-radius:9px; background:#fff; }
-    .product-lot-name { display:block; margin-bottom:5px; color:var(--primary); font-size:11.8px; font-weight:700; }
-    .product-lot-row { display:flex; justify-content:space-between; align-items:flex-start; gap:5px; min-width:0; line-height:1.4; }
-    .product-lot-row + .product-lot-row { margin-top:3px; }
-    .product-lot-row span { color:var(--muted); font-size:10.8px; }
-    .product-lot-row strong { color:var(--text); font-size:11px; font-weight:650; text-align:right; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
-    .product-reserve-note { padding:8px 9px; border-left:3px solid #B58A58; border-radius:7px; background:#FDF6EC; color:#715334; font-size:11px; line-height:1.45; overflow-wrap:anywhere; }
-    .product-preorder-line { min-width:0; line-height:1.45; overflow-wrap:anywhere; }
-    .product-specs-panel .product-specs-text { color:var(--text); font-size:11.8px; line-height:1.5; white-space:pre-line; overflow-wrap:anywhere; }
+    .product-lot-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+    .product-lot-card { min-width:0; padding:7px; border:1px solid rgba(221,214,202,.85); border-radius:9px; background:#fff; }
+    .product-lot-name { display:block; margin-bottom:4px; color:var(--primary); font-size:14px; font-weight:750; }
+    .product-lot-row { display:flex; justify-content:space-between; align-items:flex-start; gap:5px; min-width:0; line-height:1.35; }
+    .product-lot-row + .product-lot-row { margin-top:2px; }
+    .product-lot-row span { color:var(--muted); font-size:12.8px; }
+    .product-lot-row strong { color:var(--text); font-size:13.5px; font-weight:700; text-align:right; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+    .product-reserve-note { padding:6px 8px; border-left:3px solid #B58A58; border-radius:7px; background:#FDF6EC; color:#715334; font-size:13px; line-height:1.4; overflow-wrap:anywhere; }
+    .product-preorder-line { min-width:0; line-height:1.4; overflow-wrap:anywhere; }
+    .product-preorder-link { display:inline-flex; align-items:center; max-width:100%; min-height:34px; padding:6px 10px; border:1px solid #E9D2B3; border-radius:9px; background:#FDF6EC; color:#8A541C; font-size:13px; font-weight:700; text-align:left; cursor:pointer; }
+    .product-preorder-link:hover { background:#FAEEDC; }
+    .order-deeplink-highlight { outline:3px solid #C58A43; outline-offset:2px; transition:outline-color .3s ease; }
+    .product-specs-panel .product-specs-text { color:var(--text); font-size:13.5px; line-height:1.42; white-space:pre-line; overflow-wrap:anywhere; }
     @media (max-width:380px) { .product-lot-grid { grid-template-columns:1fr; } }
     .admin-reminders-layer { position:fixed; inset:0; z-index:11000; display:grid; place-items:center; padding:18px; overflow-y:auto; background:rgba(39,33,27,.42); -webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px); }
     .admin-reminders-layer[hidden] { display:none; }
@@ -2327,6 +2330,16 @@
             <label for="qoTrackingCode">Mã vận đơn (nếu có)</label>
             <input type="text" id="qoTrackingCode" class="input" placeholder="SPX / GHN / GHTK..." />
           </div>
+        </div>
+
+        <div class="form-group" style="background:var(--warn-bg);border:1px solid #E9D2B3;border-radius:10px;padding:9px 10px;">
+          <label for="qoDepositPercent">Đặt cọc (áp dụng khi là đơn đặt trước)</label>
+          <select id="qoDepositPercent" class="select" onchange="recalcQuickOrderTotals()">
+            <option value="0">Không thu cọc</option>
+            <option value="50">Cọc 50%</option>
+            <option value="70">Cọc 70%</option>
+          </select>
+          <div id="qoDepositSummary" style="font-size:11.5px;color:var(--muted);margin-top:5px;">Chưa chọn cọc.</div>
         </div>
 
         <div class="form-group">
@@ -4142,12 +4155,11 @@
           let lotActionHtml = "";
           if (paperProd && paperProd.productType !== "item" && it.buyMode !== "mix" && !["Đã hủy","Hoàn thành"].includes(String(o.status || ""))) {
             const lotState = it.lotStatus || "pending";
-            const lotLabel = lotState === "assigned" ? `Đã gán mẻ ${it.assignedLot === "new" ? "mới" : "cũ"} (${Number(it.assignedLotUnits||0)} ${escapeHtml(paperProd.baseUnit)})` : (lotState === "waiting_new_lot" ? "Đang chờ mẻ mới — tồn tổng đã được trả lại" : `Chưa gán mẻ • cần ${Number(it.baseUnits || readyUnits + preUnits)} ${escapeHtml(paperProd.baseUnit)}`);
+            const lotLabel = lotState === "assigned" ? `Đã gán mẻ ${it.assignedLot === "new" ? "mới" : "cũ"} (${Number(it.assignedLotUnits||0)} ${escapeHtml(paperProd.baseUnit)})${preUnits > 0 ? ` • chờ gia keo ${preUnits}` : ""}` : (lotState === "waiting_new_lot" ? "CẦN LÀM MẺ MỚI — tồn tổng đã được trả lại" : `CHƯA GÁN MẺ • cần ${Number(it.baseUnits || readyUnits + preUnits)} ${escapeHtml(paperProd.baseUnit)}`);
             const safeOrderIdForLot = escapeAttrJs(o.orderId);
-            const oldAvail = Number(paperProd.oldLotStock||0), newAvail = Number(paperProd.newLotStock||0);
             lotActionHtml = `<div class="order-mix-sub" style="margin-top:5px; padding-left:0;">
               <strong>${lotLabel}</strong><br>
-              ${lotState === "assigned" ? `<button type="button" class="mini-pill-btn" onclick="submitPaperLotAction('${safeOrderIdForLot}',${items.indexOf(it)},'assign','old')">Đổi mẻ cũ (${oldAvail})</button> <button type="button" class="mini-pill-btn" onclick="submitPaperLotAction('${safeOrderIdForLot}',${items.indexOf(it)},'assign','new')">Đổi mẻ mới (${newAvail})</button>` : `<button type="button" class="mini-pill-btn" onclick="submitPaperLotAction('${safeOrderIdForLot}',${items.indexOf(it)},'assign','old')">Gán mẻ cũ (${oldAvail})</button> <button type="button" class="mini-pill-btn" onclick="submitPaperLotAction('${safeOrderIdForLot}',${items.indexOf(it)},'assign','new')">Gán mẻ mới (${newAvail})</button>`}
+              ${lotState === "assigned" ? `<button type="button" class="mini-pill-btn" onclick="submitPaperLotAction('${safeOrderIdForLot}',${items.indexOf(it)},'assign','old')">Đổi mẻ cũ</button> <button type="button" class="mini-pill-btn" onclick="submitPaperLotAction('${safeOrderIdForLot}',${items.indexOf(it)},'assign','new')">Đổi mẻ mới</button>` : `<button type="button" class="mini-pill-btn" onclick="submitPaperLotAction('${safeOrderIdForLot}',${items.indexOf(it)},'assign','old')">Gán mẻ cũ</button> <button type="button" class="mini-pill-btn" onclick="submitPaperLotAction('${safeOrderIdForLot}',${items.indexOf(it)},'assign','new')">Gán mẻ mới</button>`}
               ${lotState !== "waiting_new_lot" ? `<button type="button" class="mini-pill-btn" onclick="submitPaperLotAction('${safeOrderIdForLot}',${items.indexOf(it)},'wait','')">Chờ mẻ mới</button>` : ""}
             </div>`;
           }
@@ -4155,9 +4167,13 @@
           if (showPreorderNotice && (preUnits > 0 || it.isPreorder)) {
             const prod = it.id ? allProducts.find(p => p.id === it.id) : null;
             const bUnit = prod ? prod.baseUnit : "đơn vị";
-            preorderSubHtml = readyUnits > 0
-              ? `<div class="order-mix-sub" style="color:var(--warn-text); font-weight:600;">↳ Đặt làm 2–3 tuần: ${preUnits} ${escapeHtml(bUnit)} (lấy sẵn ${readyUnits} ${escapeHtml(bUnit)})</div>`
-              : `<div class="order-mix-sub" style="color:var(--warn-text); font-weight:600;">↳ Đặt làm mới (Giao sau 2–3 tuần)</div>`;
+            preorderSubHtml = it.lotStatus === "waiting_new_lot"
+              ? `<div class="order-mix-sub" style="color:var(--warn-text); font-weight:700;">↳ Chờ tiệm làm mẻ mới: ${preUnits} ${escapeHtml(bUnit)} (chưa trừ tồn)</div>`
+              : (it.lotStatus === "assigned"
+                ? `<div class="order-mix-sub" style="color:var(--warn-text); font-weight:700;">↳ Đã giữ cùng mẻ; còn chờ gia keo: ${preUnits} ${escapeHtml(bUnit)}${readyUnits > 0 ? ` • sẵn trong mẻ: ${readyUnits}` : ""}</div>`
+                : (readyUnits > 0
+                  ? `<div class="order-mix-sub" style="color:var(--warn-text); font-weight:600;">↳ Chưa gán mẻ: ${preUnits} ${escapeHtml(bUnit)} đang chờ; đã giữ sẵn ${readyUnits} ${escapeHtml(bUnit)}</div>`
+                  : `<div class="order-mix-sub" style="color:var(--warn-text); font-weight:600;">↳ Đang chờ xử lý: ${preUnits} ${escapeHtml(bUnit)}</div>`));
           }
           return `
             <div class="order-item-line">
@@ -4282,12 +4298,17 @@
     }
 
     function getAdminActionTasks() {
-      const waiting = allOrders.filter(o => String(o.status || "") === "Chờ xác nhận").length;
-      const payments = allOrders.filter(o => String(o.status || "") !== "Đã hủy" && ["Chuyển khoản trước", "Khách báo đã CK"].includes(String(o.paymentMethod || ""))).length;
+      const active = allOrders.filter(o => String(o.status || "") !== "Đã hủy");
+      const waiting = active.filter(o => String(o.status || "") === "Chờ xác nhận").length;
+      const preparing = active.filter(o => ["Đã xác nhận", "Đang chuẩn bị"].includes(String(o.status || ""))).length;
+      const shipping = active.filter(o => String(o.status || "") === "Đang giao").length;
+      const payments = active.filter(o => ["Chuyển khoản trước", "Khách báo đã CK"].includes(String(o.paymentMethod || "")) && !(Number(o.depositAmount || 0) > 0 && (o.depositConfirmed === true || String(o.depositConfirmed).toUpperCase() === "TRUE"))).length;
       const drafts = allFeedbacks.filter(f => String(f.status || "draft").toLowerCase() === "draft").length;
       const low = lowStockThreshold > 0 ? allProducts.filter(p => p.visible !== false && Number(p.stock || 0) <= lowStockThreshold).length : 0;
       return [
         { key:"waiting", label:"Đơn chờ xác nhận", count:waiting },
+        { key:"preparing", label:"Đơn cần chuẩn bị", count:preparing },
+        { key:"shipping", label:"Đơn đang giao", count:shipping },
         { key:"payment", label:"Đối soát chuyển khoản", count:payments },
         { key:"feedback", label:"Đánh giá nháp", count:drafts },
         { key:"stock", label:`Sản phẩm tồn thấp (≤ ${lowStockThreshold})`, count:low }
@@ -4359,7 +4380,12 @@
     }
 
     function openAdminTask(key) {
-      if (key === "waiting") { switchTab("orders"); setOrderFilter("Chờ xác nhận"); return; }
+      if (key === "waiting" || key === "preparing" || key === "shipping") {
+        switchTab("orders");
+        const target = key === "waiting" ? "Chờ xác nhận" : (key === "shipping" ? "Đang giao" : "Đã xác nhận");
+        setOrderFilter(target);
+        return;
+      }
       if (key === "payment") {
         switchTab("orders");
         adminOrderTaskFilter = "payment";
@@ -4385,7 +4411,7 @@
       renderTopProductsChart(validOrders);
 
       const list = adminOrderTaskFilter === "payment"
-        ? baseFiltered.filter(o => String(o.status || "") !== "Đã hủy" && ["Chuyển khoản trước", "Khách báo đã CK"].includes(String(o.paymentMethod || "")))
+        ? baseFiltered.filter(o => String(o.status || "") !== "Đã hủy" && ["Chuyển khoản trước", "Khách báo đã CK"].includes(String(o.paymentMethod || "")) && !(Number(o.depositAmount || 0) > 0 && (o.depositConfirmed === true || String(o.depositConfirmed).toUpperCase() === "TRUE")))
         : (orderFilter === "Tất cả" ? baseFiltered : baseFiltered.filter(o => o.status === orderFilter));
 
       const box = document.getElementById("ordersList");
@@ -4410,13 +4436,20 @@
         else if (o.status === "Đã xác nhận" || o.status === "Đang giao") badgeCls = "badge-info";
 
         const isPaid = o.paymentMethod === "Đã thanh toán CK";
-        const isPendingTransfer = o.paymentMethod === "Chuyển khoản trước" || o.paymentMethod === "Khách báo đã CK";
+        const hasDeposit = Number(o.depositAmount || 0) > 0;
+        const depositConfirmed = o.depositConfirmed === true || String(o.depositConfirmed).toUpperCase() === "TRUE";
+        const isPendingTransfer = (o.paymentMethod === "Chuyển khoản trước" || o.paymentMethod === "Khách báo đã CK") && !(hasDeposit && depositConfirmed);
         const primaryTemplate = getPrimaryOrderTemplate(o.status, o.orderId);
         const codToCollect = isPaid ? 0 : Number(o.total || 0);
         const discountAmt = Number(o.discountAmount || 0);
         const discountSrcLabel = formatDiscountSourceLabel(o.discountSource, o.voucherCode);
         const hasPreorder = orderHasPreorderItems(o);
+        const lotStatusBadges = getOrderLotStatusBadges(o);
         const safeOrderId = escapeAttrJs(o.orderId);
+        const balanceDue = Math.max(0, Number(o.balanceDue ?? (Number(o.total || 0) - Number(o.depositAmount || 0))));
+        const balanceQrUrl = Number(o.depositAmount || 0) > 0 && balanceDue > 0
+          ? buildAdminVietQrUrl(balanceDue, `Hoan tat ${o.orderId}`)
+          : "";
 
         const normPlatform = normalizePlatformName(o.platform);
         const parsedSocial = parseSocialHandleWithBackup(o.socialHandle, normPlatform);
@@ -4431,23 +4464,26 @@
           : `<details class="order-audit-details"><summary>Lịch sử thao tác</summary><div style="color:var(--muted); font-size:12px;">Chưa có bản ghi thao tác cho đơn này.</div></details>`;
 
         const payBadgeClass = isPaid ? "badge-ok" : (isPendingTransfer ? "badge-warn" : "badge-info");
-        const payBadgeLabel = isPaid
+        const payBadgeLabel = hasDeposit && depositConfirmed && !isPaid
+          ? `Đã nhận cọc · còn ${fmtVND(balanceDue)}`
+          : (isPaid
           ? "Đã thanh toán CK"
           : (o.paymentMethod === "Khách báo đã CK"
             ? "Khách báo đã CK"
-            : (isPendingTransfer ? "Chờ xác nhận CK" : "COD"));
+            : (isPendingTransfer ? "Chờ xác nhận CK" : "COD")));
 
         return `
-          <div class="card order-card">
+          <div class="card order-card" data-order-id="${escapeHtml(o.orderId)}">
             <div class="card-top">
               <div>
                 <strong style="display:block; color:var(--primary); font-size:14.5px;">#${escapeHtml(o.orderId)}</strong>
                 <div style="font-size:13px; font-weight:700; color:var(--text); margin-top:3px; overflow-wrap:anywhere;">${escapeHtml(o.customerName)}</div>
                 <div style="font-size:13px; font-weight:700; color:var(--primary); margin-top:3px;">Tổng: ${fmtVND(o.total)}</div>
+                ${Number(o.depositAmount || 0) > 0 ? `<div style="font-size:11.8px;color:var(--muted);">Đã cọc ${Number(o.depositPercent || 0)}%: <strong>${fmtVND(o.depositAmount)}</strong> · Còn lại: <strong>${fmtVND(balanceDue)}</strong>${balanceQrUrl ? ` · <button type="button" class="mini-pill-btn" onclick="copyQrImageToClipboard('${escapeAttrJs(balanceQrUrl)}','${safeOrderId}-con-lai')">Copy QR phần còn lại</button>` : ""}</div>` : ""}
                 <div style="font-size:12px; color:var(--muted);">${escapeHtml(formatOrderCreatedAt(o.createdAt, o.orderId))}</div>
               </div>
               <div style="display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end;">
-                ${hasPreorder ? `<span class="badge badge-warn">Đặt làm 2–3 tuần</span>` : ""}
+                ${lotStatusBadges}${hasPreorder && !lotStatusBadges ? `<span class="badge badge-warn">Đặt làm 2–3 tuần</span>` : ""}
                 <span class="badge ${payBadgeClass}">${payBadgeLabel}</span>
                 <span class="badge ${badgeCls}">${escapeHtml(o.status)}</span>
               </div>
@@ -4558,7 +4594,8 @@
                 </div>
               </div>
               <div class="order-action-grid ${isPendingTransfer ? 'has-3' : 'has-2'}">
-                ${isPendingTransfer ? `<button type="button" class="btn btn-accent btn-sm" onclick="toggleOrderPayment('${safeOrderId}', this)">✓ Xác nhận CK</button>` : ""}
+                ${isPendingTransfer ? `<button type="button" class="btn btn-accent btn-sm" onclick="toggleOrderPayment('${safeOrderId}', this)">✓ ${hasDeposit ? "Xác nhận đã nhận cọc" : "Xác nhận CK"}</button>` : ""}
+                ${hasDeposit && depositConfirmed && !isPaid && o.paymentMethod !== "COD" ? `<button type="button" class="btn btn-accent btn-sm" onclick="toggleOrderPayment('${safeOrderId}', this)">✓ Xác nhận đã thu đủ</button>` : ""}
                 <button type="button" class="btn btn-soft btn-sm" onclick="openEditOrderModal('${safeOrderId}')">Sửa đơn</button>
                 <button type="button" class="btn btn-danger btn-sm" onclick="deleteOrderWithConfirm('${safeOrderId}', this)">Xóa đơn</button>
               </div>
@@ -4788,7 +4825,10 @@
       if (!o || btn?.disabled) return;
       const oldLabel = btn?.textContent || "✓ Xác nhận CK";
       if (btn) { btn.disabled = true; btn.setAttribute("aria-busy", "true"); btn.textContent = "Đang cập nhật..."; }
-      const nextPay = o.paymentMethod === "Đã thanh toán CK" ? "COD" : "Đã thanh toán CK";
+      const hasDeposit = Number(o.depositAmount || 0) > 0;
+      const depositConfirmed = o.depositConfirmed === true || String(o.depositConfirmed).toUpperCase() === "TRUE";
+      const confirmingDeposit = hasDeposit && !depositConfirmed && o.paymentMethod !== "Đã thanh toán CK";
+      const nextPay = confirmingDeposit ? o.paymentMethod : (o.paymentMethod === "Đã thanh toán CK" ? "COD" : "Đã thanh toán CK");
       try {
         let items = [];
         try { items = JSON.parse(o.itemsJson || "[]"); } catch (e) {}
@@ -4810,6 +4850,10 @@
           shipFee: Number(o.shipFee || 0),
           total: Number(o.total || 0),
           paymentMethod: nextPay,
+          depositPercent: Number(o.depositPercent || 0),
+          depositAmount: Number(o.depositAmount || 0),
+          balanceDue: Math.max(0, Number(o.balanceDue ?? (Number(o.total || 0) - Number(o.depositAmount || 0)))),
+          depositConfirmed: confirmingDeposit ? true : depositConfirmed,
           trackingCode: o.trackingCode || "",
           shopShipFee: o.shopShipFee !== undefined ? o.shopShipFee : null,
           note: o.note || ""
@@ -4817,7 +4861,7 @@
         const res = await callApi({ action: "update_order", order: updatedPayload });
         allOrders = res.orders || [];
         renderOrders();
-        showToast(`Đã đổi đơn #${orderId} sang ${nextPay}`);
+        showToast(confirmingDeposit ? `Đã xác nhận nhận cọc ${fmtVND(o.depositAmount)} cho đơn #${orderId}` : `Đã đổi đơn #${orderId} sang ${nextPay}`);
       } catch (err) {
         showToast("Lỗi đổi thanh toán: " + err.message);
         if (btn) { btn.disabled = false; btn.removeAttribute("aria-busy"); btn.textContent = oldLabel; }
@@ -5168,6 +5212,14 @@
         discountSource: finalDiscountSource,
         voucherCode: voucherCodeVal,
         paymentMethod: document.getElementById("editPaymentMethod").value,
+        depositPercent: Number(existingOrder?.depositPercent || 0),
+        depositAmount: existingOrder && Number(existingOrder.depositPercent || 0) > 0
+          ? Math.round(Number(totals.total || 0) * Number(existingOrder.depositPercent || 0) / 100)
+          : Number(existingOrder?.depositAmount || 0),
+        balanceDue: Math.max(0, Number(totals.total || 0) - (existingOrder && Number(existingOrder.depositPercent || 0) > 0
+          ? Math.round(Number(totals.total || 0) * Number(existingOrder.depositPercent || 0) / 100)
+          : Number(existingOrder?.depositAmount || 0))),
+        depositConfirmed: existingOrder?.depositConfirmed === true || String(existingOrder?.depositConfirmed || "").toUpperCase() === "TRUE",
         trackingCode: document.getElementById("editTrackingCode").value.trim(),
         shopShipFee: existingOrder && existingOrder.shopShipFee !== undefined ? existingOrder.shopShipFee : null,
         note: document.getElementById("editOrderNote").value.trim()
@@ -5215,28 +5267,72 @@
     function computePreorderNeedsByProduct() {
       const needsMap = {};
       allOrders.forEach(o => {
-        if (["Đã hủy", "Đang giao", "Hoàn thành"].includes(String(o.status || ""))) return;
+        if (["Đã hủy", "Hoàn thành"].includes(String(o.status || ""))) return;
         let items = [];
         try { items = JSON.parse(o.itemsJson || "[]"); } catch (e) {}
         if (!Array.isArray(items)) return;
         items.forEach(it => {
           if (!it || !it.id) return;
           const preUnits = Math.max(0, Number(it.preorderUnits || 0));
-          if (preUnits <= 0) return;
-          if (!needsMap[it.id]) {
-            needsMap[it.id] = { units: 0, orderIds: new Set() };
+          const lotPending = it.lotStatus === "pending" || it.lotStatus === "waiting_new_lot" || (it.lotStatus === "assigned" && preUnits > 0);
+          if (preUnits <= 0 && !lotPending) return;
+          if (!needsMap[it.id]) needsMap[it.id] = { units: 0, orderIds: new Set(), newBatchOrderIds: new Set(), glueOrderIds: new Set(), unassignedOrderIds: new Set() };
+          const need = needsMap[it.id];
+          need.units += preUnits;
+          if (o.orderId) {
+            const id = String(o.orderId);
+            need.orderIds.add(id);
+            if (it.lotStatus === "waiting_new_lot") need.newBatchOrderIds.add(id);
+            else if (it.lotStatus === "assigned") need.glueOrderIds.add(id);
+            else need.unassignedOrderIds.add(id);
           }
-          needsMap[it.id].units += preUnits;
-          if (o.orderId) needsMap[it.id].orderIds.add(String(o.orderId));
         });
       });
       return needsMap;
     }
 
+    function openWarehouseOrder(orderId) {
+      const targetId = String(orderId || "");
+      if (!targetId) return;
+      adminOrderTaskFilter = "";
+      orderFilter = "Tất cả";
+      const statusSelect = document.getElementById("orderStatusFilterSelect");
+      if (statusSelect) statusSelect.value = "Tất cả";
+      const monthSelect = document.getElementById("orderMonthFilter");
+      if (monthSelect) monthSelect.value = "";
+      const searchInput = document.getElementById("orderSearchInput");
+      if (searchInput) searchInput.value = "";
+      expandedOrderDetailIds.add(targetId);
+      switchTab("orders");
+      renderOrders();
+      requestAnimationFrame(() => {
+        const card = [...document.querySelectorAll(".order-card[data-order-id]")].find(el => String(el.dataset.orderId) === targetId);
+        if (!card) return;
+        const details = card.querySelector(".order-secondary-details");
+        if (details) details.open = true;
+        card.scrollIntoView({ behavior: "smooth", block: "center" });
+        card.classList.add("order-deeplink-highlight");
+        setTimeout(() => card.classList.remove("order-deeplink-highlight"), 2200);
+      });
+    }
+
+    function getOrderLotStatusBadges(order) {
+      let items = []; try { items = JSON.parse(order.itemsJson || "[]"); } catch (e) {}
+      if (!Array.isArray(items)) return "";
+      const waitingBatch = items.some(it => it && it.lotStatus === "waiting_new_lot");
+      const waitingGlue = items.some(it => it && it.lotStatus === "assigned" && Number(it.preorderUnits || 0) > 0);
+      const unassigned = items.some(it => it && it.lotStatus === "pending");
+      return [
+        waitingBatch ? `<span class="badge badge-warn">Cần làm mẻ mới</span>` : "",
+        waitingGlue ? `<span class="badge badge-warn">Đã gán mẻ • chờ gia keo</span>` : "",
+        unassigned ? `<span class="badge badge-warn">Chưa gán mẻ</span>` : ""
+      ].join("");
+    }
+
     function computeReadyReservationsByProduct() {
       const reservations = {};
       allOrders.forEach(o => {
-        if (["Đã hủy", "Đang giao", "Hoàn thành"].includes(String(o.status || ""))) return;
+        if (["Đã hủy", "Hoàn thành"].includes(String(o.status || ""))) return;
         let items = [];
         try { items = JSON.parse(o.itemsJson || "[]"); } catch (e) {}
         if (!Array.isArray(items)) return;
@@ -5395,7 +5491,7 @@
           if (p.visible === false || threshold <= 0 || p.stock > threshold) return false;
         }
         if (productFilter === "preorder") {
-          if (!preorderNeedsMap[p.id] || preorderNeedsMap[p.id].units <= 0) return false;
+          if (!preorderNeedsMap[p.id] || (preorderNeedsMap[p.id].units <= 0 && !preorderNeedsMap[p.id].unassignedOrderIds.size)) return false;
         }
         if (q) {
           const hay = normalizeText(`${p.id} ${p.name} ${p.category} ${p.specs}`);
@@ -5420,6 +5516,11 @@
         const safeId = escapeAttrJs(p.id);
         const needInfo = preorderNeedsMap[p.id];
         const heldReadyUnits = Number(readyReservationsMap[p.id] || 0);
+        const rawOldReady = Math.max(0, Number(p.oldLotStock || 0));
+        const rawNewReady = Math.max(0, Number(p.newLotStock || 0));
+        const oldReadyHold = Math.min(heldReadyUnits, rawOldReady);
+        const oldReadyFree = Math.max(0, rawOldReady - oldReadyHold);
+        const newReadyFree = Math.max(0, rawNewReady - Math.max(0, heldReadyUnits - rawOldReady));
         const actionCount = isItem ? 3 : (Number(p.unsizedStock || 0) > 0 ? 5 : 4);
 
         const unitLabel = escapeHtml(p.baseUnit);
@@ -5432,10 +5533,10 @@
         const lotSummary = !isItem ? `<div class="product-lot-panel">
           <span class="product-info-heading">Tồn theo mẻ</span>
           <div class="product-lot-grid">
-            <div class="product-lot-card"><span class="product-lot-name">Mẻ cũ</span><div class="product-lot-row"><span>Sẵn bán</span><strong>${Number(p.oldLotStock||0)} ${unitLabel}</strong></div><div class="product-lot-row"><span>Chờ gia keo</span><strong>${Number(p.oldUnsizedLotStock||0)} ${unitLabel}</strong></div></div>
-            <div class="product-lot-card"><span class="product-lot-name">Mẻ mới</span><div class="product-lot-row"><span>Sẵn bán</span><strong>${Number(p.newLotStock||0)} ${unitLabel}</strong></div><div class="product-lot-row"><span>Chờ gia keo</span><strong>${Number(p.newUnsizedLotStock||0)} ${unitLabel}</strong></div></div>
+            <div class="product-lot-card"><span class="product-lot-name">Mẻ cũ</span><div class="product-lot-row"><span>Sẵn bán</span><strong>${oldReadyFree} ${unitLabel}</strong></div><div class="product-lot-row"><span>Chờ gia keo</span><strong>${Number(p.oldUnsizedLotStock||0)} ${unitLabel}</strong></div></div>
+            <div class="product-lot-card"><span class="product-lot-name">Mẻ mới</span><div class="product-lot-row"><span>Sẵn bán</span><strong>${newReadyFree} ${unitLabel}</strong></div><div class="product-lot-row"><span>Chờ gia keo</span><strong>${Number(p.newUnsizedLotStock||0)} ${unitLabel}</strong></div></div>
           </div>
-        </div>${heldReadyUnits>0?`<div class="product-reserve-note">Đang giữ ${heldReadyUnits} ${unitLabel} cho đơn chưa gán mẻ. Số này đã trừ khỏi tồn “Sẵn bán”.</div>`:""}` : "";
+        </div>${heldReadyUnits>0?`<div class="product-reserve-note">Đang giữ ${heldReadyUnits} ${unitLabel} cho đơn chưa gán mẻ; phần giữ chỗ đã được trừ theo thứ tự mẻ cũ trước.</div>`:""}` : "";
         const priceSummary = [
           hasPack ? `<div class="product-price-row"><span class="product-price-label">Gói ${p.packSize} ${unitLabel}</span><strong class="product-price-value">${fmtVND(p.packPrice)}</strong></div>` : "",
           Number(p.unitPrice) > 0 ? `<div class="product-price-row"><span class="product-price-label">Lẻ 1 ${unitLabel}</span><strong class="product-price-value">${fmtVND(p.unitPrice)}</strong></div>` : ""
@@ -5460,7 +5561,7 @@
             <div class="product-info-stack">
               ${inventorySummary}
               ${lotSummary}
-              ${needInfo && needInfo.units > 0 ? `<div class="product-preorder-line"><span class="preorder-need-alert">Cần làm thêm cho khách đặt trước: ${needInfo.units} ${unitLabel} (từ ${needInfo.orderIds.size} đơn)</span></div>` : ""}
+              ${needInfo && (needInfo.units > 0 || needInfo.unassignedOrderIds.size > 0) ? `<div class="product-preorder-line"><div class="preorder-need-alert">${needInfo.units > 0 ? `Cần xử lý ${needInfo.units} ${unitLabel}` : "Có đơn giấy cần gán mẻ"} • ${needInfo.orderIds.size} đơn</div><div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:4px;">${[...needInfo.newBatchOrderIds].map(id => `<button type="button" class="product-preorder-link" onclick="openWarehouseOrder('${escapeAttrJs(id)}')">Cần làm mẻ mới • #${escapeHtml(id)}</button>`).join("")}${[...needInfo.glueOrderIds].map(id => `<button type="button" class="product-preorder-link" onclick="openWarehouseOrder('${escapeAttrJs(id)}')">Chờ gia keo • #${escapeHtml(id)}</button>`).join("")}${[...needInfo.unassignedOrderIds].map(id => `<button type="button" class="product-preorder-link" onclick="openWarehouseOrder('${escapeAttrJs(id)}')">Chưa gán mẻ • #${escapeHtml(id)}</button>`).join("")}</div></div>` : ""}
               <div class="product-price-panel"><span class="product-info-heading">Giá bán</span>${priceSummary || `<div class="product-price-label">Chưa đặt giá</div>`}</div>
               ${p.specs ? `<div class="product-specs-panel"><span class="product-info-heading">Chi tiết sản phẩm</span><div class="product-specs-text">${escapeHtml(p.specs)}</div></div>` : ""}
             </div>
@@ -7508,6 +7609,7 @@
       document.getElementById("qoShipManualOverride").checked = false;
       document.getElementById("qoShipFee").disabled = true;
       document.getElementById("qoPaymentMethod").value = "Chuyển khoản trước";
+      document.getElementById("qoDepositPercent").value = "0";
       document.getElementById("qoTrackingCode").value = "";
       document.getElementById("qoNote").value = "";
       document.getElementById("qoProdSearchInput").value = "";
@@ -7892,6 +7994,12 @@
       const total = Math.max(0, subtotal - discountAmount + shipFee);
       const payMethod = document.getElementById("qoPaymentMethod").value;
       const isPaid = payMethod === "Đã thanh toán CK";
+      const depositPercent = Number(document.getElementById("qoDepositPercent")?.value || 0);
+      const depositAmount = Math.round(total * depositPercent / 100);
+      const depositSummary = document.getElementById("qoDepositSummary");
+      if (depositSummary) depositSummary.textContent = depositPercent
+        ? `Cọc ${depositPercent}%: ${fmtVND(depositAmount)} · Còn lại: ${fmtVND(Math.max(0, total - depositAmount))}. QR nội dung: Coc DH...`
+        : "Chưa chọn cọc.";
 
       document.getElementById("qoTotalsSummary").innerHTML = `
         <div>Tiền hàng: <strong>${fmtVND(subtotal)}</strong> • Giảm giá: <strong style="color:var(--accent);">-${fmtVND(discountAmount)}</strong> • Ship: <strong>${fmtVND(shipFee)}</strong></div>
@@ -7900,6 +8008,35 @@
         </div>
       `;
       return { subtotal, discountType: dType, discountValue: dVal, discountAmount, shipFee, total };
+    }
+
+    function buildAdminVietQrUrl(amount, addInfo) {
+      const bankId = document.getElementById("bankIdInput")?.value.trim() || "";
+      const accNo = document.getElementById("bankAccountNoInput")?.value.trim() || "";
+      const accName = document.getElementById("bankAccountNameInput")?.value.trim() || "";
+      if (!bankId || !accNo) return "";
+      return `https://img.vietqr.io/image/${encodeURIComponent(bankId)}-${encodeURIComponent(accNo)}-compact2.png?amount=${Math.round(Number(amount || 0))}&addInfo=${encodeURIComponent(addInfo)}&accountName=${encodeURIComponent(accName)}`;
+    }
+
+    async function copyQrImageToClipboard(url, orderId) {
+      try {
+        const response = await fetch(url, { mode: "cors", cache: "no-store" });
+        if (!response.ok) throw new Error("Không tải được ảnh QR");
+        const blob = await response.blob();
+        let pngBlob = blob;
+        if (blob.type !== "image/png") {
+          const bitmap = await createImageBitmap(blob);
+          const canvas = document.createElement("canvas"); canvas.width = bitmap.width; canvas.height = bitmap.height;
+          canvas.getContext("2d").drawImage(bitmap, 0, 0);
+          pngBlob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+        }
+        if (!navigator.clipboard || !window.ClipboardItem) throw new Error("Trình duyệt không hỗ trợ copy ảnh");
+        await navigator.clipboard.write([new ClipboardItem({ "image/png": pngBlob })]);
+        showToast(`Đã copy ảnh QR đơn #${orderId}`);
+      } catch (err) {
+        const link = document.createElement("a"); link.href = url; link.download = `QR-${orderId}.png`; link.target = "_blank"; link.rel = "noopener"; document.body.appendChild(link); link.click(); link.remove();
+        showToast("Không copy ảnh trực tiếp được trên thiết bị này; đã mở/tải ảnh QR để lưu.");
+      }
     }
 
     async function submitQuickOrder(e) {
@@ -7919,7 +8056,9 @@
       const custPhone = document.getElementById("qoCustPhone").value.trim() || "0000000000";
       const custAddr = document.getElementById("qoCustAddress").value.trim() || `Khách đặt qua ${channel}`;
       const socialHandle = document.getElementById("qoSocialHandle").value.trim() || `@${channel.toLowerCase()}`;
-      const payMethod = document.getElementById("qoPaymentMethod").value;
+      const depositPercent = Number(document.getElementById("qoDepositPercent")?.value || 0);
+      const selectedPayMethod = document.getElementById("qoPaymentMethod").value;
+      const payMethod = depositPercent > 0 ? "Chuyển khoản trước" : selectedPayMethod;
       const status = document.getElementById("qoStatus").value;
       const trackingCode = document.getElementById("qoTrackingCode").value.trim();
       const note = document.getElementById("qoNote").value.trim();
@@ -7939,6 +8078,9 @@
         shipFeeMode: qoShipManualOverride ? "manual" : "policy",
         voucherCode: qoResolvedDiscountSource === "manual" ? "" : (qoResolvedVoucherCode || ""),
         paymentMethod: payMethod,
+        depositPercent,
+        depositAmount: depositPercent > 0 ? Math.round(Number(totals.total || 0) * depositPercent / 100) : 0,
+        balanceDue: depositPercent > 0 ? Math.max(0, Number(totals.total || 0) - Math.round(Number(totals.total || 0) * depositPercent / 100)) : Number(totals.total || 0),
         status,
         trackingCode,
         note
@@ -7980,18 +8122,21 @@
         const bankId = document.getElementById("bankIdInput")?.value.trim() || "";
         const accNo = document.getElementById("bankAccountNoInput")?.value.trim() || "";
         const accName = document.getElementById("bankAccountNameInput")?.value.trim() || "";
+        const depositAmount = Number(created.depositAmount || 0);
+        const qrAmount = depositAmount > 0 ? depositAmount : Number(created.total || 0);
+        const qrInfo = depositAmount > 0 ? `Coc ${created.orderId}` : `Hoan tat ${created.orderId}`;
         const qrUrl = (bankId && accNo)
-          ? `https://img.vietqr.io/image/${encodeURIComponent(bankId)}-${encodeURIComponent(accNo)}-compact2.png?amount=${Math.round(Number(created.total || 0))}&addInfo=${encodeURIComponent(created.orderId)}&accountName=${encodeURIComponent(accName)}`
+          ? `https://img.vietqr.io/image/${encodeURIComponent(bankId)}-${encodeURIComponent(accNo)}-compact2.png?amount=${Math.round(qrAmount)}&addInfo=${encodeURIComponent(qrInfo)}&accountName=${encodeURIComponent(accName)}`
           : "";
 
         const confirmMsg = [
           `Chào ${created.customerName}, Tiệm giấy Thứ Ba đã lên đơn #${created.orderId} cho bạn ạ:`,
           `• Sản phẩm: ${created.itemsSummary}`,
           `• Tổng thanh toán: ${fmtVND(created.total)} (${created.paymentMethod})`,
+          depositAmount > 0 ? `• Đã thu cọc ${Number(created.depositPercent || 0)}%: ${fmtVND(depositAmount)} — Còn lại: ${fmtVND(Math.max(0, Number(created.total || 0) - depositAmount))}` : "",
           (payMethod === "Chuyển khoản trước" && bankId && accNo)
-            ? `• Chuyển khoản: ${bankId} — STK ${accNo}${accName ? ` (${accName})` : ""} — Nội dung: ${created.orderId}`
+            ? `• Chuyển khoản: ${bankId} — STK ${accNo}${accName ? ` (${accName})` : ""} — Nội dung: ${qrInfo}`
             : "",
-          qrUrl && payMethod === "Chuyển khoản trước" ? `• Link mã QR: ${qrUrl}` : "",
           `Bạn kiểm tra lại giúp tiệm nhé. Cảm ơn bạn đã ủng hộ Tiệm giấy Thứ Ba!`
         ].filter(Boolean).join("\n");
 
@@ -8003,8 +8148,12 @@
           </div>
           ${(qrUrl && payMethod === "Chuyển khoản trước") ? `
             <div style="text-align:center; background:#fff; border:1px solid var(--border); border-radius:12px; padding:10px;">
-              <div style="font-size:12px; color:var(--muted); margin-bottom:6px;">Mã VietQR động (Đã điền sẵn số tiền &amp; mã #${escapeHtml(created.orderId)}):</div>
-              <img src="${escapeHtml(qrUrl)}" alt="VietQR" style="max-width:210px; border-radius:8px; border:1px solid var(--border);" />
+              <div style="font-size:12px; color:var(--muted); margin-bottom:6px;">VietQR · ${fmtVND(qrAmount)} · Nội dung: ${escapeHtml(qrInfo)}</div>
+              <img id="quickOrderQrImage" src="${escapeHtml(qrUrl)}" alt="VietQR" style="max-width:210px; border-radius:8px; border:1px solid var(--border);" />
+              <div style="display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin-top:7px;">
+                <button type="button" class="btn btn-soft btn-sm" onclick="copyQrImageToClipboard('${escapeAttrJs(qrUrl)}','${escapeAttrJs(created.orderId)}')">Copy ảnh QR</button>
+                <a class="btn btn-soft btn-sm" href="${escapeHtml(qrUrl)}" download="QR-${escapeHtml(created.orderId)}.png" target="_blank" rel="noopener">Tải ảnh QR</a>
+              </div>
             </div>
           ` : ""}
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
