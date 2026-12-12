@@ -459,10 +459,11 @@
       margin-bottom: 7px;
     }
     .order-item-line {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
+      display: grid;
+      grid-template-columns: minmax(0,1fr) max-content;
+      align-items: start;
+      column-gap: 10px;
+      row-gap: 3px;
       font-size: 12.8px;
       line-height: 1.4;
       padding-bottom: 4px;
@@ -473,7 +474,6 @@
       padding-bottom: 0;
     }
     .order-item-name {
-      flex: 1;
       min-width: 0;
       color: var(--text);
       font-weight: 500;
@@ -491,16 +491,17 @@
       margin-top: 2px;
       padding-left: 10px;
     }
-    .order-lot-control { display:grid; gap:5px; margin-top:6px; padding:7px 8px; border:1px solid #E8E0D4; border-radius:9px; background:#FBF9F5; }
+    .order-lot-control { grid-column:1 / -1; display:grid; gap:5px; width:100%; min-width:0; margin-top:1px; padding:7px 8px; border:1px solid #E8E0D4; border-radius:9px; background:#FBF9F5; }
     .order-lot-control-head { display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0; }
     .order-lot-control-state { min-width:0; color:var(--primary); font-size:11.5px; font-weight:700; line-height:1.35; overflow-wrap:anywhere; }
-    .order-lot-control-actions { display:flex; flex-wrap:wrap; gap:5px; }
+    .order-lot-control-actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; min-width:0; }
+    .order-lot-control-actions.has-2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
     .order-lot-control.is-waiting { background:#FFF9F0; border-color:#E9D2B3; }
     .order-lot-control.is-waiting .order-lot-control-state { color:#8A541C; }
     .order-lot-control.is-assigned { background:#F4F8F3; border-color:#C8D8C6; }
     .order-lot-control.is-assigned .order-lot-control-state { color:#2E5A36; }
-    .order-lot-control-actions .mini-pill-btn { flex:1 1 auto; min-width:max-content; min-height:28px; padding:4px 8px; font-size:11px; }
-    @media (max-width:520px) { .order-lot-control { padding:7px; } .order-lot-control-actions { display:grid; grid-template-columns:repeat(auto-fit,minmax(92px,1fr)); } .order-lot-control-actions .mini-pill-btn { min-width:0; width:100%; } }
+    .order-lot-control-actions .mini-pill-btn { width:100%; min-width:0; min-height:34px; padding:5px 6px; display:flex; align-items:center; justify-content:center; font-size:11px; line-height:1.25; text-align:center; white-space:normal; overflow-wrap:anywhere; }
+    @media (max-width:520px) { .order-lot-control { padding:7px; } .order-lot-control-actions { gap:5px; } .order-lot-control-actions .mini-pill-btn { min-height:36px; padding:5px 4px; font-size:10.8px; } }
 
     /* Tracking Input + Auto-Carrier Button */
     .tracking-row {
@@ -1374,6 +1375,7 @@
     .admin-nav-dock.open .admin-nav-item:nth-child(4) { transition-delay:.075s; }
     .admin-nav-dock.open .admin-nav-item:nth-child(5) { transition-delay:.095s; }
     .admin-nav-dock.open .admin-nav-item:nth-child(6) { transition-delay:.115s; }
+    .admin-nav-dock.open .admin-nav-item:nth-child(7) { transition-delay:.135s; }
     .nav-fab, .admin-nav-item, .btn, .mini-pill-btn, .track-lookup-btn, .order-more-btn, .tg-select-trigger {
       transition-timing-function:cubic-bezier(.2,.9,.25,1);
     }
@@ -1381,8 +1383,8 @@
       transform:scale(.95);
       transition-duration:.12s;
     }
-    #tabOrders, #tabProducts, #tabFaqs, #tabChats, #tabFeedback, #tabSettings { transform-origin:top center; }
-    #tabOrders[style*="display: block"], #tabProducts[style*="display: block"], #tabFaqs[style*="display: block"], #tabChats[style*="display: block"], #tabFeedback[style*="display: block"], #tabSettings[style*="display: block"] {
+    #tabOrders, #tabPackaging, #tabProducts, #tabFaqs, #tabChats, #tabFeedback, #tabSettings { transform-origin:top center; }
+    #tabOrders[style*="display: block"], #tabPackaging[style*="display: block"], #tabProducts[style*="display: block"], #tabFaqs[style*="display: block"], #tabChats[style*="display: block"], #tabFeedback[style*="display: block"], #tabSettings[style*="display: block"] {
       animation:adminTabEnter .28s cubic-bezier(.2,.8,.25,1) both;
     }
     .modal-backdrop.open { animation:adminBackdropIn .2s ease both; }
@@ -1391,7 +1393,7 @@
     @keyframes adminBackdropIn { from { opacity:0; } to { opacity:1; } }
     @keyframes adminModalEnter { from { opacity:0; transform:translateY(12px) scale(.985); } to { opacity:1; transform:translateY(0) scale(1); } }
     @media (prefers-reduced-motion: reduce) {
-      .admin-nav-item, .admin-nav-menu, .nav-fab, #tabOrders, #tabProducts, #tabFaqs, #tabChats, #tabFeedback, #tabSettings, .modal-backdrop, .modal-card { animation:none !important; transition:none !important; transform:none !important; }
+      .admin-nav-item, .admin-nav-menu, .nav-fab, #tabOrders, #tabPackaging, #tabProducts, #tabFaqs, #tabChats, #tabFeedback, #tabSettings, .modal-backdrop, .modal-card { animation:none !important; transition:none !important; transform:none !important; }
     }
 
     /* Bổ sung nhẹ cho nhãn đặt làm 2-3 tuần và danh sách voucher */
@@ -1500,6 +1502,65 @@
     .admin-reminder-count { flex:0 0 auto; min-width:25px; height:25px; display:grid; place-items:center; border-radius:999px; background:#F5E8D6; color:#8B5B2D; font-size:11px; font-weight:700; }
     .admin-reminder-item.note-item .admin-reminder-count { background:#E7EFED; color:#426D67; }
     .admin-reminders-actions { display:flex; justify-content:flex-end; margin-top:15px; }
+    .packing-page-head { margin:0 0 12px; }
+    .packing-page-head h2 { color:var(--primary); font:600 19px/1.25 'Lora',serif; }
+    .packing-page-head p { margin-top:4px; color:var(--muted); font-size:11.8px; line-height:1.45; }
+    .packing-panel { padding:12px; border:1px solid var(--border); border-radius:13px; background:var(--card); margin-bottom:10px; }
+    .packing-panel-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
+    .packing-panel-title { color:var(--primary); font-size:13px; font-weight:700; }
+    .packing-panel-meta { color:var(--muted); font-size:11px; font-variant-numeric:tabular-nums; }
+    .packing-order-select-list { display:grid; gap:6px; }
+    .packing-select-row { display:grid; grid-template-columns:20px minmax(0,1fr) auto; align-items:center; gap:8px; min-width:0; padding:8px 9px; border:1px solid var(--border); border-radius:10px; background:#FBFAF7; cursor:pointer; }
+    .packing-select-row:has(input:checked) { border-color:#AAB79F; background:#F3F6F0; }
+    .packing-select-row input,.packing-check-input { width:17px; height:17px; margin:0; accent-color:var(--accent); }
+    .packing-select-copy { min-width:0; }
+    .packing-select-title { display:block; font-size:12.3px; font-weight:650; line-height:1.35; overflow-wrap:anywhere; }
+    .packing-select-meta { display:block; margin-top:2px; color:var(--muted); font-size:10.8px; line-height:1.35; overflow-wrap:anywhere; }
+    .packing-select-id { color:var(--primary); font-size:11px; font-weight:700; white-space:nowrap; }
+    .packing-create-row { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:9px; }
+    .packing-muted-note { color:var(--muted); font-size:10.8px; line-height:1.4; }
+    .packing-empty { padding:13px 10px; border:1px dashed var(--border); border-radius:10px; color:var(--muted); background:#FBFAF7; font-size:12px; line-height:1.45; text-align:center; }
+    .packing-session-bar { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; padding:9px 11px; border:1px solid #D7DFD0; border-radius:11px; background:#F4F7F1; }
+    .packing-session-copy { min-width:0; }
+    .packing-session-copy strong { display:block; color:var(--primary); font-size:12.5px; }
+    .packing-session-copy span { display:block; margin-top:2px; color:var(--muted); font-size:10.8px; line-height:1.4; }
+    .packing-summary-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:7px; }
+    .packing-product-card { min-width:0; padding:9px 10px; border:1px solid var(--border); border-radius:10px; background:#FBFAF7; }
+    .packing-product-name { display:block; margin-bottom:5px; color:var(--primary); font-size:12.8px; font-weight:700; line-height:1.35; overflow-wrap:anywhere; }
+    .packing-pick-row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:2px 8px; padding:5px 0; border-top:1px solid #EEE8DE; }
+    .packing-pick-label { min-width:0; color:var(--text); font-size:11.8px; font-weight:550; line-height:1.35; }
+    .packing-pick-qty { color:var(--primary); font-size:12.5px; font-weight:700; white-space:nowrap; font-variant-numeric:tabular-nums; }
+    .packing-pick-progress { grid-column:1/-1; color:var(--muted); font-size:10.5px; line-height:1.3; font-variant-numeric:tabular-nums; }
+    .packing-equivalent { margin-top:5px; padding-top:5px; border-top:1px dashed var(--border); color:var(--muted); font-size:10.5px; line-height:1.35; }
+    .packing-order-list { display:grid; gap:8px; }
+    .packing-order-card { min-width:0; padding:11px; border:1px solid var(--border); border-radius:12px; background:var(--card); }
+    .packing-order-head { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; margin-bottom:7px; }
+    .packing-order-title { min-width:0; }
+    .packing-order-title strong { display:block; color:var(--primary); font-size:12.8px; line-height:1.35; overflow-wrap:anywhere; }
+    .packing-order-title span { display:block; margin-top:2px; color:var(--muted); font-size:10.8px; line-height:1.4; overflow-wrap:anywhere; }
+    .packing-status-lines { flex:0 0 auto; display:grid; gap:3px; text-align:right; }
+    .packing-status-lines span { color:var(--muted); font-size:10px; line-height:1.25; white-space:nowrap; }
+    .packing-status-lines strong { color:var(--primary); font-size:10.5px; font-weight:700; }
+    .packing-check-list { display:grid; gap:5px; }
+    .packing-check-row { display:grid; grid-template-columns:18px minmax(0,1fr); align-items:start; gap:8px; padding:7px 8px; border:1px solid #EDE7DD; border-radius:9px; background:#FBFAF7; cursor:pointer; }
+    .packing-check-row.checked { background:#F2F6EF; border-color:#D6E0D0; }
+    .packing-check-row span { color:var(--text); font-size:11.8px; line-height:1.4; }
+    .packing-check-row.checked span { color:#52624A; }
+    .packing-check-row small { display:block; margin-top:2px; color:var(--muted); font-size:10.5px; line-height:1.35; }
+    .packing-order-foot { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:8px; padding-top:7px; border-top:1px dashed var(--border); }
+    .packing-order-foot .packing-muted-note { min-width:0; }
+    .packing-order-foot .btn { flex:0 0 auto; }
+    .packing-status-done { color:#2E5A36 !important; }
+    @media (max-width:520px) {
+      .packing-summary-grid { grid-template-columns:1fr; }
+      .packing-select-row { grid-template-columns:20px minmax(0,1fr); }
+      .packing-select-id { grid-column:2; }
+      .packing-session-bar { align-items:flex-start; }
+      .packing-order-head { gap:6px; }
+      .packing-status-lines span { font-size:9.5px; }
+      .packing-order-foot { align-items:flex-start; flex-direction:column; }
+      .packing-order-foot .btn { width:100%; }
+    }
     .toast { position:fixed; left:50%; bottom:max(18px,env(safe-area-inset-bottom)); z-index:9000; width:max-content; min-width:min(180px,calc(100vw - 28px)); max-width:min(440px,calc(100vw - 28px)); padding:11px 15px; border:1px solid rgba(89,70,56,.16); border-left:4px solid var(--accent); border-radius:13px; background:rgba(252,251,248,.97); color:var(--text); box-shadow:0 10px 30px rgba(45,36,30,.16); font-size:12.5px; font-weight:550; line-height:1.45; text-align:left; white-space:normal; overflow-wrap:anywhere; word-break:normal; opacity:0; visibility:hidden; pointer-events:none; transform:translate(-50%,12px); transition:opacity .2s ease,transform .2s ease,visibility .2s; }
     .toast.show { opacity:1; visibility:visible; transform:translate(-50%,0); }
     @media (max-width:520px) { .admin-reminders-card { padding:16px; border-radius:16px; } .admin-reminders-head h2 { font-size:18px; } .admin-reminders-layer { padding:12px; } .stats-collapse-toggle { padding:5px 8px; } }
@@ -1544,6 +1605,7 @@
       <nav class="admin-nav-dock" id="adminNavDock" aria-label="Điều hướng quản trị">
         <div class="admin-nav-menu" id="adminNavMenu" aria-hidden="true">
           <button type="button" class="tab-btn admin-nav-item active" id="navOrders" onclick="switchTab('orders')" aria-label="Đơn hàng" title="Đơn hàng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
+          <button type="button" class="tab-btn admin-nav-item" id="navPackaging" onclick="switchTab('packaging')" aria-label="Đóng gói" title="Đóng gói"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 7 8.5-4 8.5 4v10l-8.5 4-8.5-4V7Z"/><path d="m3.5 7 8.5 4 8.5-4M12 11v10M8 5l8.5 4"/></svg></button>
           <button type="button" class="tab-btn admin-nav-item" id="navProducts" onclick="switchTab('products')" aria-label="Kho giấy" title="Kho giấy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 9-4 9 4-9 4-9-4Z M3 7v10l9 4 9-4V7M12 11v10"/></svg></button>
           <button type="button" class="tab-btn admin-nav-item" id="navFaqs" onclick="switchTab('faqs')" aria-label="Hỏi đáp" title="Hỏi - Đáp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 3.9a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/><path d="M9 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg></button>
           <button type="button" class="tab-btn admin-nav-item" id="navChats" onclick="switchTab('chats')" aria-label="Lịch sử chat" title="Lịch sử chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 3.9a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/></svg></button>
@@ -1624,6 +1686,15 @@
           </select>
         </div>
         <div id="ordersList"></div>
+      </section>
+
+      <!-- TAB: ĐÓNG GÓI — trạng thái độc lập với trạng thái giao hàng -->
+      <section id="tabPackaging" style="display:none;">
+        <div class="packing-page-head">
+          <h2>Đóng gói</h2>
+          <p>Chọn các đơn đã xác nhận để lập danh sách lấy hàng. Trạng thái đóng gói độc lập với trạng thái giao hàng và không tự trừ kho.</p>
+        </div>
+        <div id="packingWorkspace" aria-live="polite"></div>
       </section>
 
       <!-- TAB 2: KHO GIẤY -->
@@ -2632,6 +2703,8 @@
     let allProducts = [];
     let allFaqs = [];
     let allOrders = [];
+    let packingSelectedOrderIds = new Set();
+    const packingMutationsInFlight = new Map();
     const expandedOrderDetailIds = new Set();
     let productsNeedRender = false;
     let paperLotActionBusy = false;
@@ -2704,7 +2777,7 @@
     const ADMIN_TRUSTED_DEVICE_STORAGE_KEY = "tiemgiay_admin_trusted_device_v1";
     const ADMIN_TAB_STORAGE_KEY = "tiemgiay_admin_active_tab_v1";
     const ADMIN_TRUSTED_DEVICE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
-    const ADMIN_VALID_TABS = ["orders", "products", "faqs", "chats", "feedback", "settings"];
+    const ADMIN_VALID_TABS = ["orders", "packaging", "products", "faqs", "chats", "feedback", "settings"];
 
     function saveAdminSession(token) {
       adminSessionToken = String(token || "");
@@ -3544,6 +3617,7 @@
       populateMonthFilter();
       populateCategorySuggestions();
       renderOrders();
+      renderPackingTab();
       renderProducts();
       renderFaqs();
       renderChatLogs();
@@ -3601,7 +3675,8 @@
       saveAdminTab(tab);
       if (tab !== "orders") adminOrderTaskFilter = "";
       if (tab === "products" && productsNeedRender) { renderProducts(); productsNeedRender = false; }
-      const tabs = ["orders", "products", "faqs", "chats", "feedback", "settings"];
+      if (tab === "packaging") renderPackingTab();
+      const tabs = ["orders", "packaging", "products", "faqs", "chats", "feedback", "settings"];
       updateAdminQuickAction(tab);
       tabs.forEach(t => {
         const cap = t.charAt(0).toUpperCase() + t.slice(1);
@@ -3613,6 +3688,244 @@
       closeAdminNav();
       window.scrollTo({ top: 0, left: 0, behavior: "auto" });
       initAdminSearchClearButtons();
+    }
+
+    function parsePackingItems(order) {
+      try {
+        const parsed = JSON.parse(order?.itemsJson || "[]");
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) { return []; }
+    }
+
+    function getPackingChecks(order, items = parsePackingItems(order)) {
+      try {
+        const saved = JSON.parse(order?.packingChecklistJson || "[]");
+        if (Array.isArray(saved) && saved.length === items.length) return saved.map(value => value === true);
+      } catch (e) {}
+      return items.map(() => false);
+    }
+
+    function formatPackingNumber(value) {
+      const n = Math.max(0, Number(value) || 0);
+      return Number.isInteger(n) ? n.toLocaleString("vi-VN") : n.toLocaleString("vi-VN", { maximumFractionDigits: 2 });
+    }
+
+    function getPackingProduct(id) {
+      return allProducts.find(product => String(product.id) === String(id || "")) || null;
+    }
+
+    function describePackingLine(item) {
+      const qty = Math.max(0, Number(item?.qty || 1));
+      const product = getPackingProduct(item?.id);
+      const name = String(item?.name || product?.name || "Sản phẩm");
+      const unit = String(product?.baseUnit || item?.unitLabel || "đơn vị");
+      if (item?.buyMode === "mix" && Array.isArray(item.mixBreakdown) && item.mixBreakdown.length) {
+        const parts = item.mixBreakdown.map(part => `${formatPackingNumber(Number(part.units || 0) * qty)} ${part.name || getPackingProduct(part.id)?.name || "sản phẩm"}`).join("; ");
+        return { title: `${formatPackingNumber(qty)} ${item.unitLabel || "phần"} · ${name}`, note: `Gồm: ${parts}` };
+      }
+      if (item?.buyMode === "pack") {
+        const packSize = Math.max(1, Number(product?.packSize || (Number(item.baseUnits || 0) / Math.max(1, qty)) || 1));
+        const packUnit = product?.packUnit || "gói";
+        return { title: `${formatPackingNumber(qty)} ${packUnit} · ${name}`, note: `${formatPackingNumber(packSize)} ${unit} / ${packUnit}` };
+      }
+      const units = Number(item?.baseUnits) > 0 ? Number(item.baseUnits) : qty;
+      const unitLabel = item?.buyMode === "custom" ? (item.unitLabel || "phần") : unit;
+      return { title: `${formatPackingNumber(units)} ${unitLabel} · ${name}`, note: item?.buyMode === "custom" ? "Sản phẩm nhập tay" : "" };
+    }
+
+    function buildPackingSummary(orders) {
+      const groups = new Map();
+      const ensureGroup = (id, name, unit) => {
+        const key = String(id || `custom:${normalizeText(name)}`);
+        if (!groups.has(key)) groups.set(key, { key, name: String(name || "Sản phẩm"), unit: String(unit || "đơn vị"), pack: null, loose: null });
+        return groups.get(key);
+      };
+      const addLoose = (id, name, unit, qty, checked) => {
+        if (!(qty > 0)) return;
+        const group = ensureGroup(id, name, unit);
+        if (!group.loose) group.loose = { total: 0, done: 0, unit: String(unit || group.unit) };
+        group.loose.total += qty;
+        if (checked) group.loose.done += qty;
+      };
+
+      orders.forEach(order => {
+        const items = parsePackingItems(order);
+        const checks = getPackingChecks(order, items);
+        items.forEach((item, index) => {
+          if (!item) return;
+          const qty = Math.max(0, Number(item.qty || 1));
+          const product = getPackingProduct(item.id);
+          const baseUnit = String(product?.baseUnit || "đơn vị");
+          const checked = checks[index] === true;
+          if (item.buyMode === "mix" && Array.isArray(item.mixBreakdown) && item.mixBreakdown.length) {
+            item.mixBreakdown.forEach(part => {
+              const partProduct = getPackingProduct(part.id);
+              const partUnit = String(partProduct?.baseUnit || "tờ");
+              addLoose(part.id, part.name || partProduct?.name || "Sản phẩm", partUnit, Math.max(0, Number(part.units || 0) * qty), checked);
+            });
+            return;
+          }
+          if (item.buyMode === "pack") {
+            const packSize = Math.max(1, Number(product?.packSize || (Number(item.baseUnits || 0) / Math.max(1, qty)) || 1));
+            const packUnit = String(product?.packUnit || "gói");
+            const name = String(item.name || product?.name || "Sản phẩm");
+            const group = ensureGroup(item.id || `custom:${normalizeText(name)}`, name, baseUnit);
+            if (!group.pack) group.pack = { total: 0, done: 0, packUnit, packSize, baseUnit };
+            group.pack.total += qty;
+            if (checked) group.pack.done += qty;
+            return;
+          }
+          const name = String(item.name || product?.name || "Sản phẩm nhập tay");
+          const unit = item.buyMode === "custom" ? String(item.unitLabel || "phần") : baseUnit;
+          const units = Number(item.baseUnits) > 0 ? Number(item.baseUnits) : qty;
+          addLoose(item.id || `custom:${normalizeText(name)}`, name, unit, units, checked);
+        });
+      });
+      return Array.from(groups.values()).sort((a, b) => a.name.localeCompare(b.name, "vi"));
+    }
+
+    function renderPackingSummary(orders) {
+      const groups = buildPackingSummary(orders);
+      if (!groups.length) return `<div class="packing-empty">Chưa có sản phẩm để tổng hợp.</div>`;
+      return `<div class="packing-summary-grid">${groups.map(group => {
+        const rows = [];
+        let equivalent = 0, equivalentDone = 0, equivalentUnit = group.unit;
+        if (group.pack && group.pack.total > 0) {
+          const p = group.pack;
+          const totalBase = p.total * p.packSize, doneBase = p.done * p.packSize;
+          equivalent += totalBase; equivalentDone += doneBase; equivalentUnit = p.baseUnit;
+          rows.push(`<div class="packing-pick-row"><span class="packing-pick-label">Gói · ${formatPackingNumber(p.total)} ${escapeHtml(p.packUnit)} × ${formatPackingNumber(p.packSize)} ${escapeHtml(p.baseUnit)}</span><strong class="packing-pick-qty">${formatPackingNumber(p.total)} ${escapeHtml(p.packUnit)}</strong><span class="packing-pick-progress">Đã lấy ${formatPackingNumber(p.done)} / ${formatPackingNumber(p.total)} ${escapeHtml(p.packUnit)}</span></div>`);
+        }
+        if (group.loose && group.loose.total > 0) {
+          const l = group.loose;
+          equivalent += l.total; equivalentDone += l.done; if (!group.pack) equivalentUnit = l.unit;
+          rows.push(`<div class="packing-pick-row"><span class="packing-pick-label">Lẻ · ${formatPackingNumber(l.total)} ${escapeHtml(l.unit)} lẻ</span><strong class="packing-pick-qty">${formatPackingNumber(l.total)} ${escapeHtml(l.unit)}</strong><span class="packing-pick-progress">Đã lấy ${formatPackingNumber(l.done)} / ${formatPackingNumber(l.total)} ${escapeHtml(l.unit)}</span></div>`);
+        }
+        const hasBothModes = Boolean(group.pack && group.loose);
+        const totalEquivalent = hasBothModes ? `<div class="packing-equivalent">Quy đổi tham khảo: ${formatPackingNumber(equivalent)} ${escapeHtml(equivalentUnit)} · đã lấy ${formatPackingNumber(equivalentDone)}</div>` : "";
+        return `<article class="packing-product-card"><strong class="packing-product-name">${escapeHtml(group.name)}</strong>${rows.join("")}${totalEquivalent}</article>`;
+      }).join("")}</div>`;
+    }
+
+    function renderPackingOrderCard(order) {
+      const items = parsePackingItems(order);
+      const checks = getPackingChecks(order, items);
+      const packed = String(order.packingStatus || "") === "packed";
+      const checkRows = items.map((item, index) => {
+        const detail = describePackingLine(item);
+        const safeId = escapeAttrJs(String(order.orderId || ""));
+        return `<label class="packing-check-row${checks[index] ? " checked" : ""}"><input class="packing-check-input" type="checkbox" ${checks[index] ? "checked" : ""} ${packed ? "disabled" : ""} onchange="togglePackingChecklist('${safeId}',${index},this.checked)" aria-label="Đã lấy ${escapeHtml(detail.title)}"><span>${escapeHtml(detail.title)}${detail.note ? `<small>${escapeHtml(detail.note)}</small>` : ""}</span></label>`;
+      }).join("");
+      const allChecked = items.length > 0 && checks.length === items.length && checks.every(Boolean);
+      const busy = Number(packingMutationsInFlight.get(String(order.orderId)) || 0) > 0;
+      const completeButton = packed
+        ? `<button type="button" class="btn btn-soft btn-sm" disabled>Đã đóng gói</button>`
+        : `<button type="button" class="btn btn-primary btn-sm" ${(!allChecked || busy) ? "disabled" : ""} onclick="completePackingOrder('${escapeHtml(String(order.orderId || ""))}',this)">Đóng gói xong</button>`;
+      const note = String(order.note || "").trim();
+      return `<article class="packing-order-card"><div class="packing-order-head"><div class="packing-order-title"><strong>#${escapeHtml(String(order.orderId || ""))} · ${escapeHtml(order.customerName || "Khách hàng")}</strong><span>${escapeHtml(order.createdAt || "")}</span></div><div class="packing-status-lines"><span>Giao hàng: <strong>${escapeHtml(order.status || "Chưa rõ")}</strong></span><span>Đóng gói: <strong class="${packed ? "packing-status-done" : ""}">${packed ? "Đã đóng gói" : "Đang lấy"}</strong></span></div></div><div class="packing-check-list">${checkRows || `<div class="packing-empty">Đơn chưa có dòng sản phẩm. Cập nhật đơn rồi tải lại.</div>`}</div><div class="packing-order-foot"><span class="packing-muted-note">${note ? `Ghi chú: ${escapeHtml(note)}` : `${checks.filter(Boolean).length} / ${items.length} dòng đã lấy`}</span>${completeButton}</div></article>`;
+    }
+
+    function renderPackingTab() {
+      const root = document.getElementById("packingWorkspace");
+      if (!root) return;
+      const activeOrder = allOrders.find(order => String(order.packingStatus || "") === "picking" && String(order.packingSessionId || "").trim());
+      if (activeOrder) {
+        const sessionId = String(activeOrder.packingSessionId);
+        const sessionOrders = allOrders.filter(order => String(order.packingSessionId || "") === sessionId).sort((a, b) => String(a.orderId || "").localeCompare(String(b.orderId || "")));
+        const doneCount = sessionOrders.filter(order => String(order.packingStatus || "") === "packed").length;
+        root.innerHTML = `<div class="packing-session-bar"><div class="packing-session-copy"><strong>Phiên đang thực hiện · ${sessionOrders.length} đơn</strong><span>${doneCount} đơn đã đóng gói xong. Hoàn tất từng checklist để kết thúc phiên.</span></div><span class="badge badge-info">${doneCount}/${sessionOrders.length}</span></div><section class="packing-panel"><div class="packing-panel-head"><strong class="packing-panel-title">Danh sách lấy hàng</strong><span class="packing-panel-meta">Gói và giấy lẻ tách riêng</span></div>${renderPackingSummary(sessionOrders)}</section><section class="packing-panel"><div class="packing-panel-head"><strong class="packing-panel-title">Checklist theo đơn</strong><span class="packing-panel-meta">${sessionOrders.length} đơn</span></div><div class="packing-order-list">${sessionOrders.map(renderPackingOrderCard).join("")}</div></section>`;
+        return;
+      }
+
+      const candidates = allOrders.filter(order => String(order.status || "") === "Đã xác nhận" && !String(order.packingSessionId || "").trim()).sort((a, b) => String(a.orderId || "").localeCompare(String(b.orderId || "")));
+      const eligibleIds = new Set(candidates.map(order => String(order.orderId)));
+      packingSelectedOrderIds = new Set(Array.from(packingSelectedOrderIds).filter(id => eligibleIds.has(id)));
+      if (!candidates.length) {
+        root.innerHTML = `<section class="packing-panel"><div class="packing-empty">Hiện không có đơn ở trạng thái “Đã xác nhận” để chọn đóng gói.</div></section>`;
+        return;
+      }
+      const rows = candidates.map(order => {
+        const id = String(order.orderId || "");
+        const items = parsePackingItems(order);
+        const summary = items.map(item => describePackingLine(item).title).join(" · ");
+        return `<label class="packing-select-row"><input type="checkbox" data-order-id="${escapeHtml(id)}" ${packingSelectedOrderIds.has(id) ? "checked" : ""} onchange="togglePackingOrderSelection(this)" aria-label="Chọn đơn ${escapeHtml(id)}"><span class="packing-select-copy"><strong class="packing-select-title">${escapeHtml(order.customerName || "Khách hàng")}</strong><span class="packing-select-meta">${escapeHtml(summary || order.itemsSummary || "Chưa có dòng sản phẩm")}</span></span><span class="packing-select-id">#${escapeHtml(id)}</span></label>`;
+      }).join("");
+      const selectedCount = packingSelectedOrderIds.size;
+      root.innerHTML = `<section class="packing-panel"><div class="packing-panel-head"><strong class="packing-panel-title">Chọn đơn cần đóng gói</strong><span class="packing-panel-meta">${candidates.length} đơn đủ điều kiện</span></div><div class="packing-order-select-list">${rows}</div><div class="packing-create-row"><span class="packing-muted-note"><span id="packingSelectedCount">${selectedCount}</span> đơn đã chọn</span><button type="button" class="btn btn-primary" id="packingCreateBtn" ${selectedCount ? "" : "disabled"} onclick="createPackingSession(this)">Tạo danh sách lấy hàng</button></div></section>`;
+    }
+
+    function togglePackingOrderSelection(input) {
+      const id = String(input?.dataset?.orderId || "");
+      if (!id) return;
+      if (input.checked) packingSelectedOrderIds.add(id);
+      else packingSelectedOrderIds.delete(id);
+      const count = document.getElementById("packingSelectedCount");
+      const button = document.getElementById("packingCreateBtn");
+      if (count) count.textContent = String(packingSelectedOrderIds.size);
+      if (button) button.disabled = packingSelectedOrderIds.size === 0;
+    }
+
+    async function createPackingSession(button) {
+      const ids = Array.from(packingSelectedOrderIds);
+      if (!ids.length) return;
+      const originalText = button?.textContent || "Tạo danh sách lấy hàng";
+      if (button) { button.disabled = true; button.textContent = "Đang tạo…"; }
+      try {
+        const data = await callApi({ action: "create_packing_session", orderIds: ids });
+        allOrders = Array.isArray(data.orders) ? data.orders : allOrders;
+        packingSelectedOrderIds.clear();
+        renderPackingTab();
+        showToast(`Đã tạo danh sách lấy hàng cho ${ids.length} đơn`);
+      } catch (err) {
+        showToast("Không tạo được danh sách đóng gói: " + err.message);
+        if (button) { button.disabled = false; button.textContent = originalText; }
+      }
+    }
+
+    async function togglePackingChecklist(orderId, itemIndex, checked) {
+      const id = String(orderId || "");
+      const order = allOrders.find(item => String(item.orderId) === id);
+      if (!order) return;
+      const items = parsePackingItems(order);
+      const checks = getPackingChecks(order, items);
+      if (itemIndex < 0 || itemIndex >= checks.length) return;
+      checks[itemIndex] = Boolean(checked);
+      order.packingChecklistJson = JSON.stringify(checks);
+      packingMutationsInFlight.set(id, Number(packingMutationsInFlight.get(id) || 0) + 1);
+      renderPackingTab();
+      try {
+        const data = await callApi({ action: "update_packing_checklist", orderId: id, itemIndex, checked: Boolean(checked) });
+        if (data.order) {
+          const index = allOrders.findIndex(item => String(item.orderId) === id);
+          if (index >= 0) allOrders[index] = { ...allOrders[index], ...data.order };
+        }
+      } catch (err) {
+        showToast("Chưa lưu được checklist. Đang tải lại dữ liệu…");
+        await loadAllData(true);
+        if (err?.message) showToast(err.message);
+      } finally {
+        const remaining = Math.max(0, Number(packingMutationsInFlight.get(id) || 1) - 1);
+        if (remaining) packingMutationsInFlight.set(id, remaining);
+        else packingMutationsInFlight.delete(id);
+        renderPackingTab();
+      }
+    }
+
+    async function completePackingOrder(orderId, button) {
+      const id = String(orderId || "");
+      if (Number(packingMutationsInFlight.get(id) || 0) > 0) return;
+      const confirmed = await showAdminConfirm(`Xác nhận đã đóng gói xong đơn #${id}? Thao tác này chỉ cập nhật trạng thái đóng gói, không đổi trạng thái giao hàng hoặc tồn kho.`, { title: "Hoàn tất đóng gói", confirmText: "Đóng gói xong" });
+      if (!confirmed) return;
+      if (button) { button.disabled = true; button.textContent = "Đang lưu…"; }
+      try {
+        const data = await callApi({ action: "complete_packing_order", orderId: id });
+        if (Array.isArray(data.orders)) allOrders = data.orders;
+        renderPackingTab();
+        showToast(`Đã xác nhận đóng gói xong đơn #${id}`);
+      } catch (err) {
+        showToast("Không thể hoàn tất đóng gói: " + err.message);
+        await loadAllData(true);
+      }
     }
 
     function toggleAdminNav(event) {
@@ -4547,7 +4860,7 @@
             const lotStateClass = lotState === "assigned" ? "is-assigned" : (lotState === "waiting_new_lot" ? "is-waiting" : "is-unassigned");
             lotActionHtml = `<div class="order-lot-control ${lotStateClass}">
               <div class="order-lot-control-head"><span class="order-lot-control-state">${lotLabel}</span></div>
-              <div class="order-lot-control-actions">
+              <div class="order-lot-control-actions ${lotState === "waiting_new_lot" ? "has-2" : "has-3"}">
                 <button type="button" class="mini-pill-btn" onclick="submitPaperLotAction('${safeOrderIdForLot}',${items.indexOf(it)},'assign','old')">${actionPrefix} mẻ cũ</button>
                 <button type="button" class="mini-pill-btn" onclick="submitPaperLotAction('${safeOrderIdForLot}',${items.indexOf(it)},'assign','new')">${actionPrefix} mẻ mới</button>
                 ${lotState !== "waiting_new_lot" ? `<button type="button" class="mini-pill-btn" onclick="submitPaperLotAction('${safeOrderIdForLot}',${items.indexOf(it)},'wait','')">Chờ làm mẻ</button>` : ""}
@@ -4571,8 +4884,9 @@
           }
           return `
             <div class="order-item-line">
-              <div class="order-item-name">• ${escapeHtml(it.name)}${subHtml}${preorderSubHtml}${lotActionHtml}</div>
+              <div class="order-item-name">• ${escapeHtml(it.name)}${subHtml}${preorderSubHtml}</div>
               <div class="order-item-qty">${qty} ${escapeHtml(uLabel)}</div>
+              ${lotActionHtml}
             </div>
           `;
         }).join("") + `</div>`;
@@ -4945,6 +5259,7 @@
                 ${lotStatusBadges}${hasPreorder && !lotStatusBadges ? `<span class="badge badge-warn">Đặt làm 2–3 tuần</span>` : ""}
                 <span class="badge ${payBadgeClass}">${payBadgeLabel}</span>
                 <span class="badge ${badgeCls}">${escapeHtml(o.status)}</span>
+                ${o.packingStatus ? `<span class="badge ${String(o.packingStatus) === "packed" ? "badge-ok" : "badge-info"}">Đóng gói: ${String(o.packingStatus) === "packed" ? "Đã đóng gói" : "Đang lấy"}</span>` : ""}
               </div>
             </div>
 
