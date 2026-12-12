@@ -360,6 +360,16 @@
       margin-bottom: 10px;
       flex-wrap: wrap;
     }
+    .search-field { position:relative; display:flex; align-items:center; flex:1 1 190px; min-width:190px; }
+    .search-field > .input { width:100%; padding-right:36px !important; }
+    .search-clear-btn { position:absolute; right:6px; width:27px; height:27px; display:none; place-items:center; border:0; border-radius:50%; background:transparent; color:var(--muted); font-size:18px; line-height:1; cursor:pointer; }
+    .search-clear-btn.visible { display:grid; }
+    .search-clear-btn:hover { background:var(--surface); color:var(--primary); }
+    .admin-floating-search { position:absolute; right:0; bottom:136px; z-index:5; width:min(330px, calc(100vw - 32px)); padding:8px; display:none; gap:6px; border:1px solid rgba(255,255,255,.95); border-radius:14px; background:rgba(250,249,246,.97); box-shadow:0 12px 32px rgba(46,41,35,.18); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px); }
+    .admin-nav-dock.search-open .admin-floating-search { display:flex; }
+    .admin-floating-search .input { min-width:0; flex:1; }
+    .admin-floating-search .btn { flex:0 0 auto; padding-inline:10px; }
+    @media (max-width:600px) { .admin-floating-search { bottom:136px; } .search-field { min-width:0; flex-basis:100%; } }
 
     .filter-pills {
       display: flex;
@@ -1416,14 +1426,18 @@
     .month-summary-card.collapsed .month-summary-grid,.order-stats-section.collapsed #orderStatsContent { display:none; }
     .order-stats-section { margin:0 0 10px; }
     .admin-product-card { display:grid; gap:11px; }
-    .product-info-stack { display:grid; gap:6px; min-width:0; }
-    .product-inventory-panel,.product-lot-panel,.product-price-panel,.product-specs-panel { min-width:0; padding:7px 9px; border:1px solid var(--border); border-radius:10px; background:#FBFAF7; }
+    .product-info-stack { display:grid; gap:9px; min-width:0; }
+    .product-inventory-panel,.product-lot-panel,.product-price-panel,.product-specs-panel,.product-preorder-line { min-width:0; padding:9px 10px; border:1px solid var(--border); border-radius:10px; background:#FBFAF7; }
     .product-inventory-panel { background:#F7F5F0; }
-    .product-info-heading { display:block; margin-bottom:4px; color:var(--muted); font-size:12.5px; font-weight:700; letter-spacing:.01em; }
+    .product-info-heading { display:block; margin-bottom:6px; color:var(--primary); font-size:12px; line-height:1.3; font-weight:700; letter-spacing:.01em; }
+    .product-preorder-line { background:#FFF9F0; border-color:#E9D2B3; }
+    .product-preorder-line .product-info-heading { color:#8A541C; }
+    .product-preorder-line > .product-stock-note { margin-top:7px; padding-top:7px; border-top:1px dashed #E9D2B3; }
+    .product-preorder-line .product-preorder-order-row:first-of-type { margin-top:0; }
     .product-stock-row,.product-price-row { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; min-width:0; line-height:1.45; }
     .product-stock-row + .product-stock-row,.product-price-row + .product-price-row { margin-top:4px; }
-    .product-stock-label,.product-price-label { color:var(--muted); font-size:13.5px; }
-    .product-stock-value,.product-price-value { min-width:0; color:var(--primary); font-size:14.5px; font-weight:750; text-align:right; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+    .product-stock-label,.product-price-label { color:var(--muted); font-size:12.5px; line-height:1.4; }
+    .product-stock-value,.product-price-value { min-width:0; color:var(--primary); font-size:13.5px; font-weight:750; text-align:right; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
     .product-stock-note { display:block; margin-top:4px; color:var(--muted); font-size:11.2px; line-height:1.4; overflow-wrap:anywhere; }
     .product-lot-table { display:grid; grid-template-columns:minmax(80px,1.25fr) repeat(3,minmax(0,1fr)); gap:2px 7px; align-items:center; margin-top:3px; }
     .product-lot-table > span,.product-lot-table > strong { min-width:0; padding:3px 2px; font-size:12.5px; line-height:1.35; }
@@ -1436,7 +1450,9 @@
     .product-lot-row + .product-lot-row { margin-top:2px; }
     .product-lot-row span { color:var(--muted); font-size:12.8px; }
     .product-lot-row strong { color:var(--text); font-size:13.5px; font-weight:700; text-align:right; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
-    .product-reserve-note { padding:6px 8px; border-left:3px solid #B58A58; border-radius:7px; background:#FDF6EC; color:#715334; font-size:13px; line-height:1.4; overflow-wrap:anywhere; }
+    .product-reserve-note { display:grid; gap:3px; margin-top:8px; padding:8px 9px; border-left:3px solid #B58A58; border-radius:7px; background:#FDF6EC; color:#715334; font-size:12px; line-height:1.4; overflow-wrap:anywhere; }
+    .product-reserve-note strong { color:#6D4825; font-size:12.5px; font-weight:700; }
+    .product-reserve-note span { color:#806A52; font-size:11.5px; }
     .product-preorder-line { min-width:0; line-height:1.4; overflow-wrap:anywhere; }
     .product-preorder-link { display:inline-flex; align-items:center; max-width:100%; min-height:34px; padding:6px 10px; border:1px solid #E9D2B3; border-radius:9px; background:#FDF6EC; color:#8A541C; font-size:13px; font-weight:700; text-align:left; cursor:pointer; }
     .product-preorder-link:hover { background:#FAEEDC; }
@@ -1448,8 +1464,15 @@
     .product-preorder-check.done { background:#2E5A36; border-color:#2E5A36; color:#fff; }
     .product-preorder-check.done svg rect { fill:currentColor; }
     .product-preorder-check.done svg path { stroke:#fff; }
+    /* Chỉ báo tiến độ mẻ: chấm đỏ/xanh thay cho ô checkbox nặng nề. */
+    .product-preorder-check { flex:0 0 34px; width:34px; height:34px; min-height:34px; padding:0; border:1px solid #E7B9B2; border-radius:50%; background:#FFF5F3; color:#B8322B; box-shadow:none; }
+    .product-preorder-check:hover { background:#FDE9E5; border-color:#D99086; transform:scale(1.04); }
+    .product-preorder-check.done { background:#EFF8F1; border-color:#A8CBAE; color:#27713D; }
+    .product-preorder-check.done:hover { background:#E2F1E5; border-color:#79AD84; }
+    .product-work-dot { display:block; width:12px; height:12px; border-radius:50%; background:#C64235; box-shadow:0 0 0 3px rgba(198,66,53,.12); }
+    .product-preorder-check.done .product-work-dot { background:#2E8B4A; box-shadow:0 0 0 3px rgba(46,139,74,.13); }
     .order-deeplink-highlight { outline:3px solid #C58A43; outline-offset:2px; transition:outline-color .3s ease; }
-    .product-specs-panel .product-specs-text { color:var(--text); font-size:13.5px; line-height:1.42; white-space:pre-line; overflow-wrap:anywhere; }
+    .product-specs-panel .product-specs-text { color:var(--text); font-size:12.5px; line-height:1.5; white-space:pre-line; overflow-wrap:anywhere; }
     @media (max-width:380px) { .product-lot-table { grid-template-columns:minmax(65px,1.2fr) repeat(3,minmax(0,1fr)); gap:1px 3px; } .product-lot-table > span,.product-lot-table > strong { font-size:11px; padding:3px 1px; } .product-lot-table > .product-lot-table-head { font-size:9.5px; } }
     .admin-reminders-layer { position:fixed; inset:0; z-index:11000; display:grid; place-items:center; padding:18px; overflow-y:auto; background:rgba(39,33,27,.42); -webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px); }
     .admin-reminders-layer[hidden] { display:none; }
@@ -1517,7 +1540,10 @@
           <button type="button" class="tab-btn admin-nav-item" id="navFeedback" onclick="switchTab('feedback')" aria-label="Đánh giá khách hàng" title="Đánh giá khách hàng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.7c0 5.2-8.8 10.1-8.8 10.1S3.2 13.9 3.2 8.7A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.8 2.5Z"/></svg></button>
           <button type="button" class="tab-btn admin-nav-item" id="navSettings" onclick="switchTab('settings')" aria-label="Cài đặt" title="Cài đặt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.31.06-.62.06-.94s-.02-.63-.07-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.3 7.3 0 0 0-1.63-.94l-.36-2.54a.49.49 0 0 0-.49-.42h-3.84a.49.49 0 0 0-.49.42l-.36 2.54c-.59.23-1.13.55-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.65 8.84a.5.5 0 0 0 .12.64L4.8 11.06a6.5 6.5 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32a.5.5 0 0 0 .6.22l2.39-.96c.5.39 1.04.71 1.63.94l.36 2.54a.49.49 0 0 0 .49.42h3.84a.49.49 0 0 0 .49-.42l.36-2.54c.59-.23 1.13-.55 1.63-.94l2.39.96a.5.5 0 0 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58Z"/><circle cx="12" cy="12" r="3"/></svg></button>
         </div>
-        <button type="button" class="nav-fab quick-order-fab" id="quickOrderFab" aria-label="Tạo đơn mới" title="Tạo đơn mới" onclick="handleAdminQuickAdd()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button type="button" class="nav-fab quick-order-fab" id="quickOrderFab" aria-label="Tạo đơn mới" title="Tạo đơn mới · bấm giữ để tìm kiếm" onclick="handleAdminQuickFabClick(event)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        <div class="admin-floating-search" id="adminFloatingSearch" role="search" aria-label="Tìm kiếm nhanh">
+          <div class="search-field"><input type="search" id="adminFloatingSearchInput" class="input" placeholder="Tìm trong tab hiện tại..." oninput="applyAdminFloatingSearch(this.value); updateSearchClearButton(this)" /><button type="button" class="search-clear-btn" aria-label="Xóa tìm kiếm nhanh" onclick="clearAdminFloatingSearch()">×</button></div>
+        </div>
         <button type="button" class="nav-fab" id="adminNavToggle" aria-label="Mở điều hướng" aria-expanded="false" aria-controls="adminNavMenu" onclick="toggleAdminNav(event)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       </nav>
 
@@ -1569,7 +1595,7 @@
         </section>
         <div id="topProductsChartBox"></div>
         <div class="search-filter-bar">
-          <input type="text" id="orderSearchInput" aria-label="Tìm đơn hàng" class="input" style="flex:1; min-width:190px;" placeholder="Tìm khách, SĐT, tài khoản hoặc mã đơn" oninput="renderOrders()" />
+          <div class="search-field"><input type="text" id="orderSearchInput" aria-label="Tìm đơn hàng" class="input" placeholder="Tìm khách, SĐT, tài khoản hoặc mã đơn" oninput="renderOrders(); updateSearchClearButton(this)" /><button type="button" class="search-clear-btn" aria-label="Xóa tìm kiếm đơn hàng" onclick="clearSearchInput('orderSearchInput', renderOrders)">×</button></div>
           <select id="orderMonthFilter" aria-label="Lọc đơn hàng theo tháng" class="select" style="width:155px;" onchange="renderOrders()">
             <option value="">Tất cả các tháng</option>
           </select>
@@ -1593,7 +1619,7 @@
       <!-- TAB 2: KHO GIẤY -->
       <section id="tabProducts" style="display:none;">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
-          <input type="text" id="productSearchInput" aria-label="Tìm sản phẩm trong kho" class="input" style="flex:1; min-width:190px;" placeholder="Tìm sản phẩm..." oninput="renderProducts()" />
+          <div class="search-field"><input type="text" id="productSearchInput" aria-label="Tìm sản phẩm trong kho" class="input" placeholder="Tìm sản phẩm..." oninput="renderProducts(); updateSearchClearButton(this)" /><button type="button" class="search-clear-btn" aria-label="Xóa tìm kiếm sản phẩm" onclick="clearSearchInput('productSearchInput', renderProducts)">×</button></div>
           <button type="button" class="btn btn-primary" onclick="openProductModal()">+ Thêm sản phẩm</button>
         </div>
         <div class="filter-pills" id="productStatusFilters">
@@ -1619,7 +1645,7 @@
       <!-- TAB 4: LỊCH SỬ CHAT KHÁCH HÀNG -->
       <section id="tabChats" style="display:none;">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
-          <input type="text" id="chatSearchInput" aria-label="Tìm nội dung hội thoại" class="input" style="flex:1; min-width:190px;" placeholder="Tìm tên khách, SĐT, mã đơn, nội dung hỏi..." oninput="renderChatLogs()" />
+          <div class="search-field"><input type="text" id="chatSearchInput" aria-label="Tìm nội dung hội thoại" class="input" placeholder="Tìm tên khách, SĐT, mã đơn, nội dung hỏi..." oninput="renderChatLogs(); updateSearchClearButton(this)" /><button type="button" class="search-clear-btn" aria-label="Xóa tìm kiếm chat" onclick="clearSearchInput('chatSearchInput', renderChatLogs)">×</button></div>
           <button type="button" id="clearAllChatsBtn" class="btn btn-danger btn-sm" onclick="clearAllChatsConfirm(this)">Xóa toàn bộ lịch sử</button>
         </div>
         <div class="filter-pills" id="chatFilterPills">
@@ -1643,7 +1669,7 @@
           <form id="feedbackForm" class="feedback-form" onsubmit="saveFeedback(event)" style="display:flex; flex-direction:column; gap:9px; margin-bottom:12px;">
             <input type="hidden" id="feedbackEditId" />
             <div class="feedback-field-stack">
-              <div class="form-group"><label for="feedbackOrderSearch">Tìm đơn theo mã hoặc tên khách</label><input id="feedbackOrderSearch" class="input" placeholder="VD: DH001 hoặc Minh Anh" oninput="populateFeedbackOrderSelect()" /><select id="feedbackOrderSelect" class="select" style="margin-top:6px;" onchange="fillFeedbackFromOrder()"><option value="">— Đơn ngoài web / nhập thủ công —</option></select></div>
+              <div class="form-group"><label for="feedbackOrderSearch">Tìm đơn theo mã hoặc tên khách</label><div class="search-field"><input id="feedbackOrderSearch" class="input" placeholder="VD: DH001 hoặc Minh Anh" oninput="populateFeedbackOrderSelect(); updateSearchClearButton(this)" /><button type="button" class="search-clear-btn" aria-label="Xóa tìm kiếm đơn feedback" onclick="clearSearchInput('feedbackOrderSearch', populateFeedbackOrderSelect)">×</button></div><select id="feedbackOrderSelect" class="select" style="margin-top:6px;" onchange="fillFeedbackFromOrder()"><option value="">— Đơn ngoài web / nhập thủ công —</option></select></div>
               <input type="hidden" id="feedbackStatusInput" value="draft" />
             </div>
             <div class="feedback-field-stack">
@@ -1779,7 +1805,7 @@
 
           <div style="border-top:1px dashed var(--border); padding-top:10px;">
             <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-              <input type="text" id="voucherSearchInput" aria-label="Tìm mã voucher" class="input" style="flex:1; min-width:180px;" placeholder="Tìm mã voucher, tên khách, SĐT, mã đơn..." oninput="renderVouchers()" />
+              <div class="search-field"><input type="text" id="voucherSearchInput" aria-label="Tìm mã voucher" class="input" placeholder="Tìm mã voucher, tên khách, SĐT, mã đơn..." oninput="renderVouchers(); updateSearchClearButton(this)" /><button type="button" class="search-clear-btn" aria-label="Xóa tìm kiếm voucher" onclick="clearSearchInput('voucherSearchInput', renderVouchers)">×</button></div>
               <select id="voucherStatusFilter" aria-label="Lọc trạng thái voucher" class="select" style="width:175px;" onchange="renderVouchers()">
                 <option value="all">Tất cả mã</option>
                 <option value="active">Đang hiệu lực</option>
@@ -2727,6 +2753,86 @@
       } catch (e) { return ""; }
     }
 
+    const ADMIN_VIEW_STATE_STORAGE_KEY = "tiemgiay_admin_view_state_v1";
+    let adminActiveTab = "orders";
+
+    function readAdminViewStates() {
+      try { return JSON.parse(localStorage.getItem(ADMIN_VIEW_STATE_STORAGE_KEY) || "{}"); } catch (e) { return {}; }
+    }
+    function saveAdminViewState(tab) {
+      if (!ADMIN_VALID_TABS.includes(tab)) return;
+      try {
+        const states = readAdminViewStates();
+        states[tab] = { scrollY: Math.max(0, Math.round(window.scrollY || window.pageYOffset || 0)), savedAt: Date.now() };
+        localStorage.setItem(ADMIN_VIEW_STATE_STORAGE_KEY, JSON.stringify(states));
+      } catch (e) {}
+    }
+    function restoreAdminViewState(tab) {
+      try {
+        const state = readAdminViewStates()[tab];
+        if (!state) return;
+        window.requestAnimationFrame(() => window.requestAnimationFrame(() => window.scrollTo({ top: Math.max(0, Number(state.scrollY || 0)), behavior: "auto" })));
+      } catch (e) {}
+    }
+    function updateSearchClearButton(input) {
+      const btn = input?.parentElement?.querySelector('.search-clear-btn');
+      if (btn) btn.classList.toggle('visible', Boolean(String(input.value || '').trim()));
+    }
+    function clearSearchInput(id, renderFn) {
+      const input = document.getElementById(id);
+      if (!input) return;
+      input.value = '';
+      updateSearchClearButton(input);
+      if (typeof renderFn === 'function') renderFn();
+      input.focus();
+    }
+    function initAdminSearchClearButtons() {
+      document.querySelectorAll('.search-field > .input').forEach(updateSearchClearButton);
+    }
+    function getAdminSearchInputId(tab) {
+      return ({orders:'orderSearchInput', products:'productSearchInput', chats:'chatSearchInput', settings:'voucherSearchInput'})[tab] || '';
+    }
+    function openAdminFloatingSearch() {
+      const dock = document.getElementById('adminNavDock');
+      const input = document.getElementById('adminFloatingSearchInput');
+      const sourceId = getAdminSearchInputId(adminActiveTab);
+      if (!dock || !input) return;
+      input.value = sourceId ? (document.getElementById(sourceId)?.value || '') : '';
+      input.placeholder = sourceId ? 'Tìm trong tab hiện tại...' : 'Chọn tab có ô tìm kiếm';
+      dock.classList.add('search-open');
+      input.focus();
+    }
+    function closeAdminFloatingSearch() {
+      document.getElementById('adminNavDock')?.classList.remove('search-open');
+    }
+    function clearAdminFloatingSearch() {
+      const input = document.getElementById('adminFloatingSearchInput');
+      if (!input) return;
+      input.value = '';
+      updateSearchClearButton(input);
+      applyAdminFloatingSearch('');
+      input.focus();
+    }
+    function applyAdminFloatingSearch(value) {
+      const sourceId = getAdminSearchInputId(adminActiveTab);
+      const source = sourceId ? document.getElementById(sourceId) : null;
+      if (!source) return;
+      source.value = value;
+      updateSearchClearButton(source);
+      source.dispatchEvent(new Event('input', { bubbles:true }));
+    }
+    function initAdminQuickLongPress() {
+      const btn = document.getElementById('quickOrderFab');
+      if (!btn || btn.dataset.longPressReady) return;
+      btn.dataset.longPressReady = '1';
+      let timer = null, longPressed = false;
+      const start = (e) => { if (e.type === 'mousedown' && e.button !== 0) return; longPressed = false; btn.dataset.longPressed = '0'; timer = setTimeout(() => { longPressed = true; btn.dataset.longPressed = '1'; openAdminFloatingSearch(); }, 550); };
+      const cancel = () => { if (timer) { clearTimeout(timer); timer = null; } };
+      btn.addEventListener('pointerdown', start);
+      ['pointerup','pointercancel','pointerleave'].forEach(type => btn.addEventListener(type, cancel));
+      btn.addEventListener('click', () => { longPressed = false; });
+    }
+
     function saveAdminTab(tab) {
       if (!ADMIN_VALID_TABS.includes(tab)) return;
       try { localStorage.setItem(ADMIN_TAB_STORAGE_KEY, tab); } catch (e) {}
@@ -3424,6 +3530,9 @@
       renderFaqs();
       renderChatLogs();
       renderVouchers();
+      adminActiveTab = loadAdminTab();
+      initAdminSearchClearButtons();
+      initAdminQuickLongPress();
       initCustomSelects();
       scheduleAdminReminders();
     }
@@ -3446,6 +3555,16 @@
       btn.setAttribute("aria-label", action.label);
     }
 
+    function handleAdminQuickFabClick(event) {
+      const btn = document.getElementById("quickOrderFab");
+      if (btn?.dataset.longPressed === "1") {
+        btn.dataset.longPressed = "0";
+        event?.preventDefault();
+        return;
+      }
+      handleAdminQuickAdd();
+    }
+
     function handleAdminQuickAdd() {
       const action = document.getElementById("quickOrderFab")?.dataset.action;
       if (action === "resetFeedbackForm") {
@@ -3459,6 +3578,8 @@
 
     function switchTab(tab) {
       if (!ADMIN_VALID_TABS.includes(tab)) return;
+      if (adminActiveTab && adminActiveTab !== tab) saveAdminViewState(adminActiveTab);
+      adminActiveTab = tab;
       saveAdminTab(tab);
       if (tab !== "orders") adminOrderTaskFilter = "";
       if (tab === "products" && productsNeedRender) { renderProducts(); productsNeedRender = false; }
@@ -3472,6 +3593,8 @@
         document.getElementById("tab" + cap).style.display = t === tab ? "block" : "none";
       });
       closeAdminNav();
+      restoreAdminViewState(tab);
+      initAdminSearchClearButtons();
     }
 
     function toggleAdminNav(event) {
@@ -3836,10 +3959,28 @@
       });
     }
 
+    document.addEventListener("pointerdown", event => {
+      const dock = document.getElementById("adminNavDock");
+      const floatingSearch = document.getElementById("adminFloatingSearch");
+      if (!dock?.classList.contains("search-open") || !floatingSearch) return;
+      const target = event.target;
+      const clickedInsideSearch = floatingSearch.contains(target);
+      const clickedQuickFab = target?.closest && target.closest("#quickOrderFab");
+      if (!clickedInsideSearch && !clickedQuickFab) {
+        // Lượt chạm đầu tiên chỉ đóng tìm kiếm, không được xuyên xuống nút/nội dung phía dưới.
+        event.preventDefault();
+        event.stopPropagation();
+        closeAdminFloatingSearch();
+      }
+    }, true);
+
     document.addEventListener("click", event => {
       const noteErrorLayer = document.getElementById("adminNoteErrorLayer");
       if (noteErrorLayer && !noteErrorLayer.hidden) return;
       const dock = document.getElementById("adminNavDock");
+      const floatingSearch = document.getElementById("adminFloatingSearch");
+      const clickedQuickFab = event.target.closest && event.target.closest("#quickOrderFab");
+      if (floatingSearch && !floatingSearch.contains(event.target) && !clickedQuickFab) closeAdminFloatingSearch();
       if (dock && !dock.contains(event.target)) closeAdminNav();
       const notesDock = document.getElementById("adminNotesDock");
       const originalPath = typeof event.composedPath === "function" ? event.composedPath() : [];
@@ -4392,15 +4533,64 @@
       return Math.max(0, Number(shopShipCost || 0));
     }
 
+    function adminMoneySearchVariants(value) {
+      const n = Number(value);
+      if (!Number.isFinite(n) || n < 0) return [];
+      const rounded = Math.round(n);
+      const variants = [String(rounded), rounded.toLocaleString("vi-VN"), `${rounded}d`, `${rounded}đ`];
+      if (rounded >= 1000) variants.push(`${Math.round(rounded / 1000)}k`, `${(rounded / 1000).toFixed(1).replace(/\.0$/, "")}k`);
+      if (rounded >= 1000000) variants.push(`${Math.round(rounded / 100000) / 10}tr`, `${(rounded / 1000000).toFixed(2).replace(/0+$/, "").replace(/\.$/, "")}tr`);
+      return variants;
+    }
+
+    function adminSearchHaystack(values) {
+      const parts = [];
+      const visit = value => {
+        if (value === null || value === undefined) return;
+        if (typeof value === "number") { parts.push(String(value), ...adminMoneySearchVariants(value)); return; }
+        if (typeof value === "string" || typeof value === "boolean") { parts.push(value); return; }
+        if (Array.isArray(value)) { value.forEach(visit); return; }
+        if (typeof value === "object") Object.keys(value).forEach(key => { parts.push(key); visit(value[key]); });
+      };
+      values.forEach(visit);
+      return normalizeText(parts.join(" "));
+    }
+
+    function adminSearchMatches(query, values) {
+      const q = normalizeText(query);
+      if (!q) return true;
+      const hay = adminSearchHaystack(Array.isArray(values) ? values : [values]);
+      if (hay.includes(q)) return true;
+      // Cho phép tìm theo nhiều từ, không cần nhập đúng thứ tự như trong dữ liệu.
+      return q.split(/\s+/).filter(Boolean).every(token => {
+        if (hay.includes(token)) return true;
+        const digits = token.replace(/\D/g, "");
+        if (!digits) return false;
+        if (/tr$/.test(token)) return hay.includes(String(Math.round(Number(digits) * 100000) / 10));
+        if (/k$/.test(token)) return hay.includes(String(Number(digits) * 1000));
+        return hay.includes(digits);
+      });
+    }
+
+    function getRelatedProductsForOrder(order) {
+      let items = [];
+      try { items = JSON.parse(order?.itemsJson || "[]"); } catch (e) {}
+      const ids = new Set();
+      const collect = item => {
+        if (!item || typeof item !== "object") return;
+        if (item.id) ids.add(String(item.id));
+        if (Array.isArray(item.mixBreakdown)) item.mixBreakdown.forEach(collect);
+      };
+      items.forEach(collect);
+      return allProducts.filter(p => ids.has(String(p.id)));
+    }
+
     function getBaseFilteredOrders() {
-      const searchQ = normalizeText(document.getElementById("orderSearchInput")?.value || "");
+      const searchQ = document.getElementById("orderSearchInput")?.value || "";
       const monthFilter = document.getElementById("orderMonthFilter")?.value || "";
       return allOrders.filter(o => {
         if (monthFilter && extractOrderMonth(o.createdAt, o.orderId) !== monthFilter) return false;
-        if (searchQ) {
-          const hay = normalizeText(`${o.orderId} ${o.customerName} ${o.phone} ${o.socialHandle} ${o.address} ${o.itemsSummary} ${o.trackingCode} ${o.voucherCode || ""}`);
-          if (!hay.includes(searchQ)) return false;
-        }
+        if (searchQ && !adminSearchMatches(searchQ, [o, getRelatedProductsForOrder(o)])) return false;
         return true;
       });
     }
@@ -4670,7 +4860,7 @@
                   ${canMakeQr && o.paymentMethod !== "COD" && !isPaid ? `<button type="button" class="btn" onclick="openOrderPaymentQr('${safeOrderId}')">${qrButtonLabel}` : ""}
                 </div>` : ""}
                 <div style="font-size:13px; font-weight:700; color:var(--primary); margin-top:3px;">Tổng: ${fmtVND(o.total)}</div>
-                ${Number(o.depositAmount || 0) > 0 ? `<div class="order-deposit-summary">Đã cọc ${Number(o.depositPercent || 0)}%: <strong>${fmtVND(o.depositAmount)}</strong> · Còn lại: <strong>${fmtVND(balanceDue)}</strong></div>` : ""}
+                ${Number(o.depositAmount || 0) > 0 ? `<div class="order-deposit-summary">${depositConfirmed ? "Đã nhận cọc" : `Tiền cọc dự kiến ${Number(o.depositPercent || 0)}%`}: <strong>${fmtVND(o.depositAmount)}</strong> · Còn lại: <strong>${fmtVND(balanceDue)}</strong></div>` : ""}
                 <div style="font-size:12px; color:var(--muted);">${escapeHtml(formatOrderCreatedAt(o.createdAt, o.orderId))}</div>
               </div>
               <div style="display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end;">
@@ -5433,12 +5623,17 @@
         voucherCode: voucherCodeVal,
         paymentMethod: document.getElementById("editPaymentMethod").value,
         depositPercent: Number(existingOrder?.depositPercent || 0),
-        depositAmount: existingOrder && Number(existingOrder.depositPercent || 0) > 0
-          ? Math.round(Number(totals.total || 0) * Number(existingOrder.depositPercent || 0) / 100)
-          : Number(existingOrder?.depositAmount || 0),
-        balanceDue: Math.max(0, Number(totals.total || 0) - (existingOrder && Number(existingOrder.depositPercent || 0) > 0
-          ? Math.round(Number(totals.total || 0) * Number(existingOrder.depositPercent || 0) / 100)
-          : Number(existingOrder?.depositAmount || 0))),
+        // Đã xác nhận cọc thì đây là tiền thực nhận, không được tính lại theo tỷ lệ.
+        depositAmount: (existingOrder?.depositConfirmed === true || String(existingOrder?.depositConfirmed || "").toUpperCase() === "TRUE")
+          ? Number(existingOrder?.depositAmount || 0)
+          : (existingOrder && Number(existingOrder.depositPercent || 0) > 0
+            ? Math.round(Number(totals.total || 0) * Number(existingOrder.depositPercent || 0) / 100)
+            : Number(existingOrder?.depositAmount || 0)),
+        balanceDue: Math.max(0, Number(totals.total || 0) - ((existingOrder?.depositConfirmed === true || String(existingOrder?.depositConfirmed || "").toUpperCase() === "TRUE")
+          ? Number(existingOrder?.depositAmount || 0)
+          : (existingOrder && Number(existingOrder.depositPercent || 0) > 0
+            ? Math.round(Number(totals.total || 0) * Number(existingOrder.depositPercent || 0) / 100)
+            : Number(existingOrder?.depositAmount || 0)))),
         depositConfirmed: existingOrder?.depositConfirmed === true || String(existingOrder?.depositConfirmed || "").toUpperCase() === "TRUE",
         qrBankId: existingOrder?.qrBankId || "",
         qrAccountNo: existingOrder?.qrAccountNo || "",
@@ -5723,8 +5918,7 @@
           if (!preorderNeedsMap[p.id] || (preorderNeedsMap[p.id].units <= 0 && !preorderNeedsMap[p.id].unassignedOrderIds.size)) return false;
         }
         if (q) {
-          const hay = normalizeText(`${p.id} ${p.name} ${p.category} ${p.specs}`);
-          if (!hay.includes(q)) return false;
+          if (!adminSearchMatches(q, [p, preorderNeedsMap[p.id]])) return false;
         }
         return true;
       });
@@ -5761,7 +5955,7 @@
             <span>Chờ gia keo</span><strong>${Number(p.unsizedStock||0)} ${unitLabel}</strong><strong>${Number(p.oldUnsizedLotStock||0)} ${unitLabel}</strong><strong>${Number(p.newUnsizedLotStock||0)} ${unitLabel}</strong>
           </div>`}
           ${hasPack ? `<span class="product-stock-note">Quy đổi hiện có: ${packsAvail} ${escapeHtml(p.packUnit || "gói")}</span>` : ""}
-          ${!isItem && heldReadyUnits>0?`<div class="product-reserve-note">Đang giữ ${heldReadyUnits} ${unitLabel} cho đơn chưa gán mẻ; phần giữ chỗ đã được trừ theo thứ tự mẻ cũ trước.</div>`:""}
+          ${!isItem && heldReadyUnits>0?`<div class="product-reserve-note"><strong>Đang giữ ${heldReadyUnits} ${unitLabel}</strong><span>Cho đơn chưa gán mẻ · đã ưu tiên trừ theo thứ tự mẻ cũ trước.</span></div>`:""}
         </div>`;
         const lotSummary = "";
         const priceSummary = [
@@ -5788,7 +5982,7 @@
             <div class="product-info-stack">
               ${inventorySummary}
               ${lotSummary}
-              ${needInfo && (needInfo.newBatchItems.length > 0 || needInfo.glueUnits > 0 || needInfo.unassignedUnits > 0) ? `<div class="product-preorder-line">${needInfo.newBatchItems.map(entry=>`<div class="product-preorder-order-row"><button type="button" class="product-preorder-link" onclick="openWarehouseOrder('${escapeAttrJs(entry.orderId)}')">${entry.made?"Đã làm mẻ mới":"Làm mẻ mới"} ${entry.units} ${unitLabel} #${escapeHtml(entry.orderId)}</button><button type="button" class="product-preorder-check ${entry.made?"done":""}" aria-label="${entry.made?"Bỏ xác nhận đã làm":"Xác nhận đã làm mẻ mới"}" title="${entry.made?"Bỏ xác nhận":"Xác nhận đã làm"}" onclick="toggleNewLotMadeStatus('${escapeAttrJs(entry.orderId)}',${entry.itemIndex},${!entry.made},this)">${entry.made ? '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="m7.5 12.5 3 3 6-7"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/></svg>'}</button></div>`).join("")}${needInfo.glueUnits>0?`<div class="product-stock-note">Chờ gia keo ${needInfo.glueUnits} ${unitLabel}${[...needInfo.glueOrderIds].map(id=>`, #${escapeHtml(id)}`).join("")}</div>`:""}${needInfo.unassignedUnits>0?`<div class="product-stock-note">Chưa gán mẻ ${needInfo.unassignedUnits} ${unitLabel}${[...needInfo.unassignedOrderIds].map(id=>`, #${escapeHtml(id)}`).join("")}</div>`:""}</div>` : ""}
+              ${needInfo && (needInfo.newBatchItems.length > 0 || needInfo.glueUnits > 0 || needInfo.unassignedUnits > 0) ? `<div class="product-preorder-line"><span class="product-info-heading">Đơn đặt trước & tiến độ</span>${needInfo.newBatchItems.map(entry=>`<div class="product-preorder-order-row"><button type="button" class="product-preorder-link" onclick="openWarehouseOrder('${escapeAttrJs(entry.orderId)}')">${entry.made?"Đã làm mẻ mới":"Làm mẻ mới"} ${entry.units} ${unitLabel} #${escapeHtml(entry.orderId)}</button><button type="button" class="product-preorder-check ${entry.made?"done":""}" aria-label="${entry.made?"Bỏ xác nhận đã làm":"Xác nhận đã làm mẻ mới"}" title="${entry.made?"Bỏ xác nhận":"Xác nhận đã làm"}" onclick="toggleNewLotMadeStatus('${escapeAttrJs(entry.orderId)}',${entry.itemIndex},${!entry.made},this)"><span class="product-work-dot" aria-hidden="true"></span></button></div>`).join("")}${needInfo.glueUnits>0?`<div class="product-stock-note">Chờ gia keo ${needInfo.glueUnits} ${unitLabel}${[...needInfo.glueOrderIds].map(id=>`, #${escapeHtml(id)}`).join("")}</div>`:""}${needInfo.unassignedUnits>0?`<div class="product-stock-note">Chưa gán mẻ ${needInfo.unassignedUnits} ${unitLabel}${[...needInfo.unassignedOrderIds].map(id=>`, #${escapeHtml(id)}`).join("")}</div>`:""}</div>` : ""}
               <div class="product-price-panel"><span class="product-info-heading">Giá bán</span>${priceSummary || `<div class="product-price-label">Chưa đặt giá</div>`}</div>
               ${p.specs ? `<div class="product-specs-panel"><span class="product-info-heading">Chi tiết sản phẩm</span><div class="product-specs-text">${escapeHtml(p.specs)}</div></div>` : ""}
             </div>
@@ -6287,8 +6481,7 @@
         if (chatFilterMode === "unanswered" && !s.turns.some(isUnansweredTurn)) return false;
         if (q) {
           const allText = s.turns.map(t => `${t.userMessage} ${t.botReply}`).join(" ");
-          const hay = normalizeText(`${s.sessionId} ${s.orderId} ${s.customerName} ${s.phone} ${s.socialHandle} ${allText}`);
-          if (!hay.includes(q)) return false;
+          if (!adminSearchMatches(q, [s, s.turns, allText])) return false;
         }
         return true;
       });
@@ -6997,8 +7190,7 @@
         if (stFilter === "exhausted" && !(v.isExhausted || v.isExpired)) return false;
         if (stFilter === "inactive" && v.isActive) return false;
         if (q) {
-          const hay = normalizeText(`${v.code} ${v.customerName} ${v.customerContact} ${v.sourceOrderId} ${v.usedOrderIds}`);
-          if (!hay.includes(q)) return false;
+          if (!adminSearchMatches(q, [v, v.usedOrderIds, v.usedByOrders])) return false;
         }
         return true;
       });
