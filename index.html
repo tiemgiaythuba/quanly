@@ -491,6 +491,16 @@
       margin-top: 2px;
       padding-left: 10px;
     }
+    .order-lot-control { display:grid; gap:5px; margin-top:6px; padding:7px 8px; border:1px solid #E8E0D4; border-radius:9px; background:#FBF9F5; }
+    .order-lot-control-head { display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0; }
+    .order-lot-control-state { min-width:0; color:var(--primary); font-size:11.5px; font-weight:700; line-height:1.35; overflow-wrap:anywhere; }
+    .order-lot-control-actions { display:flex; flex-wrap:wrap; gap:5px; }
+    .order-lot-control.is-waiting { background:#FFF9F0; border-color:#E9D2B3; }
+    .order-lot-control.is-waiting .order-lot-control-state { color:#8A541C; }
+    .order-lot-control.is-assigned { background:#F4F8F3; border-color:#C8D8C6; }
+    .order-lot-control.is-assigned .order-lot-control-state { color:#2E5A36; }
+    .order-lot-control-actions .mini-pill-btn { flex:1 1 auto; min-width:max-content; min-height:28px; padding:4px 8px; font-size:11px; }
+    @media (max-width:520px) { .order-lot-control { padding:7px; } .order-lot-control-actions { display:grid; grid-template-columns:repeat(auto-fit,minmax(92px,1fr)); } .order-lot-control-actions .mini-pill-btn { min-width:0; width:100%; } }
 
     /* Tracking Input + Auto-Carrier Button */
     .tracking-row {
@@ -2582,7 +2592,7 @@
       </div>
       <p class="admin-confirm-message" id="adminConfirmMessage"></p>
       <div class="admin-confirm-actions">
-        <button type="button" class="btn btn-soft" onclick="resolveAdminConfirm(false)">Hủy</button>
+        <button type="button" class="btn btn-soft" id="adminConfirmCancelBtn" onclick="resolveAdminConfirm(false)">Hủy</button>
         <button type="button" class="btn btn-primary" id="adminConfirmAcceptBtn" onclick="resolveAdminConfirm(true)">Xác nhận</button>
       </div>
     </section>
@@ -3154,9 +3164,11 @@
       const title = document.getElementById("adminConfirmTitle");
       const messageEl = document.getElementById("adminConfirmMessage");
       const acceptBtn = document.getElementById("adminConfirmAcceptBtn");
+      const cancelBtn = document.getElementById("adminConfirmCancelBtn");
       title.textContent = options.title || "Xác nhận thao tác";
       messageEl.textContent = String(message || "");
       acceptBtn.textContent = options.confirmText || "Xác nhận";
+      if (cancelBtn) cancelBtn.textContent = options.cancelText || "Hủy";
       acceptBtn.className = options.danger ? "btn btn-danger-confirm" : "btn btn-primary";
       adminConfirmReturnFocus = document.activeElement;
       modal.classList.add("open");
@@ -3599,7 +3611,7 @@
         document.getElementById("tab" + cap).style.display = t === tab ? "block" : "none";
       });
       closeAdminNav();
-      restoreAdminViewState(tab);
+      window.scrollTo({ top: 0, left: 0, behavior: "auto" });
       initAdminSearchClearButtons();
     }
 
@@ -4529,19 +4541,27 @@
           let lotActionHtml = "";
           if (paperProd && paperProd.productType !== "item" && it.buyMode !== "mix" && !["Đã hủy","Đang giao","Hoàn thành"].includes(String(o.status || ""))) {
             const lotState = it.lotStatus || "pending";
-            const lotLabel = lotState === "assigned" ? `Đã gán mẻ ${it.assignedLot === "new" ? "mới" : "cũ"} (${Number(it.assignedLotUnits||0)} ${escapeHtml(paperProd.baseUnit)})${preUnits > 0 ? ` • chờ gia keo ${preUnits}` : ""}` : (lotState === "waiting_new_lot" ? "CẦN LÀM MẺ MỚI — tồn tổng đã được trả lại" : `CHƯA GÁN MẺ • cần ${Number(it.baseUnits || readyUnits + preUnits)} ${escapeHtml(paperProd.baseUnit)}`);
+            const lotLabel = lotState === "assigned" ? `Mẻ ${it.assignedLot === "new" ? "mới" : "cũ"}${preUnits > 0 ? ` · chờ gia keo ${preUnits} ${escapeHtml(paperProd.baseUnit)}` : " · đủ giấy"}` : (lotState === "waiting_new_lot" ? `Chờ mẻ mới · ${Number(it.baseUnits || readyUnits + preUnits)} ${escapeHtml(paperProd.baseUnit)}` : `Chưa gán mẻ · cần ${Number(it.baseUnits || readyUnits + preUnits)} ${escapeHtml(paperProd.baseUnit)}`);
             const safeOrderIdForLot = escapeAttrJs(o.orderId);
-            lotActionHtml = `<div class="order-mix-sub" style="margin-top:5px; padding-left:0;">
-              <strong>${lotLabel}</strong><br>
-              ${lotState === "assigned" ? `<button type="button" class="mini-pill-btn" onclick="submitPaperLotAction('${safeOrderIdForLot}',${items.indexOf(it)},'assign','old')">Đổi mẻ cũ</button> <button type="button" class="mini-pill-btn" onclick="submitPaperLotAction('${safeOrderIdForLot}',${items.indexOf(it)},'assign','new')">Đổi mẻ mới</button>` : `<button type="button" class="mini-pill-btn" onclick="submitPaperLotAction('${safeOrderIdForLot}',${items.indexOf(it)},'assign','old')">Gán mẻ cũ</button> <button type="button" class="mini-pill-btn" onclick="submitPaperLotAction('${safeOrderIdForLot}',${items.indexOf(it)},'assign','new')">Gán mẻ mới</button>`}
-              ${lotState !== "waiting_new_lot" ? `<button type="button" class="mini-pill-btn" onclick="submitPaperLotAction('${safeOrderIdForLot}',${items.indexOf(it)},'wait','')">Chờ mẻ mới</button>` : ""}
+            const actionPrefix = lotState === "assigned" ? "Đổi" : "Gán";
+            const lotStateClass = lotState === "assigned" ? "is-assigned" : (lotState === "waiting_new_lot" ? "is-waiting" : "is-unassigned");
+            lotActionHtml = `<div class="order-lot-control ${lotStateClass}">
+              <div class="order-lot-control-head"><span class="order-lot-control-state">${lotLabel}</span></div>
+              <div class="order-lot-control-actions">
+                <button type="button" class="mini-pill-btn" onclick="submitPaperLotAction('${safeOrderIdForLot}',${items.indexOf(it)},'assign','old')">${actionPrefix} mẻ cũ</button>
+                <button type="button" class="mini-pill-btn" onclick="submitPaperLotAction('${safeOrderIdForLot}',${items.indexOf(it)},'assign','new')">${actionPrefix} mẻ mới</button>
+                ${lotState !== "waiting_new_lot" ? `<button type="button" class="mini-pill-btn" onclick="submitPaperLotAction('${safeOrderIdForLot}',${items.indexOf(it)},'wait','')">Chờ làm mẻ</button>` : ""}
+              </div>
             </div>`;
           }
           let preorderSubHtml = "";
           if (showPreorderNotice && (preUnits > 0 || it.isPreorder)) {
             const prod = it.id ? allProducts.find(p => p.id === it.id) : null;
             const bUnit = prod ? prod.baseUnit : "đơn vị";
-            preorderSubHtml = it.lotStatus === "waiting_new_lot"
+            const isPaperProduct = !prod || prod.productType !== "item";
+            preorderSubHtml = !isPaperProduct
+              ? `<div class="order-mix-sub" style="color:var(--warn-text); font-weight:600;">↳ Hàng đặt trước: ${preUnits} ${escapeHtml(bUnit)} (chưa trừ tồn)</div>`
+              : it.lotStatus === "waiting_new_lot"
               ? `<div class="order-mix-sub" style="color:${it.newLotMade ? "#2E5A36" : (it.newLotInProgress ? "#2C5282" : "var(--warn-text)")}; font-weight:700;">↳ ${it.newLotMade ? "Đã làm mẻ mới" : (it.newLotInProgress ? "Đang làm mẻ mới" : "Chờ tiệm làm mẻ mới")}: ${preUnits} ${escapeHtml(bUnit)} (chưa trừ tồn)</div>`
               : (it.lotStatus === "assigned"
                 ? `<div class="order-mix-sub" style="color:var(--warn-text); font-weight:700;">↳ Đã giữ cùng mẻ; còn chờ gia keo: ${preUnits} ${escapeHtml(bUnit)}${readyUnits > 0 ? ` • sẵn trong mẻ: ${readyUnits}` : ""}</div>`
@@ -5347,7 +5367,23 @@
         primaryButton.textContent = "Đang cập nhật…";
       }
       try {
-        const res = await callApi({ action: "update_order_status", orderId, status: newStatus });
+        let res;
+        try {
+          res = await callApi({ action: "update_order_status", orderId, status: newStatus });
+        } catch (initialError) {
+          const errorText = String(initialError && initialError.message || "");
+          const conflictPrefix = "BATCH_CONFLICT_REQUIRED:";
+          if (newStatus !== "Đang giao" || !errorText.startsWith(conflictPrefix)) throw initialError;
+          let conflicts = [];
+          try { conflicts = JSON.parse(errorText.slice(conflictPrefix.length)); } catch (e) {}
+          const conflictList = conflicts.map(item => `• ${item.productName || item.productId}${Number(item.units || 0) > 0 ? ` — ${item.units} đơn vị` : ""}: ${item.reason || "chưa sẵn sàng"}`).join("\n");
+          const confirmed = await showAdminConfirm(
+            `Đơn #${orderId} còn xung đột phân bổ mẻ:\n${conflictList || "• Còn sản phẩm giấy chưa sẵn sàng."}\n\nNếu tiếp tục, hệ thống sẽ ghi nhận quyết định của admin. Không tự cộng toàn bộ mẻ mới vào tồn kho; phần giấy đã giữ chờ gia keo sẽ được trừ khỏi tồn chờ gia keo.`,
+            { title: "Xác nhận vẫn giao đơn", confirmText: "Tiếp tục giao", cancelText: "Để sau" }
+          );
+          if (!confirmed) throw new Error("ADMIN_CANCELLED_BATCH_OVERRIDE");
+          res = await callApi({ action: "update_order_status", orderId, status: newStatus, overrideBatchConflict: true });
+        }
         if (Array.isArray(res.orders)) allOrders = res.orders;
         else if (order) order.status = newStatus;
         if (Array.isArray(res.products)) allProducts = res.products;
@@ -5371,7 +5407,8 @@
           const oldAction = getPrimaryOrderTemplate(previousStatus, orderId);
           primaryButton.textContent = oldAction ? oldAction.label : "Đã kết thúc";
         }
-        showToast("Lỗi cập nhật đơn: " + err.message);
+        if (err.message === "ADMIN_CANCELLED_BATCH_OVERRIDE") showToast(`Đã giữ nguyên trạng thái đơn #${orderId}.`);
+        else showToast("Lỗi cập nhật đơn: " + err.message);
       }
     }
 
@@ -5743,12 +5780,14 @@
     function computePreorderNeedsByProduct() {
       const needsMap = {};
       allOrders.forEach(o => {
-        if (["Đã hủy", "Hoàn thành"].includes(String(o.status || ""))) return;
+        if (["Đã hủy", "Đang giao", "Hoàn thành"].includes(String(o.status || ""))) return;
         let items = [];
         try { items = JSON.parse(o.itemsJson || "[]"); } catch (e) {}
         if (!Array.isArray(items)) return;
         items.forEach(it => {
           if (!it || !it.id) return;
+          const product = allProducts.find(p => String(p.id) === String(it.id));
+          if (product && product.productType === "item") return;
           const preUnits = Math.max(0, Number(it.preorderUnits || 0));
           const lotPending = it.lotStatus === "pending" || it.lotStatus === "waiting_new_lot" || (it.lotStatus === "assigned" && preUnits > 0);
           if (preUnits <= 0 && !lotPending) return;
@@ -5797,8 +5836,15 @@
     }
 
     function getOrderLotStatusBadges(order) {
+      if (["Đã hủy", "Đang giao", "Hoàn thành"].includes(String(order.status || ""))) return "";
       let items = []; try { items = JSON.parse(order.itemsJson || "[]"); } catch (e) {}
       if (!Array.isArray(items)) return "";
+      items = items.filter(it => {
+        if (!it || !it.id || it.buyMode === "mix" || it.buyMode === "custom") return false;
+        const product = allProducts.find(p => String(p.id) === String(it.id));
+        return !product || product.productType !== "item";
+      });
+      if (!items.length) return "";
       const waitingBatch = items.some(it => it && it.lotStatus === "waiting_new_lot");
       const workingBatch = items.some(it => it && it.lotStatus === "waiting_new_lot" && (it.newLotInProgress === true || String(it.newLotInProgress).toUpperCase() === "TRUE"));
       const madeBatch = items.some(it => it && it.lotStatus === "waiting_new_lot" && (it.newLotMade === true || String(it.newLotMade).toUpperCase() === "TRUE"));
@@ -5814,7 +5860,7 @@
     function computeReadyReservationsByProduct() {
       const reservations = {};
       allOrders.forEach(o => {
-        if (["Đã hủy", "Hoàn thành"].includes(String(o.status || ""))) return;
+        if (["Đã hủy", "Đang giao", "Hoàn thành"].includes(String(o.status || ""))) return;
         let items = [];
         try { items = JSON.parse(o.itemsJson || "[]"); } catch (e) {}
         if (!Array.isArray(items)) return;
