@@ -3639,6 +3639,7 @@
     }
 
     function closeAdminNotes() {
+      if (adminNotesDeleteInProgress_) return;
       const dock = document.getElementById("adminNotesDock");
       const toggle = document.getElementById("adminNotesToggle");
       const panel = document.getElementById("adminNotesPanel");
@@ -3947,28 +3948,35 @@
     }
 
     async function deleteAdminNote(noteId) {
+      adminNotesDeleteInProgress_ = true;
       // Hộp xác nhận nằm ngoài adminNotesDock; đánh dấu để click Xác nhận/Hủy
       // không bị bộ xử lý click toàn trang hiểu nhầm là click ra ngoài ghi chú.
       adminNotesPreserveOpenAfterConfirm_ = true;
-      const confirmed = await showAdminConfirm("Xóa ghi chú này? Không thể hoàn tác.", { title: "Xóa ghi chú", confirmText: "Xóa", danger: true });
-      adminNotesPreserveOpenAfterConfirm_ = false;
-      if (!confirmed) return;
-      await runAdminNoteMutation({
-        kind: "delete",
-        noteId,
-        actionLabel: "Xóa ghi chú",
-        location: "Ghi chú công việc → Danh sách ghi chú",
-        payload: { action: "delete_admin_note", noteId },
-        successMessage: "Đã xóa ghi chú",
-        optimisticUpdate: () => {
-          allAdminNotes = allAdminNotes.filter(note => String(note.id) !== String(noteId));
-        },
-        afterApplied: () => {
-          if (String(document.getElementById("adminNoteId").value) === String(noteId)) resetAdminNoteForm();
-        }
-      });
+      try {
+        const confirmed = await showAdminConfirm("Xóa ghi chú này? Không thể hoàn tác.", { title: "Xóa ghi chú", confirmText: "Xóa", danger: true });
+        adminNotesPreserveOpenAfterConfirm_ = false;
+        if (!confirmed) return;
+        await runAdminNoteMutation({
+          kind: "delete",
+          noteId,
+          actionLabel: "Xóa ghi chú",
+          location: "Ghi chú công việc → Danh sách ghi chú",
+          payload: { action: "delete_admin_note", noteId },
+          successMessage: "Đã xóa ghi chú",
+          optimisticUpdate: () => {
+            allAdminNotes = allAdminNotes.filter(note => String(note.id) !== String(noteId));
+          },
+          afterApplied: () => {
+            if (String(document.getElementById("adminNoteId").value) === String(noteId)) resetAdminNoteForm();
+          }
+        });
+      } finally {
+        adminNotesPreserveOpenAfterConfirm_ = false;
+        adminNotesDeleteInProgress_ = false;
+      }
     }
 
+    let adminNotesDeleteInProgress_ = false;
     let adminNotesPreserveOpenAfterConfirm_ = false;
     let adminFloatingSearchSuppressOutsideClick_ = false;
     let adminFloatingSearchSuppressTimer_ = null;
