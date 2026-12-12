@@ -3947,7 +3947,11 @@
     }
 
     async function deleteAdminNote(noteId) {
+      // Hộp xác nhận nằm ngoài adminNotesDock; đánh dấu để click Xác nhận/Hủy
+      // không bị bộ xử lý click toàn trang hiểu nhầm là click ra ngoài ghi chú.
+      adminNotesPreserveOpenAfterConfirm_ = true;
       const confirmed = await showAdminConfirm("Xóa ghi chú này? Không thể hoàn tác.", { title: "Xóa ghi chú", confirmText: "Xóa", danger: true });
+      adminNotesPreserveOpenAfterConfirm_ = false;
       if (!confirmed) return;
       await runAdminNoteMutation({
         kind: "delete",
@@ -3965,6 +3969,7 @@
       });
     }
 
+    let adminNotesPreserveOpenAfterConfirm_ = false;
     let adminFloatingSearchSuppressOutsideClick_ = false;
     let adminFloatingSearchSuppressTimer_ = null;
 
@@ -4026,7 +4031,11 @@
       const notesDock = document.getElementById("adminNotesDock");
       const originalPath = typeof event.composedPath === "function" ? event.composedPath() : [];
       const clickWasInsideNotes = notesDock && (originalPath.includes(notesDock) || notesDock.contains(event.target));
-      if (notesDock && !clickWasInsideNotes) closeAdminNotes();
+      const confirmModal = document.getElementById("adminConfirmModal");
+      const clickWasInsideConfirm = confirmModal && (originalPath.includes(confirmModal) || confirmModal.contains(event.target));
+      const preserveNotesForThisClick = adminNotesPreserveOpenAfterConfirm_ && clickWasInsideConfirm;
+      if (preserveNotesForThisClick) adminNotesPreserveOpenAfterConfirm_ = false;
+      if (notesDock && !clickWasInsideNotes && !preserveNotesForThisClick) closeAdminNotes();
       if (!event.target.closest(".order-more")) closeAllOrderTemplateMenus();
       if (!event.target.closest(".tg-select")) closeAllCustomSelects();
     });
