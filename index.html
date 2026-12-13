@@ -2514,7 +2514,13 @@
           </div>
 
           <div style="background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:8px; margin-top:6px;">
-            <div style="font-size:11.5px; font-weight:600; color:var(--muted); margin-bottom:5px;">+ Thêm mục tùy chỉnh (Gói Mix / phụ phí...):</div>
+            <div style="font-size:12px; font-weight:700; color:var(--primary);">Gói Mix A5 tự chọn · 65.000đ / 10 tờ</div>
+            <div style="font-size:11px; color:var(--muted);">Chọn đúng 10 tờ từ giấy A5 đang có; hệ thống vẫn trừ kho theo từng mẫu.</div>
+            <div id="qoMixBuilder" style="margin-top:6px;"></div>
+          </div>
+
+          <div style="background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:8px; margin-top:6px;">
+            <div style="font-size:11.5px; font-weight:600; color:var(--muted); margin-bottom:5px;">+ Thêm mục tùy chỉnh / phụ phí (không trừ tồn kho):</div>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <input type="text" id="qoCustomName" aria-label="Tên mục tùy chỉnh" class="input" style="flex:2; min-width:130px;" placeholder="Tên mục..." />
               <input type="number" id="qoCustomPrice" aria-label="Đơn giá" min="0" class="input" style="flex:1; min-width:95px;" placeholder="Đơn giá" />
@@ -2746,6 +2752,7 @@
     let productImageUploadBusy = false;
     let allWaitlist = [];
     let quickOrderItems = [];
+    let quickOrderMixDraft = {};
     let quickOrderDraftInitialized = false;
     let shippingPolicyState = {
       customerShipFee: 15000,
@@ -8560,6 +8567,7 @@
 
     function resetQuickOrderDraft() {
       quickOrderItems = [];
+      quickOrderMixDraft = {};
       qoDiscountManualOverride = false;
       qoShipManualOverride = false;
       qoResolvedDiscountSource = "";
@@ -8694,10 +8702,103 @@
       modeSel.innerHTML = opts;
     }
 
+    function getQuickOrderMixableProducts() {
+      return allProducts.filter(p => {
+        if (!p || p.visible === false || p.productType === "item" || Number(p.stock || 0) <= 0) return false;
+        const searchable = normalizeText([p.category, p.productType, p.name, p.specs].join(" "));
+        return /giay|paper/.test(searchable) && /(^|[^a-z0-9])a5([^a-z0-9]|$)/.test(searchable) && !/bao thu|phong bi|envelope/.test(searchable);
+      });
+    }
+
+    function getQuickOrderDraftUnitsForProduct(productId) {
+      return quickOrderItems.reduce((sum, item) => {
+        if (!item || item.buyMode === "custom") return sum;
+        const qty = Math.max(1, Number(item.qty || 1));
+        if (item.buyMode === "mix" && Array.isArray(item.mixBreakdown)) {
+          const part = item.mixBreakdown.find(row => String(row.id) === String(productId));
+          return sum + (part ? Math.max(1, Number(part.units || 1)) * qty : 0);
+        }
+        if (String(item.id || "") !== String(productId)) return sum;
+        const product = allProducts.find(p => String(p.id) === String(productId));
+        const perQty = item.buyMode === "pack" ? Math.max(1, Number(product?.packSize || 1)) : 1;
+        return sum + qty * perQty;
+      }, 0);
+    }
+
+    function renderQuickOrderMixBuilder() {
+      const box = document.getElementById("qoMixBuilder");
+      if (!box) return;
+      const products = getQuickOrderMixableProducts();
+      const totalPicked = Object.values(quickOrderMixDraft).reduce((sum, units) => sum + Number(units || 0), 0);
+      const remain = 10 - totalPicked;
+      if (products.length < 2) {
+        box.innerHTML = `<div style="font-size:11px; color:var(--muted); padding:5px 0;">Cần ít nhất 2 mẫu giấy A5 đủ điều kiện đang có sẵn trong kho để tạo gói Mix.</div>`;
+        return;
+      }
+      const rows = products.map(p => {
+        const picked = Number(quickOrderMixDraft[p.id] || 0);
+        const available = Math.max(0, Number(p.stock || 0) - getQuickOrderDraftUnitsForProduct(p.id));
+        const safeId = escapeAttrJs(p.id);
+        return `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:5px 2px; border-bottom:1px solid var(--border);">
+          <div style="min-width:0; flex:1;"><div style="font-size:11.5px; font-weight:600;">${escapeHtml(p.name)}</div><div style="font-size:10.5px; color:var(--muted);">Còn trong kho: ${available} ${escapeHtml(p.baseUnit || "tờ")}</div></div>
+          <div style="display:flex; align-items:center; gap:5px; flex:none;"><button type="button" class="btn btn-soft btn-sm" aria-label="Giảm ${escapeHtml(p.name)}" onclick="changeQuickOrderMixQty('${safeId}', -1)" ${picked <= 0 ? "disabled" : ""}>−</button><strong style="min-width:18px; text-align:center;">${picked}</strong><button type="button" class="btn btn-soft btn-sm" aria-label="Tăng ${escapeHtml(p.name)}" onclick="changeQuickOrderMixQty('${safeId}', 1)" ${remain <= 0 || picked >= available ? "disabled" : ""}>+</button></div>
+        </div>`;
+      }).join("");
+      box.innerHTML = `<div style="max-height:210px; overflow:auto; border:1px solid var(--border); border-radius:8px; padding:2px 8px; background:var(--bg);">${rows}</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:7px; flex-wrap:wrap;">
+          <span style="font-size:11.5px; font-weight:600; color:${remain === 0 ? "var(--accent)" : "var(--warn-text)"};">Đã chọn ${totalPicked}/10 tờ ${remain > 0 ? `(còn ${remain} tờ)` : "✓ Đủ 1 gói"}</span>
+          <button type="button" class="btn btn-accent btn-sm" onclick="addQuickOrderMixToOrder()" ${remain !== 0 ? "disabled" : ""}>+ Thêm gói Mix · 65.000đ</button>
+        </div>`;
+    }
+
+    function changeQuickOrderMixQty(productId, delta) {
+      const product = getQuickOrderMixableProducts().find(p => String(p.id) === String(productId));
+      if (!product) return;
+      const current = Number(quickOrderMixDraft[productId] || 0);
+      const total = Object.values(quickOrderMixDraft).reduce((sum, units) => sum + Number(units || 0), 0);
+      if (delta > 0) {
+        const available = Math.max(0, Number(product.stock || 0) - getQuickOrderDraftUnitsForProduct(productId));
+        if (total >= 10 || current >= available) return;
+        quickOrderMixDraft[productId] = current + 1;
+      } else if (delta < 0 && current > 0) {
+        if (current === 1) delete quickOrderMixDraft[productId];
+        else quickOrderMixDraft[productId] = current - 1;
+      }
+      renderQuickOrderMixBuilder();
+    }
+
+    function addQuickOrderMixToOrder() {
+      const products = getQuickOrderMixableProducts();
+      const breakdown = products.map(p => ({ id: String(p.id), name: String(p.name || ""), units: Number(quickOrderMixDraft[p.id] || 0) })).filter(part => part.units > 0);
+      if (breakdown.reduce((sum, part) => sum + part.units, 0) !== 10) {
+        showToast("Gói Mix cần đủ đúng 10 tờ giấy A5.");
+        return;
+      }
+      for (const part of breakdown) {
+        const product = products.find(p => String(p.id) === part.id);
+        if (!product || part.units > Math.max(0, Number(product.stock || 0) - getQuickOrderDraftUnitsForProduct(part.id))) {
+          showToast(`Mẫu ${part.name} không còn đủ tồn sẵn cho gói Mix.`);
+          return;
+        }
+      }
+      const detail = breakdown.map(part => `${part.units} ${part.name}`).join(", ");
+      const existing = quickOrderItems.find(item => item.buyMode === "mix" && Array.isArray(item.mixBreakdown) && JSON.stringify(item.mixBreakdown.map(part => [String(part.id), Number(part.units)])) === JSON.stringify(breakdown.map(part => [part.id, part.units])));
+      if (existing) {
+        existing.qty += 1;
+        existing.baseUnits = 10 * existing.qty;
+      } else {
+        quickOrderItems.push({ id: "", name: `Gói Mix A5 (${detail})`, category: "Giấy", buyMode: "mix", unitLabel: "gói 10 tờ", qty: 1, price: 65000, baseUnits: 10, mixBreakdown: breakdown });
+      }
+      quickOrderMixDraft = {};
+      renderQuickOrderItems();
+      recalcQuickOrderTotals();
+    }
+
     function renderQuickOrderItems() {
       const box = document.getElementById("qoItemsList");
       if (!quickOrderItems.length) {
         box.innerHTML = `<div style="font-size:12.5px; color:var(--muted); padding:6px;">Chưa chọn sản phẩm nào.</div>`;
+        renderQuickOrderMixBuilder();
         return;
       }
       box.innerHTML = quickOrderItems.map((it, idx) => `
@@ -8714,6 +8815,7 @@
           </div>
         </div>
       `).join("");
+      renderQuickOrderMixBuilder();
     }
 
     function changeQuickOrderLineQty(idx, delta) {
@@ -8727,7 +8829,9 @@
         quickOrderItems.splice(idx, 1);
       } else {
         it.qty = nextQty;
-        if (it.buyMode !== "custom" && it.buyMode !== "mix") {
+        if (it.buyMode === "mix") {
+          it.baseUnits = 10 * nextQty;
+        } else if (it.buyMode !== "custom") {
           it.baseUnits = nextQty * perQty;
         }
       }
