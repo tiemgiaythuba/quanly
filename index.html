@@ -365,7 +365,7 @@
     .search-clear-btn { position:absolute; right:6px; width:27px; height:27px; display:none; place-items:center; border:0; border-radius:50%; background:transparent; color:var(--muted); font-size:18px; line-height:1; cursor:pointer; }
     .search-clear-btn.visible { display:grid; }
     .search-clear-btn:hover { background:var(--surface); color:var(--primary); }
-    .admin-floating-search { position:absolute; right:0; bottom:136px; z-index:5; width:min(330px, calc(100vw - 32px)); padding:8px; display:none; gap:6px; border:1px solid rgba(255,255,255,.95); border-radius:14px; background:rgba(250,249,246,.97); box-shadow:0 12px 32px rgba(46,41,35,.18); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px); }
+    .admin-floating-search { position:absolute; right:0; bottom:136px; z-index:5; width:min(330px, calc(100vw - 32px)); padding:8px; display:none; gap:6px; border:1px solid rgba(255,255,255,.95); border-radius:14px; background:rgba(250,249,246,.97); box-shadow:0 12px 32px rgba(46,41,35,.18); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px); pointer-events:auto; }
     .admin-nav-dock.search-open .admin-floating-search { display:flex; }
     .admin-floating-search .input { min-width:0; flex:1; }
     .admin-floating-search .btn { flex:0 0 auto; padding-inline:10px; }
@@ -1441,11 +1441,22 @@
     .product-info-stack { display:grid; gap:9px; min-width:0; }
     .product-inventory-panel,.product-lot-panel,.product-price-panel,.product-specs-panel,.product-preorder-line { min-width:0; padding:9px 10px; border:1px solid var(--border); border-radius:10px; background:#FBFAF7; }
     .product-inventory-panel { background:#F7F5F0; }
+    .warehouse-stock-summary { margin:8px 0 10px; padding:9px 10px; border:1px solid var(--border); border-radius:12px; background:linear-gradient(135deg,#FCFAF6,#F6F1E7); }
+    .warehouse-stock-summary-head { margin-bottom:7px; color:var(--primary); font-size:12px; font-weight:700; }
+    .warehouse-stock-summary-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+    .warehouse-stock-summary-group { min-width:0; padding:7px 9px; border:1px solid rgba(221,214,202,.8); border-radius:9px; background:rgba(255,255,255,.72); }
+    .warehouse-stock-summary-title { display:block; margin-bottom:3px; color:var(--muted); font-size:10.8px; line-height:1.3; }
+    .warehouse-stock-summary-list { display:grid; }
+    .warehouse-stock-summary-item { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; min-width:0; padding:4px 0; border-top:1px dashed #E8E0D4; }
+    .warehouse-stock-summary-name { min-width:0; color:var(--text); font-size:11.2px; line-height:1.35; overflow-wrap:anywhere; }
+    .warehouse-stock-summary-qty { flex:none; color:var(--primary); font-size:12px; font-weight:700; line-height:1.35; text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+    .warehouse-stock-summary-qty.is-empty { color:var(--muted); font-weight:500; }
+    .warehouse-stock-summary-empty { padding:4px 0; border-top:1px dashed #E8E0D4; color:var(--muted); font-size:11px; }
+    @media(max-width:520px) { .warehouse-stock-summary { padding:8px; } .warehouse-stock-summary-grid { grid-template-columns:1fr; gap:5px; } .warehouse-stock-summary-group { padding:6px 8px; } }
     .product-info-heading { display:block; margin-bottom:6px; color:var(--primary); font-size:12px; line-height:1.3; font-weight:700; letter-spacing:.01em; }
-    .product-preorder-line { background:#FFF9F0; border-color:#E9D2B3; }
-    .product-preorder-line .product-info-heading { color:#8A541C; }
-    .product-preorder-line > .product-stock-note { margin-top:7px; padding-top:7px; border-top:1px dashed #E9D2B3; }
-    .product-preorder-line .product-preorder-order-row:first-of-type { margin-top:0; }
+    .product-preorder-line { padding:8px 10px; border-color:#EEE7DC; background:#FCFBF8; }
+    .product-preorder-line .product-info-heading { margin-bottom:4px; color:var(--muted); font-size:11.5px; }
+    .product-preorder-line > .product-stock-note { margin-top:5px; padding-top:5px; border-top:1px solid #EFEAE2; }
     .product-stock-row,.product-price-row { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; min-width:0; line-height:1.45; }
     .product-stock-row + .product-stock-row,.product-price-row + .product-price-row { margin-top:4px; }
     .product-stock-label,.product-price-label { color:var(--muted); font-size:12.5px; line-height:1.4; }
@@ -1466,23 +1477,18 @@
     .product-reserve-note strong { color:#6D4825; font-size:12.5px; font-weight:700; }
     .product-reserve-note span { color:#806A52; font-size:11.5px; }
     .product-preorder-line { min-width:0; line-height:1.4; overflow-wrap:anywhere; }
-    .product-preorder-link { display:inline-flex; align-items:center; max-width:100%; min-height:34px; padding:6px 10px; border:1px solid #E9D2B3; border-radius:9px; background:#FDF6EC; color:#8A541C; font-size:13px; font-weight:700; text-align:left; cursor:pointer; }
-    .product-preorder-link:hover { background:#FAEEDC; }
-    .product-preorder-order-row { display:flex; align-items:stretch; gap:6px; width:100%; margin-top:5px; }
-    .product-preorder-order-row .product-preorder-link { flex:1; }
-    .product-preorder-check { flex:0 0 38px; min-height:34px; display:grid; place-items:center; border:1px solid #C9D8C5; border-radius:9px; background:#EFF4EC; color:#2E5A36; cursor:pointer; transition:background .15s,border-color .15s,transform .15s; }
-    .product-preorder-check:hover { background:#E4EEE0; transform:translateY(-1px); }
-    .product-preorder-check svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
-    .product-preorder-check.done { background:#2E5A36; border-color:#2E5A36; color:#fff; }
-    .product-preorder-check.done svg rect { fill:currentColor; }
-    .product-preorder-check.done svg path { stroke:#fff; }
-    /* Chỉ báo tiến độ mẻ: chấm đỏ/xanh thay cho ô checkbox nặng nề. */
-    .product-preorder-check { flex:0 0 34px; width:34px; height:34px; min-height:34px; padding:0; border:1px solid #E7B9B2; border-radius:50%; background:#FFF5F3; color:#B8322B; box-shadow:none; }
-    .product-preorder-check:hover { background:#FDE9E5; border-color:#D99086; transform:scale(1.04); }
-    .product-preorder-check.done { background:#EFF8F1; border-color:#A8CBAE; color:#27713D; }
-    .product-preorder-check.done:hover { background:#E2F1E5; border-color:#79AD84; }
-    .product-work-dot { display:block; width:12px; height:12px; border-radius:50%; background:#C64235; box-shadow:0 0 0 3px rgba(198,66,53,.12); }
-    .product-preorder-check.done .product-work-dot { background:#2E8B4A; box-shadow:0 0 0 3px rgba(46,139,74,.13); }
+    .product-preorder-link { display:inline-flex; align-items:center; max-width:100%; min-height:28px; padding:3px 0; border:0; border-radius:0; background:transparent; color:var(--primary); font-size:11.8px; font-weight:600; line-height:1.35; text-align:left; cursor:pointer; }
+    .product-preorder-link:hover { color:#8A541C; text-decoration:underline; }
+    .product-preorder-order-row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:7px; width:100%; margin:0; padding:5px 0; border-top:1px solid #EFEAE2; }
+    .product-preorder-line .product-preorder-order-row:first-of-type { border-top:0; }
+    .product-preorder-check { display:inline-flex; align-items:center; justify-content:center; gap:5px; min-height:26px; padding:3px 8px; border:1px solid #E4DDD1; border-radius:999px; background:#fff; color:var(--muted); font-family:inherit; font-size:10.5px; font-weight:600; line-height:1.2; white-space:nowrap; cursor:pointer; transition:background .15s,border-color .15s,color .15s; }
+    .product-preorder-check:hover { border-color:#CFC3B0; background:#F7F4EE; }
+    .product-preorder-check.done { border-color:#D5E2D2; background:#F4F8F3; color:#2E5A36; }
+    .product-preorder-check.done:hover { border-color:#AFC7AA; background:#EAF2E8; }
+    .product-work-dot { display:block; width:6px; height:6px; flex:none; border-radius:50%; background:#B58A58; }
+    .product-preorder-check.done .product-work-dot { background:#4A8655; }
+    .product-preorder-note-link { display:inline; padding:0; border:0; background:transparent; color:inherit; font:inherit; text-decoration:underline; text-decoration-color:#CFC3B0; text-underline-offset:2px; cursor:pointer; }
+    .product-preorder-note-link:hover { color:var(--primary); text-decoration-color:currentColor; }
     .order-deeplink-highlight { outline:3px solid #C58A43; outline-offset:2px; transition:outline-color .3s ease; }
     .product-specs-panel .product-specs-text { color:var(--text); font-size:12.5px; line-height:1.5; white-space:pre-line; overflow-wrap:anywhere; }
     @media (max-width:380px) { .product-lot-table { grid-template-columns:minmax(65px,1.2fr) repeat(3,minmax(0,1fr)); gap:1px 3px; } .product-lot-table > span,.product-lot-table > strong { font-size:11px; padding:3px 1px; } .product-lot-table > .product-lot-table-head { font-size:9.5px; } }
@@ -1683,6 +1689,9 @@
             <option value="Đang giao">Đang giao</option>
             <option value="Hoàn thành">Hoàn thành</option>
             <option value="Đã hủy">Đã hủy</option>
+            <option value="task:preparing">Việc cần chuẩn bị</option>
+            <option value="task:lot-assignment">Đơn chưa gán mẻ</option>
+            <option value="task:payment">Cần đối soát chuyển khoản</option>
           </select>
         </div>
         <div id="ordersList"></div>
@@ -1710,6 +1719,7 @@
           <button type="button" class="pill" onclick="setProductFilter('low', this)">Sắp hết / Hết</button>
           <button type="button" class="pill" onclick="setProductFilter('preorder', this)">Có đặt trước</button>
         </div>
+        <div id="productStockSummary" class="warehouse-stock-summary" aria-label="Tóm tắt số lượng tồn kho"></div>
         <div id="productSortHint" class="admin-sort-hint" role="status">Kéo tay nắm để sắp xếp thứ tự hiển thị trên trang khách.</div>
         <div id="productsList"></div>
       </section>
@@ -4703,10 +4713,11 @@
     }
 
     function setOrderFilter(status) {
-      adminOrderTaskFilter = "";
-      orderFilter = status || "Tất cả";
+      const taskFilters = { "task:preparing": "preparing", "task:lot-assignment": "lot-assignment", "task:payment": "payment" };
+      adminOrderTaskFilter = taskFilters[status] || "";
+      orderFilter = adminOrderTaskFilter ? "Tất cả" : (status || "Tất cả");
       const select = document.getElementById("orderStatusFilterSelect");
-      if (select) select.value = orderFilter;
+      if (select) select.value = adminOrderTaskFilter ? status : orderFilter;
       renderOrders();
     }
 
@@ -5141,19 +5152,30 @@
       openAdminTask(key);
     }
 
+    function resetOrderFiltersForAdminTask() {
+      orderFilter = "Tất cả";
+      const status = document.getElementById("orderStatusFilterSelect"); if (status) status.value = "Tất cả";
+      const month = document.getElementById("orderMonthFilter"); if (month) month.value = "";
+      const search = document.getElementById("orderSearchInput"); if (search) search.value = "";
+    }
+
     function openAdminTask(key) {
       if (key === "waiting" || key === "preparing" || key === "shipping") {
         switchTab("orders");
-        const target = key === "waiting" ? "Chờ xác nhận" : (key === "shipping" ? "Đang giao" : "Đã xác nhận");
-        setOrderFilter(target);
+        resetOrderFiltersForAdminTask();
+        setOrderFilter(key === "preparing" ? "task:preparing" : (key === "waiting" ? "Chờ xác nhận" : "Đang giao"));
         return;
       }
       if (key === "payment") {
         switchTab("orders");
-        adminOrderTaskFilter = "payment";
-        orderFilter = "Tất cả";
-        const sel = document.getElementById("orderStatusFilterSelect"); if (sel) sel.value = "Tất cả";
-        renderOrders();
+        resetOrderFiltersForAdminTask();
+        setOrderFilter("task:payment");
+        return;
+      }
+      if (key === "lot-assignment") {
+        switchTab("orders");
+        resetOrderFiltersForAdminTask();
+        setOrderFilter("task:lot-assignment");
         return;
       }
       if (key === "feedback") { switchTab("feedback"); return; }
@@ -5161,11 +5183,6 @@
         switchTab("products");
         const lowBtn = document.querySelector("#productStatusFilters .pill:nth-child(4)");
         if (lowBtn) setProductFilter("low", lowBtn);
-      }
-      if (key === "lot-assignment") {
-        switchTab("products");
-        const preorderBtn = document.querySelector("#productStatusFilters .pill:nth-child(5)");
-        if (preorderBtn) setProductFilter("preorder", preorderBtn);
       }
     }
 
@@ -5178,7 +5195,15 @@
       renderTopProductsChart(validOrders);
 
       const list = adminOrderTaskFilter === "payment"
-        ? baseFiltered.filter(o => String(o.status || "") !== "Đã hủy" && ["Chuyển khoản trước", "Khách báo đã CK"].includes(String(o.paymentMethod || "")) && !(Number(o.depositAmount || 0) > 0 && (o.depositConfirmed === true || String(o.depositConfirmed).toUpperCase() === "TRUE")))
+        ? baseFiltered.filter(o => !["Đã hủy", "Hoàn thành"].includes(String(o.status || "")) && ["Chuyển khoản trước", "Khách báo đã CK"].includes(String(o.paymentMethod || "")) && !(Number(o.depositAmount || 0) > 0 && (o.depositConfirmed === true || String(o.depositConfirmed).toUpperCase() === "TRUE")))
+        : adminOrderTaskFilter === "preparing"
+        ? baseFiltered.filter(o => ["Đã xác nhận", "Đang chuẩn bị"].includes(String(o.status || "")))
+        : adminOrderTaskFilter === "lot-assignment"
+        ? baseFiltered.filter(o => {
+          if (["Đã hủy", "Hoàn thành"].includes(String(o.status || ""))) return false;
+          try { const items = JSON.parse(o.itemsJson || "[]"); return Array.isArray(items) && items.some(item => item && item.lotStatus === "pending"); }
+          catch (e) { return false; }
+        })
         : (orderFilter === "Tất cả" ? baseFiltered : baseFiltered.filter(o => o.status === orderFilter));
 
       const box = document.getElementById("ordersList");
@@ -6315,8 +6340,32 @@
       });
     }
 
+    function renderWarehouseStockSummary() {
+      const target = document.getElementById("productStockSummary");
+      if (!target) return;
+      const groups = [
+        { label: "Giấy", products: [] },
+        { label: "Dụng cụ & bộ kit", products: [] }
+      ];
+      allProducts.forEach(product => {
+        const stock = Math.max(0, Number(product.stock) || 0);
+        (product.productType === "item" ? groups[1] : groups[0]).products.push({
+          name: String(product.name || "Sản phẩm"),
+          stock,
+          unit: String(product.baseUnit || "đơn vị")
+        });
+      });
+      target.innerHTML = `<div class="warehouse-stock-summary-head">Tồn kho theo từng sản phẩm</div><div class="warehouse-stock-summary-grid">${groups.map(group => {
+        const products = group.products.length
+          ? group.products.map(product => `<div class="warehouse-stock-summary-item"><span class="warehouse-stock-summary-name" title="${escapeHtml(product.name)}">${escapeHtml(product.name)}</span><strong class="warehouse-stock-summary-qty ${product.stock <= 0 ? "is-empty" : ""}">${formatPackingNumber(product.stock)} ${escapeHtml(product.unit)}</strong></div>`).join("")
+          : `<div class="warehouse-stock-summary-empty">Chưa có sản phẩm</div>`;
+        return `<div class="warehouse-stock-summary-group"><span class="warehouse-stock-summary-title">${group.label}</span><div class="warehouse-stock-summary-list">${products}</div></div>`;
+      }).join("")}</div>`;
+    }
+
     function renderProducts() {
       renderAdminActionList();
+      renderWarehouseStockSummary();
       const q = normalizeText(document.getElementById("productSearchInput")?.value || "");
       const sortingEnabled = productFilter === "all" && !q;
       const sortHint = document.getElementById("productSortHint");
@@ -6401,7 +6450,7 @@
             <div class="product-info-stack">
               ${inventorySummary}
               ${lotSummary}
-              ${needInfo && (needInfo.newBatchItems.length > 0 || needInfo.glueUnits > 0 || needInfo.unassignedUnits > 0) ? `<div class="product-preorder-line"><span class="product-info-heading">Đơn đặt trước & tiến độ</span>${needInfo.newBatchItems.map(entry=>`<div class="product-preorder-order-row"><button type="button" class="product-preorder-link" onclick="openWarehouseOrder('${escapeAttrJs(entry.orderId)}')">${entry.made?"Đã làm mẻ mới":"Làm mẻ mới"} ${entry.units} ${unitLabel} #${escapeHtml(entry.orderId)}</button><button type="button" class="product-preorder-check ${entry.made?"done":""}" aria-label="${entry.made?"Bỏ xác nhận đã làm":"Xác nhận đã làm mẻ mới"}" title="${entry.made?"Bỏ xác nhận":"Xác nhận đã làm"}" onclick="toggleNewLotMadeStatus('${escapeAttrJs(entry.orderId)}',${entry.itemIndex},${!entry.made},this)"><span class="product-work-dot" aria-hidden="true"></span></button></div>`).join("")}${needInfo.glueUnits>0?`<div class="product-stock-note">Chờ gia keo ${needInfo.glueUnits} ${unitLabel}${[...needInfo.glueOrderIds].map(id=>`, #${escapeHtml(id)}`).join("")}</div>`:""}${needInfo.unassignedUnits>0?`<div class="product-stock-note">Chưa gán mẻ ${needInfo.unassignedUnits} ${unitLabel}${[...needInfo.unassignedOrderIds].map(id=>`, #${escapeHtml(id)}`).join("")}</div>`:""}</div>` : ""}
+              ${needInfo && (needInfo.newBatchItems.length > 0 || needInfo.glueUnits > 0 || needInfo.unassignedUnits > 0) ? `<div class="product-preorder-line"><span class="product-info-heading">Đơn đặt trước & tiến độ</span>${needInfo.newBatchItems.map(entry=>`<div class="product-preorder-order-row"><button type="button" class="product-preorder-link" onclick="openWarehouseOrder('${escapeAttrJs(entry.orderId)}')">#${escapeHtml(entry.orderId)} · ${formatPackingNumber(entry.units)} ${unitLabel} · mẻ mới</button><button type="button" class="product-preorder-check ${entry.made?"done":""}" aria-label="${entry.made?"Bỏ xác nhận đã làm mẻ mới":"Xác nhận đã làm mẻ mới"}" title="${entry.made?"Bỏ xác nhận":"Xác nhận đã làm"}" onclick="toggleNewLotMadeStatus('${escapeAttrJs(entry.orderId)}',${entry.itemIndex},${!entry.made},this)"><span class="product-work-dot" aria-hidden="true"></span><span>${entry.made?"Đã làm":"Chưa làm"}</span></button></div>`).join("")}${needInfo.glueUnits>0?`<div class="product-stock-note">Chờ gia keo ${formatPackingNumber(needInfo.glueUnits)} ${unitLabel}${[...needInfo.glueOrderIds].map(id=>` · <button type="button" class="product-preorder-note-link" onclick="openWarehouseOrder('${escapeAttrJs(id)}')">#${escapeHtml(id)}</button>`).join("")}</div>`:""}${needInfo.unassignedUnits>0?`<div class="product-stock-note">Chưa gán mẻ ${formatPackingNumber(needInfo.unassignedUnits)} ${unitLabel}${[...needInfo.unassignedOrderIds].map(id=>` · <button type="button" class="product-preorder-note-link" onclick="openWarehouseOrder('${escapeAttrJs(id)}')">#${escapeHtml(id)}</button>`).join("")}</div>`:""}</div>` : ""}
               <div class="product-price-panel"><span class="product-info-heading">Giá bán</span>${priceSummary || `<div class="product-price-label">Chưa đặt giá</div>`}</div>
               ${p.specs ? `<div class="product-specs-panel"><span class="product-info-heading">Chi tiết sản phẩm</span><div class="product-specs-text">${escapeHtml(p.specs)}</div></div>` : ""}
             </div>
