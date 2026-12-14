@@ -60,6 +60,7 @@
       position: sticky;
       top: 0;
       z-index: 20;
+      cursor: pointer;
     }
 
     .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -71,6 +72,7 @@
       gap: 6px;
       align-items: center;
       flex-shrink: 0;
+      cursor: default;
     }
     .topbar-icon-btn {
       width: 40px;
@@ -365,6 +367,26 @@
     .search-clear-btn { position:absolute; right:6px; width:27px; height:27px; display:none; place-items:center; border:0; border-radius:50%; background:transparent; color:var(--muted); font-size:18px; line-height:1; cursor:pointer; }
     .search-clear-btn.visible { display:grid; }
     .search-clear-btn:hover { background:var(--surface); color:var(--primary); }
+    .warehouse-search-tools { position:relative; display:flex; align-items:center; gap:7px; flex:1 1 340px; min-width:0; }
+    .warehouse-search-tools .search-field { flex:1 1 auto; min-width:0; }
+    .product-order-open-btn { flex:none; min-width:84px; white-space:nowrap; }
+    .product-order-open-btn svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+    .product-order-popover { position:absolute; top:calc(100% + 7px); left:0; z-index:35; width:min(390px,calc(100vw - 28px)); padding:10px; border:1px solid var(--border); border-radius:14px; background:rgba(252,251,248,.98); box-shadow:0 14px 36px rgba(45,36,28,.2); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); }
+    .product-order-popover[hidden] { display:none !important; }
+    .product-order-popover.open { display:block; }
+    .product-order-popover-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:3px; }
+    .product-order-popover-head strong { color:var(--primary); font-size:13px; }
+    .product-order-help { margin-bottom:8px; color:var(--muted); font-size:10.8px; line-height:1.4; }
+    .product-order-list { display:grid; gap:3px; max-height:min(58vh,460px); overflow:auto; overscroll-behavior:contain; touch-action:pan-y; }
+    .product-order-item { display:block; width:100%; min-height:40px; padding:8px 10px; border:1px solid transparent; border-radius:9px; background:#fff; color:var(--text); font:inherit; font-size:12.5px; line-height:1.35; text-align:left; overflow-wrap:anywhere; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+    .product-order-item:hover { background:#F7F5F0; border-color:var(--border); }
+    .product-order-item:active { cursor:grabbing; }
+    .product-order-item.is-dragging { position:relative; z-index:1; opacity:.56; border-color:var(--accent); box-shadow:0 0 0 2px rgba(104,118,91,.14); }
+    .product-order-item.is-drop-target { box-shadow:0 -2px 0 var(--accent); }
+    .product-order-empty { padding:12px 8px; color:var(--muted); font-size:12px; text-align:center; }
+    .admin-product-card { scroll-margin-top:132px; }
+    .admin-product-card.product-target-flash { outline:2px solid var(--accent); outline-offset:2px; transition:outline-color .35s ease; }
+    @media (max-width:600px) { .warehouse-search-tools { flex:1 1 100%; } .product-order-popover { width:min(390px,calc(100vw - 28px)); } }
     .admin-floating-search { position:absolute; right:0; bottom:136px; z-index:5; width:min(330px, calc(100vw - 32px)); padding:8px; display:none; gap:6px; border:1px solid rgba(255,255,255,.95); border-radius:14px; background:rgba(250,249,246,.97); box-shadow:0 12px 32px rgba(46,41,35,.18); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px); pointer-events:auto; }
     .admin-nav-dock.search-open .admin-floating-search { display:flex; }
     .admin-floating-search .input { min-width:0; flex:1; }
@@ -1574,7 +1596,7 @@
 </head>
 <body>
   <div class="api-activity" id="apiActivity" role="status" aria-live="polite" aria-hidden="true">Đang xử lý yêu cầu...<span class="api-activity-bar" aria-hidden="true"></span></div>
-  <header class="topbar">
+  <header class="topbar" aria-label="Thanh đầu trang — bấm để về đầu trang">
     <div class="brand">
       <img src="logo.png" alt="Logo Tiệm giấy Thứ Ba" width="34" height="34" decoding="async" onerror="this.style.display='none'" />
       <h1>Quản lý — Tiệm giấy Thứ Ba</h1>
@@ -1709,7 +1731,15 @@
       <!-- TAB 2: KHO GIẤY -->
       <section id="tabProducts" style="display:none;">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
-          <div class="search-field"><input type="text" id="productSearchInput" aria-label="Tìm sản phẩm trong kho" class="input" placeholder="Tìm sản phẩm..." oninput="renderProducts(); updateSearchClearButton(this)" /><button type="button" class="search-clear-btn" aria-label="Xóa tìm kiếm sản phẩm" onclick="clearSearchInput('productSearchInput', renderProducts)">×</button></div>
+          <div class="warehouse-search-tools" id="warehouseSearchTools">
+            <div class="search-field"><input type="text" id="productSearchInput" aria-label="Tìm sản phẩm trong kho" class="input" placeholder="Tìm sản phẩm..." oninput="renderProducts(); updateSearchClearButton(this)" /><button type="button" class="search-clear-btn" aria-label="Xóa tìm kiếm sản phẩm" onclick="clearSearchInput('productSearchInput', renderProducts)">×</button></div>
+            <button type="button" class="btn btn-soft btn-sm product-order-open-btn" id="productOrderToggle" aria-expanded="false" aria-controls="productOrderPopover" aria-label="Mở danh sách thứ tự sản phẩm" title="Mở danh sách để đổi thứ tự sản phẩm" onclick="toggleProductOrderList(event)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>Thứ tự</span></button>
+            <div class="product-order-popover" id="productOrderPopover" role="dialog" aria-label="Danh sách thứ tự sản phẩm" hidden>
+              <div class="product-order-popover-head"><strong>Thứ tự sản phẩm</strong><button type="button" class="mini-pill-btn" onclick="closeProductOrderList()">Đóng</button></div>
+              <div class="product-order-help">Bấm tên để tới sản phẩm · kéo tên để đổi thứ tự (trên điện thoại, nhấn giữ rồi kéo).</div>
+              <div class="product-order-list" id="productOrderList" role="list" aria-label="Sản phẩm theo thứ tự hiển thị"></div>
+            </div>
+          </div>
           <button type="button" class="btn btn-primary" onclick="openProductModal()">+ Thêm sản phẩm</button>
         </div>
         <div class="filter-pills" id="productStatusFilters">
@@ -1720,7 +1750,7 @@
           <button type="button" class="pill" onclick="setProductFilter('preorder', this)">Có đặt trước</button>
         </div>
         <div id="productStockSummary" class="warehouse-stock-summary" aria-label="Tóm tắt số lượng tồn kho"></div>
-        <div id="productSortHint" class="admin-sort-hint" role="status">Kéo tay nắm để sắp xếp thứ tự hiển thị trên trang khách.</div>
+        <div id="productSortHint" class="admin-sort-hint" role="status">Mở “Thứ tự” cạnh ô tìm kiếm để sắp xếp; bấm tên sản phẩm trong danh sách để chuyển nhanh tới thẻ.</div>
         <div id="productsList"></div>
       </section>
 
@@ -2223,6 +2253,11 @@
             </select>
           </div>
         </div>
+
+        <label class="product-pack-toggle" id="prodMixEligibleGroup" for="prodMixEligible">
+          <input type="checkbox" id="prodMixEligible" />
+          <span><strong>Cho phép dùng sản phẩm này trong gói Mix A5</strong><small>Bỏ chọn nếu không muốn ghép mẫu giấy này vào gói Mix 10 tờ. Sản phẩm vẫn được bán riêng như bình thường.</small></span>
+        </label>
 
         <div class="form-group">
           <label for="prodSpecs">Đặc điểm, thông số (ngăn cách bằng dấu chấm)</label>
@@ -2944,6 +2979,17 @@
       try { localStorage.setItem(ADMIN_TAB_STORAGE_KEY, tab); } catch (e) {}
     }
 
+    function initAdminHeaderScrollToTop() {
+      const header = document.querySelector(".topbar");
+      if (!header || header.dataset.scrollTopBound === "1") return;
+      header.dataset.scrollTopBound = "1";
+      header.addEventListener("click", event => {
+        if (event.target.closest(".topbar-actions, a, button, input, select, textarea, [role='button']")) return;
+        const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+        window.scrollTo({ top: 0, left: 0, behavior });
+      });
+    }
+
     function loadAdminTab() {
       try {
         const tab = localStorage.getItem(ADMIN_TAB_STORAGE_KEY) || "orders";
@@ -3481,6 +3527,8 @@
     window.addEventListener("DOMContentLoaded", () => {
       initCustomSelects();
       initAdminReordering();
+      initProductOrderList();
+      initAdminHeaderScrollToTop();
       initOrderStatsCollapse();
       switchTab(loadAdminTab());
       const savedToken = loadSavedAdminSession();
@@ -6285,9 +6333,183 @@
       adminSortPersistBusy = false;
     }
 
+    let productOrderPointerState = null;
+    let productOrderSuppressClickUntil = 0;
+
+    function renderProductOrderList() {
+      const list = document.getElementById("productOrderList");
+      if (!list) return;
+      if (productOrderPointerState) return;
+      if (!allProducts.length) {
+        list.innerHTML = `<div class="product-order-empty">Chưa có sản phẩm</div>`;
+        return;
+      }
+      list.innerHTML = allProducts.map(product => {
+        const id = String(product.id || "");
+        const name = String(product.name || "Sản phẩm");
+        return `<button type="button" class="product-order-item" data-sort-card="product" data-sort-id="${escapeHtml(id)}" aria-label="Bấm để tới ${escapeHtml(name)}; kéo để đổi thứ tự">${escapeHtml(name)}</button>`;
+      }).join("");
+    }
+
+    function closeProductOrderList() {
+      const popover = document.getElementById("productOrderPopover");
+      const toggle = document.getElementById("productOrderToggle");
+      if (popover) { popover.hidden = true; popover.classList.remove("open"); }
+      if (toggle) toggle.setAttribute("aria-expanded", "false");
+    }
+
+    function toggleProductOrderList(event) {
+      event?.stopPropagation();
+      const popover = document.getElementById("productOrderPopover");
+      const toggle = document.getElementById("productOrderToggle");
+      if (!popover || !toggle) return;
+      if (!popover.hidden) { closeProductOrderList(); return; }
+      renderProductOrderList();
+      popover.hidden = false;
+      popover.classList.add("open");
+      toggle.setAttribute("aria-expanded", "true");
+    }
+
+    function goToInventoryProduct(productId) {
+      closeProductOrderList();
+      const search = document.getElementById("productSearchInput");
+      if (search) {
+        search.value = "";
+        updateSearchClearButton(search);
+      }
+      const allFilterButton = document.querySelector("#productStatusFilters .pill");
+      if (allFilterButton) setProductFilter("all", allFilterButton);
+      else { productFilter = "all"; renderProducts(); }
+      window.requestAnimationFrame(() => {
+        const card = document.getElementById(`product-card-${encodeURIComponent(String(productId || ""))}`);
+        if (!card) { showToast("Không tìm thấy sản phẩm trong danh sách kho."); return; }
+        const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+        card.scrollIntoView({ behavior, block: "start" });
+        card.classList.add("product-target-flash");
+        window.setTimeout(() => card.classList.remove("product-target-flash"), 1300);
+      });
+    }
+
+    function initProductOrderList() {
+      const wrapper = document.getElementById("warehouseSearchTools");
+      const list = document.getElementById("productOrderList");
+      if (!wrapper || !list || list.dataset.sortBound === "1") return;
+      list.dataset.sortBound = "1";
+      renderProductOrderList();
+
+      document.addEventListener("click", event => {
+        if (!wrapper.contains(event.target)) closeProductOrderList();
+      });
+      list.addEventListener("click", event => {
+        const row = event.target.closest(".product-order-item");
+        if (!row) return;
+        if (Date.now() < productOrderSuppressClickUntil) {
+          event.preventDefault();
+          event.stopPropagation();
+          return;
+        }
+        goToInventoryProduct(row.dataset.sortId);
+      });
+      list.addEventListener("pointerdown", event => {
+        const row = event.target.closest(".product-order-item");
+        if (!row || adminSortPersistBusy || (event.pointerType === "mouse" && event.button !== 0)) return;
+        const state = {
+          row,
+          list,
+          pointerId: event.pointerId,
+          pointerType: event.pointerType,
+          startX: event.clientX,
+          startY: event.clientY,
+          startScrollTop: list.scrollTop,
+          mode: "pending",
+          moved: false,
+          previousIds: getSortableIds(list, "product"),
+          timer: null,
+          dropTarget: null
+        };
+        productOrderPointerState = state;
+        try { row.setPointerCapture(event.pointerId); } catch (e) {}
+        if (event.pointerType === "touch") {
+          state.timer = window.setTimeout(() => {
+            if (productOrderPointerState !== state || state.mode !== "pending") return;
+            state.mode = "drag";
+            state.row.classList.add("is-dragging");
+          }, 420);
+        }
+      });
+      list.addEventListener("pointermove", event => {
+        const state = productOrderPointerState;
+        if (!state || state.list !== list || state.pointerId !== event.pointerId) return;
+        const dx = event.clientX - state.startX;
+        const dy = event.clientY - state.startY;
+        if (state.mode === "pending") {
+          if (state.pointerType === "touch") {
+            if (Math.hypot(dx, dy) < 8) return;
+            if (state.timer) window.clearTimeout(state.timer);
+            state.mode = "scroll";
+          } else {
+            if (Math.hypot(dx, dy) < 5) return;
+            state.mode = "drag";
+            state.row.classList.add("is-dragging");
+          }
+        }
+        if (state.mode === "scroll") {
+          list.scrollTop = state.startScrollTop - dy;
+          return;
+        }
+        if (state.mode !== "drag") return;
+        const over = document.elementFromPoint(event.clientX, event.clientY)?.closest(".product-order-item");
+        if (state.dropTarget && state.dropTarget !== over) state.dropTarget.classList.remove("is-drop-target");
+        if (!over || over === state.row || over.parentElement !== list) { state.dropTarget = null; return; }
+        state.dropTarget = over;
+        over.classList.add("is-drop-target");
+        const rect = over.getBoundingClientRect();
+        const before = event.clientY < rect.top + rect.height / 2;
+        const oldNext = state.row.nextElementSibling;
+        if (before && oldNext !== over) { list.insertBefore(state.row, over); state.moved = true; }
+        else if (!before && oldNext !== over.nextElementSibling) { list.insertBefore(state.row, over.nextSibling); state.moved = true; }
+      });
+
+      const finish = async (event, cancelled) => {
+        const state = productOrderPointerState;
+        if (!state || state.list !== list || state.pointerId !== event.pointerId) return;
+        productOrderPointerState = null;
+        if (state.timer) window.clearTimeout(state.timer);
+        state.row.classList.remove("is-dragging");
+        if (state.dropTarget) state.dropTarget.classList.remove("is-drop-target");
+        if (cancelled) { if (state.mode === "drag") renderProductOrderList(); return; }
+        if (state.mode === "scroll") {
+          productOrderSuppressClickUntil = Date.now() + 450;
+          return;
+        }
+        if (state.mode === "drag" && state.moved) {
+          productOrderSuppressClickUntil = Date.now() + 700;
+          event.preventDefault();
+          await persistAdminSort(list, "product", state.previousIds);
+          renderProductOrderList();
+        }
+      };
+      list.addEventListener("pointerup", event => { finish(event, false); });
+      list.addEventListener("pointercancel", event => { finish(event, true); });
+      list.addEventListener("keydown", async event => {
+        const row = event.target.closest(".product-order-item");
+        if (!row || adminSortPersistBusy || !["ArrowUp", "ArrowDown", "Home", "End"].includes(event.key)) return;
+        const rows = [...list.querySelectorAll(".product-order-item")];
+        const index = rows.indexOf(row);
+        const target = event.key === "Home" ? rows[0] : event.key === "End" ? rows[rows.length - 1] : rows[index + (event.key === "ArrowUp" ? -1 : 1)];
+        if (!target || target === row) return;
+        event.preventDefault();
+        const previousIds = getSortableIds(list, "product");
+        if (index < rows.indexOf(target)) list.insertBefore(row, target.nextSibling);
+        else list.insertBefore(row, target);
+        await persistAdminSort(list, "product", previousIds);
+        renderProductOrderList();
+        [...list.querySelectorAll(".product-order-item")].find(item => item.dataset.sortId === row.dataset.sortId)?.focus();
+      });
+    }
+
     function initAdminReordering() {
       [
-        { id: "productsList", type: "product" },
         { id: "feedbackAdminList", type: "feedback" }
       ].forEach(({ id, type }) => {
         const container = document.getElementById(id);
@@ -6373,12 +6595,10 @@
     function renderProducts() {
       renderAdminActionList();
       renderWarehouseStockSummary();
+      if (document.getElementById("productOrderPopover")?.classList.contains("open")) renderProductOrderList();
       const q = normalizeText(document.getElementById("productSearchInput")?.value || "");
-      const sortingEnabled = productFilter === "all" && !q;
       const sortHint = document.getElementById("productSortHint");
-      if (sortHint) sortHint.textContent = sortingEnabled
-        ? "Kéo tay nắm ⋮⋮ để đổi thứ tự trên trang khách. Dùng phím ↑/↓ khi tay nắm được focus."
-        : "Để sắp xếp toàn bộ danh sách, chọn “Tất cả” và xóa nội dung tìm kiếm trước. Kéo-thả hiện tạm khóa khi đang lọc.";
+      if (sortHint) sortHint.textContent = "Mở “Thứ tự” cạnh ô tìm kiếm để sắp xếp toàn bộ sản phẩm; bấm tên để chuyển nhanh tới thẻ sản phẩm.";
       const preorderNeedsMap = computePreorderNeedsByProduct();
       const readyReservationsMap = computeReadyReservationsByProduct();
 
@@ -6439,10 +6659,9 @@
         ].filter(Boolean).join("");
 
         return `
-          <div class="card admin-sortable-card admin-product-card" data-sort-card="product" data-sort-id="${escapeHtml(p.id)}" style="${!p.visible ? 'opacity:0.78;' : ''}">
+          <div id="product-card-${encodeURIComponent(String(p.id))}" class="card admin-product-card" style="${!p.visible ? 'opacity:0.78;' : ''}">
             <div class="card-top">
               <div style="display:flex; gap:8px; align-items:flex-start; flex:1; min-width:0;">
-                <button type="button" class="admin-sort-handle" data-sort-handle="product" aria-label="Kéo để sắp xếp ${escapeHtml(p.name)}" title="Kéo để sắp xếp sản phẩm" ${sortingEnabled ? "" : "disabled"}>⋮⋮</button>
                 ${imgs[0] ? `<img src="${escapeHtml(imgs[0])}" width="54" height="54" loading="lazy" style="width:54px; height:54px; border-radius:10px; object-fit:cover; border:1px solid var(--border); flex-shrink:0;" onerror="this.style.display='none'" />` : ""}
                 <div style="min-width:0;">
                   <div style="font-weight:700; color:var(--primary); font-size:14.5px;">${escapeHtml(p.name)} <span style="font-size:11.5px; font-weight:400; color:var(--muted);">(${escapeHtml(p.id)})</span></div>
@@ -6480,8 +6699,10 @@
       const isExistingPaper = !isItem && Boolean(productId);
       const packToggleGroup = document.getElementById("paperPackToggleGroup");
       const packToggle = document.getElementById("prodHasPack");
+      const mixEligibleGroup = document.getElementById("prodMixEligibleGroup");
       const hasPack = !isItem && Boolean(packToggle && packToggle.checked);
       if (packToggleGroup) packToggleGroup.style.display = isItem ? "none" : "flex";
+      if (mixEligibleGroup) mixEligibleGroup.style.display = isItem ? "none" : "flex";
       document.getElementById("paperPackSection").style.display = hasPack ? "flex" : "none";
       ["prodPackUnit", "prodPackSize", "prodPackPrice"].forEach(id => {
         const field = document.getElementById(id);
@@ -6659,6 +6880,7 @@
       document.getElementById("prodHasPack").checked = Boolean(p && p.productType !== "item" && Number(p.packSize || 1) > 1 && Number(p.packPrice || 0) > 0);
       document.getElementById("prodUnitPrice").value = p ? Number(p.unitPrice || 0) : 0;
       document.getElementById("prodVisible").value = p ? (p.visible ? "true" : "false") : "true";
+      document.getElementById("prodMixEligible").checked = Boolean(p && p.mixEligible !== false);
       document.getElementById("prodSpecs").value = p ? (p.specs || "") : "";
       document.getElementById("uploadStatus").textContent = "";
       document.getElementById("productImageFiles").value = "";
@@ -6712,6 +6934,7 @@
         packPrice: hasPack ? Number(document.getElementById("prodPackPrice").value || 0) : 0,
         unitPrice: Number(document.getElementById("prodUnitPrice").value || 0),
         visible: document.getElementById("prodVisible").value === "true",
+        mixEligible: document.getElementById("prodMixEligible").checked,
         specs: document.getElementById("prodSpecs").value.trim(),
         imageUrl: cleanImgs.join("\n")
       };
@@ -8704,7 +8927,8 @@
 
     function getQuickOrderMixableProducts() {
       return allProducts.filter(p => {
-        if (!p || p.visible === false || p.productType === "item" || Number(p.stock || 0) <= 0) return false;
+        const mixOff = p && (p.mixEligible === false || ["false", "0", "no", "off"].includes(String(p.mixEligible).trim().toLowerCase()));
+        if (!p || mixOff || p.visible === false || p.productType === "item" || Number(p.stock || 0) <= 0) return false;
         const searchable = normalizeText([p.category, p.productType, p.name, p.specs].join(" "));
         return /giay|paper/.test(searchable) && /(^|[^a-z0-9])a5([^a-z0-9]|$)/.test(searchable) && !/bao thu|phong bi|envelope/.test(searchable);
       });
@@ -8729,7 +8953,9 @@
       const box = document.getElementById("qoMixBuilder");
       if (!box) return;
       const products = getQuickOrderMixableProducts();
-      const totalPicked = Object.values(quickOrderMixDraft).reduce((sum, units) => sum + Number(units || 0), 0);
+      const eligibleIds = new Set(products.map(p => String(p.id)));
+      Object.keys(quickOrderMixDraft).forEach(id => { if (!eligibleIds.has(String(id))) delete quickOrderMixDraft[id]; });
+      const totalPicked = products.reduce((sum, p) => sum + Number(quickOrderMixDraft[p.id] || 0), 0);
       const remain = 10 - totalPicked;
       if (products.length < 2) {
         box.innerHTML = `<div style="font-size:11px; color:var(--muted); padding:5px 0;">Cần ít nhất 2 mẫu giấy A5 đủ điều kiện đang có sẵn trong kho để tạo gói Mix.</div>`;
@@ -8755,7 +8981,7 @@
       const product = getQuickOrderMixableProducts().find(p => String(p.id) === String(productId));
       if (!product) return;
       const current = Number(quickOrderMixDraft[productId] || 0);
-      const total = Object.values(quickOrderMixDraft).reduce((sum, units) => sum + Number(units || 0), 0);
+      const total = getQuickOrderMixableProducts().reduce((sum, p) => sum + Number(quickOrderMixDraft[p.id] || 0), 0);
       if (delta > 0) {
         const available = Math.max(0, Number(product.stock || 0) - getQuickOrderDraftUnitsForProduct(productId));
         if (total >= 10 || current >= available) return;
