@@ -2403,6 +2403,13 @@
             <option value="amount">Tự nhập số tiền</option>
           </select>
           <input type="number" id="editDepositAmount" class="input" min="0" step="1" inputmode="numeric" placeholder="Nhập số tiền cọc (đ)" style="display:none;margin-top:7px;" oninput="recalcEditOrderTotals()" />
+          <div id="editBalancePaymentWrap" class="form-group" style="display:none;margin-top:7px;">
+            <label for="editBalancePaymentMethod">Phần còn lại thu bằng</label>
+            <select id="editBalancePaymentMethod" class="select" onchange="recalcEditOrderTotals()">
+              <option value="Chuyển khoản trước">Chuyển khoản (tạo QR phần còn lại)</option>
+              <option value="COD">COD (thu hộ khi giao)</option>
+            </select>
+          </div>
           <div id="editDepositSummary" style="font-size:11.5px;color:var(--muted);margin-top:5px;"></div>
         </div>
 
@@ -2613,10 +2620,17 @@
             <option value="0">Không thu cọc</option>
             <option value="50">Cọc 50%</option>
             <option value="70">Cọc 70%</option>
-            <option value="amount">Tự nhập số tiền</option>
+          <option value="amount">Tự nhập số tiền</option>
+        </select>
+        <input type="number" id="qoDepositAmount" class="input" min="0" step="1" inputmode="numeric" placeholder="Nhập số tiền cọc (đ)" style="display:none;margin-top:7px;" oninput="recalcQuickOrderTotals()" />
+        <div id="qoBalancePaymentWrap" class="form-group" style="display:none;margin-top:7px;">
+          <label for="qoBalancePaymentMethod">Sau khi nhận cọc, phần còn lại thu bằng</label>
+          <select id="qoBalancePaymentMethod" class="select" onchange="recalcQuickOrderTotals()">
+            <option value="Chuyển khoản trước">Chuyển khoản (tạo QR phần còn lại)</option>
+            <option value="COD">COD (thu hộ khi giao)</option>
           </select>
-          <input type="number" id="qoDepositAmount" class="input" min="0" step="1" inputmode="numeric" placeholder="Nhập số tiền cọc (đ)" style="display:none;margin-top:7px;" oninput="recalcQuickOrderTotals()" />
-          <div id="qoDepositSummary" style="font-size:11.5px;color:var(--muted);margin-top:5px;">Chưa chọn cọc.</div>
+        </div>
+        <div id="qoDepositSummary" style="font-size:11.5px;color:var(--muted);margin-top:5px;">Chưa chọn cọc.</div>
         </div>
 
         <div class="form-group">
@@ -5236,6 +5250,11 @@
       }
     }
 
+    function depositPercentLabel(order) {
+      const percent = Number(order?.depositPercent || 0);
+      return percent > 0 ? `Cọc ${percent}%` : "Tiền cọc nhập tay";
+    }
+
     function renderOrders() {
       renderAdminActionList();
       renderMonthlyOrderStats();
@@ -5245,7 +5264,13 @@
       renderTopProductsChart(validOrders);
 
       const list = adminOrderTaskFilter === "payment"
-        ? baseFiltered.filter(o => !["Đã hủy", "Hoàn thành"].includes(String(o.status || "")) && ["Chuyển khoản trước", "Khách báo đã CK"].includes(String(o.paymentMethod || "")) && !(Number(o.depositAmount || 0) > 0 && (o.depositConfirmed === true || String(o.depositConfirmed).toUpperCase() === "TRUE")))
+        ? baseFiltered.filter(o => {
+          const hasDeposit = Number(o.depositAmount || 0) > 0;
+          const depositConfirmed = o.depositConfirmed === true || String(o.depositConfirmed || "").toUpperCase() === "TRUE";
+          const balanceMethod = String(o.balancePaymentMethod || (o.paymentMethod === "COD" ? "COD" : "Chuyển khoản trước"));
+          const needsTransferAction = hasDeposit ? (!depositConfirmed || (depositConfirmed && balanceMethod === "Chuyển khoản trước" && o.paymentMethod !== "Đã thanh toán CK")) : ["Chuyển khoản trước", "Khách báo đã CK"].includes(String(o.paymentMethod || ""));
+          return !["Đã hủy", "Hoàn thành"].includes(String(o.status || "")) && needsTransferAction;
+        })
         : adminOrderTaskFilter === "preparing"
         ? baseFiltered.filter(o => ["Đã xác nhận", "Đang chuẩn bị"].includes(String(o.status || "")))
         : adminOrderTaskFilter === "lot-assignment"
@@ -5280,7 +5305,10 @@
         const isPaid = o.paymentMethod === "Đã thanh toán CK";
         const hasDeposit = Number(o.depositAmount || 0) > 0;
         const depositConfirmed = o.depositConfirmed === true || String(o.depositConfirmed).toUpperCase() === "TRUE";
-        const isPendingTransfer = (o.paymentMethod === "Chuyển khoản trước" || o.paymentMethod === "Khách báo đã CK") && !(hasDeposit && depositConfirmed);
+        const balancePaymentMethod = String(o.balancePaymentMethod || (o.paymentMethod === "COD" ? "COD" : "Chuyển khoản trước"));
+        const awaitingDeposit = hasDeposit && !depositConfirmed;
+        const awaitingBalanceTransfer = hasDeposit && depositConfirmed && !isPaid && balancePaymentMethod === "Chuyển khoản trước";
+        const isPendingTransfer = awaitingDeposit || awaitingBalanceTransfer || (!hasDeposit && (o.paymentMethod === "Chuyển khoản trước" || o.paymentMethod === "Khách báo đã CK"));
         const primaryTemplate = getPrimaryOrderTemplate(o.status, o.orderId);
         const discountAmt = Number(o.discountAmount || 0);
         const discountSrcLabel = formatDiscountSourceLabel(o.discountSource, o.voucherCode);
@@ -5288,11 +5316,12 @@
         const lotStatusBadges = getOrderLotStatusBadges(o);
         const safeOrderId = escapeAttrJs(o.orderId);
         const balanceDue = Math.max(0, Number(o.balanceDue ?? (Number(o.total || 0) - Number(o.depositAmount || 0))));
-        const codToCollect = isPaid ? 0 : (hasDeposit && depositConfirmed ? balanceDue : Number(o.total || 0));
-        const canMakeQr = Boolean(o.qrBankId || document.getElementById("bankIdInput")?.value.trim());
-        const qrButtonLabel = hasDeposit
-          ? (depositConfirmed ? "Mở QR phần còn lại" : "Mở QR tiền cọc")
-          : "Mở QR thanh toán";
+        const codToCollect = isPaid ? 0 : (hasDeposit ? (depositConfirmed && balancePaymentMethod === "COD" ? balanceDue : 0) : (o.paymentMethod === "COD" ? Number(o.total || 0) : 0));
+        const qrBankId = String(document.getElementById("bankIdInput")?.value || o.qrBankId || "").trim().toUpperCase();
+        const qrAccountNo = String(document.getElementById("bankAccountNoInput")?.value || o.qrAccountNo || "").trim();
+        const canMakeQr = /^[A-Z0-9]{2,20}$/.test(qrBankId) && /^\d{4,25}$/.test(qrAccountNo);
+        const canShowOrderQr = canMakeQr && !isPaid && (awaitingDeposit || awaitingBalanceTransfer || (!hasDeposit && o.paymentMethod !== "COD"));
+        const qrButtonLabel = awaitingDeposit ? "Mở QR tiền cọc" : (hasDeposit ? "Mở QR phần còn lại" : "Mở QR thanh toán");
 
         const normPlatform = normalizePlatformName(o.platform);
         const parsedSocial = parseSocialHandleWithBackup(o.socialHandle, normPlatform);
@@ -5306,14 +5335,14 @@
           ? `<details class="order-audit-details"><summary>Lịch sử thao tác (${orderAudit.length})</summary><div class="order-audit-list">${orderAudit.map(log => `<div><strong>${escapeHtml(log.action)}</strong> • ${escapeHtml(log.actor)}<br><span>${escapeHtml(log.createdAt)} — ${escapeHtml(log.summary)}</span></div>`).join("")}</div></details>`
           : `<details class="order-audit-details"><summary>Lịch sử thao tác</summary><div style="color:var(--muted); font-size:12px;">Chưa có bản ghi thao tác cho đơn này.</div></details>`;
 
-        const payBadgeClass = isPaid ? "badge-ok" : (isPendingTransfer ? "badge-warn" : "badge-info");
-        const payBadgeLabel = hasDeposit && depositConfirmed && !isPaid
-          ? `Đã nhận cọc · còn ${fmtVND(balanceDue)}`
-          : (isPaid
-          ? "Đã thanh toán CK"
-          : (o.paymentMethod === "Khách báo đã CK"
-            ? "Khách báo đã CK"
-            : (isPendingTransfer ? "Chờ xác nhận CK" : "COD")));
+        const payBadgeClass = isPaid ? "badge-ok" : (hasDeposit ? "badge-warn" : (isPendingTransfer ? "badge-warn" : "badge-info"));
+        const payBadgeLabel = isPaid
+          ? "Đã thanh toán đủ"
+          : (awaitingDeposit
+            ? `Chờ xác nhận cọc ${fmtVND(o.depositAmount)}`
+            : (hasDeposit && depositConfirmed
+              ? (balancePaymentMethod === "COD" ? `Đã nhận cọc · còn COD ${fmtVND(balanceDue)}` : `Đã nhận cọc · chờ CK ${fmtVND(balanceDue)}`)
+              : (o.paymentMethod === "Khách báo đã CK" ? "Khách báo đã CK" : (isPendingTransfer ? "Chờ xác nhận CK" : "COD"))));
 
         return `
           <div class="card order-card" data-order-id="${escapeHtml(o.orderId)}">
@@ -5321,13 +5350,14 @@
               <div>
                 <strong style="display:block; color:var(--primary); font-size:14.5px;">#${escapeHtml(o.orderId)}</strong>
                 <div style="font-size:13px; font-weight:700; color:var(--text); margin-top:3px; overflow-wrap:anywhere;">${escapeHtml(o.customerName)}</div>
-                ${(isPendingTransfer || (hasDeposit && depositConfirmed && !isPaid && o.paymentMethod !== "COD") || (canMakeQr && o.paymentMethod !== "COD" && !isPaid)) ? `<div class="order-payment-actions">
-                  ${isPendingTransfer ? `<button type="button" class="btn" onclick="toggleOrderPayment('${safeOrderId}', this)">✓ ${hasDeposit ? "Xác nhận đã nhận cọc" : "Xác nhận CK"}</button>` : ""}
-                  ${hasDeposit && depositConfirmed && !isPaid && o.paymentMethod !== "COD" ? `<button type="button" class="btn" onclick="toggleOrderPayment('${safeOrderId}', this)">Đã nhận đủ</button>` : ""}
-                  ${canMakeQr && o.paymentMethod !== "COD" && !isPaid ? `<button type="button" class="btn" onclick="openOrderPaymentQr('${safeOrderId}')">${qrButtonLabel}` : ""}
+                ${(awaitingDeposit || awaitingBalanceTransfer || (!hasDeposit && isPendingTransfer) || canShowOrderQr) ? `<div class="order-payment-actions">
+                  ${awaitingDeposit ? `<button type="button" class="btn btn-soft btn-sm" onclick="toggleOrderPayment('${safeOrderId}', this)">✓ Xác nhận đã nhận cọc</button>` : ""}
+                  ${awaitingBalanceTransfer ? `<button type="button" class="btn btn-soft btn-sm" onclick="toggleOrderPayment('${safeOrderId}', this)">✓ Xác nhận đã nhận đủ phần còn lại</button>` : ""}
+                  ${!hasDeposit && isPendingTransfer ? `<button type="button" class="btn btn-soft btn-sm" onclick="toggleOrderPayment('${safeOrderId}', this)">✓ Xác nhận đã nhận CK</button>` : ""}
+                  ${canShowOrderQr ? `<button type="button" class="btn btn-soft btn-sm" onclick="openOrderPaymentQr('${safeOrderId}')">${qrButtonLabel}</button>` : ""}
                 </div>` : ""}
                 <div style="font-size:13px; font-weight:700; color:var(--primary); margin-top:3px;">Tổng: ${fmtVND(o.total)}</div>
-                ${Number(o.depositAmount || 0) > 0 ? `<div class="order-deposit-summary">${depositConfirmed ? "Đã nhận cọc" : `Tiền cọc dự kiến ${Number(o.depositPercent || 0)}%`}: <strong>${fmtVND(o.depositAmount)}</strong> · Còn lại: <strong>${fmtVND(balanceDue)}</strong></div>` : ""}
+                ${hasDeposit ? `<div class="order-deposit-summary"><strong>${depositConfirmed ? "CỌC ĐÃ NHẬN" : "CHƯA NHẬN CỌC"}</strong> · ${depositPercentLabel(o)}: <strong>${fmtVND(o.depositAmount)}</strong> · Còn lại: <strong>${fmtVND(balanceDue)}</strong> (${balancePaymentMethod === "COD" ? "COD" : "chuyển khoản"})</div>` : ""}
                 <div style="font-size:12px; color:var(--muted);">${escapeHtml(formatOrderCreatedAt(o.createdAt, o.orderId))}</div>
               </div>
               <div style="display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end;">
@@ -5396,8 +5426,12 @@
                 </div>
                 <div style="margin-top:3px; font-weight:700; color:var(--primary);">
                   ${isPaid
-                    ? `Đã thanh toán CK (Tổng đơn: ${fmtVND(o.total)})</span>`
-                    : `Thu hộ COD: ${fmtVND(codToCollect)}`
+                    ? `Đã thanh toán đủ (Tổng đơn: ${fmtVND(o.total)})`
+                    : (hasDeposit
+                      ? (awaitingDeposit
+                        ? `Chờ chuyển khoản cọc: ${fmtVND(o.depositAmount)}`
+                        : (balancePaymentMethod === "COD" ? `Còn thu COD: ${fmtVND(codToCollect)}` : `Còn chuyển khoản: ${fmtVND(balanceDue)}`))
+                      : (o.paymentMethod === "COD" ? `Thu hộ COD: ${fmtVND(codToCollect)}` : `Chờ chuyển khoản: ${fmtVND(o.total)}`))
                   }
                 </div>
               </div>
@@ -5641,17 +5675,40 @@
       else if (lastSavedRevision) showToast(`Đã lưu vận đơn & phí ship cho #${key}`);
     }
 
+    function getOrderPaymentSummaryText(order) {
+      const total = Number(order?.total || 0);
+      const deposit = Math.max(0, Number(order?.depositAmount || 0));
+      const depositConfirmed = order?.depositConfirmed === true || String(order?.depositConfirmed || "").toUpperCase() === "TRUE";
+      const balance = Math.max(0, Number(order?.balanceDue ?? (total - deposit)));
+      const balanceMethod = String(order?.balancePaymentMethod || (order?.paymentMethod === "COD" ? "COD" : "Chuyển khoản trước"));
+      if (deposit > 0) {
+        if (!depositConfirmed) return `Chờ chuyển khoản cọc ${fmtVND(deposit)}; sau khi nhận cọc, phần còn lại ${fmtVND(balance)} thu bằng ${balanceMethod === "COD" ? "COD" : "chuyển khoản"}.`;
+        if (order?.paymentMethod === "Đã thanh toán CK") return `Đã nhận cọc ${fmtVND(deposit)} và đã thanh toán đủ đơn ${fmtVND(total)}.`;
+        return `Đã nhận cọc ${fmtVND(deposit)}; còn ${fmtVND(balance)} thu bằng ${balanceMethod === "COD" ? "COD" : "chuyển khoản"}.`;
+      }
+      if (order?.paymentMethod === "Đã thanh toán CK") return `Đã thanh toán đủ qua chuyển khoản: ${fmtVND(total)}.`;
+      if (order?.paymentMethod === "Chuyển khoản trước" || order?.paymentMethod === "Khách báo đã CK") return `Chờ xác nhận chuyển khoản: ${fmtVND(total)}.`;
+      return `Thu hộ COD: ${fmtVND(total)}.`;
+    }
+
+    function getOrderTransferReminderDetails(order) {
+      const deposit = Math.max(0, Number(order?.depositAmount || 0));
+      const depositConfirmed = order?.depositConfirmed === true || String(order?.depositConfirmed || "").toUpperCase() === "TRUE";
+      const balanceMethod = String(order?.balancePaymentMethod || (order?.paymentMethod === "COD" ? "COD" : "Chuyển khoản trước"));
+      if (order?.paymentMethod === "Đã thanh toán CK") return { amount: 0, label: "Đã thanh toán đủ" };
+      if (deposit > 0 && depositConfirmed && balanceMethod === "COD") return { amount: 0, label: "Phần còn lại thu COD" };
+      if (deposit > 0) return depositConfirmed
+        ? { amount: Math.max(0, Number(order?.balanceDue ?? (Number(order?.total || 0) - deposit))), label: "phần còn lại" }
+        : { amount: deposit, label: "tiền cọc" };
+      if (order?.paymentMethod === "COD") return { amount: 0, label: "Thu hộ COD" };
+      return { amount: Math.max(0, Number(order?.total || 0)), label: "tổng thanh toán" };
+    }
+
     function copyOrderConfirmationTemplate(orderId) {
       const o = allOrders.find(item => String(item.orderId) === String(orderId));
       if (!o) return;
       const cleanPhone = String(o.phone || "").replace(/^'/, "");
-      const isPaid = o.paymentMethod === "Đã thanh toán CK";
-      const isPendingTransfer = o.paymentMethod === "Chuyển khoản trước" || o.paymentMethod === "Khách báo đã CK";
-      const payText = isPaid
-        ? `Đã thanh toán CK (Tổng đơn: ${fmtVND(o.total)})`
-        : (isPendingTransfer
-          ? `Chuyển khoản VietQR: ${fmtVND(o.total)} (Nội dung CK: ${o.orderId})`
-          : `Thu hộ COD: ${fmtVND(o.total)}`);
+      const payText = getOrderPaymentSummaryText(o);
 
       const msg = [
         `Chào ${o.customerName}, Tiệm giấy Thứ Ba xác nhận đơn hàng #${o.orderId} của bạn ạ:`,
@@ -5700,6 +5757,7 @@
           depositAmount: Number(o.depositAmount || 0),
           balanceDue: Math.max(0, Number(o.balanceDue ?? (Number(o.total || 0) - Number(o.depositAmount || 0)))),
           depositConfirmed: confirmingDeposit ? true : depositConfirmed,
+          balancePaymentMethod: o.balancePaymentMethod || (o.paymentMethod === "COD" ? "COD" : "Chuyển khoản trước"),
           qrBankId: o.qrBankId || document.getElementById("bankIdInput")?.value.trim() || "",
           qrAccountNo: document.getElementById("bankAccountNoInput")?.value.trim() || String(o.qrAccountNo || "").trim(),
           qrAccountName: document.getElementById("bankAccountNameInput")?.value.trim() || String(o.qrAccountName || "").trim(),
@@ -5710,7 +5768,7 @@
         const res = await callApi({ action: "update_order", order: updatedPayload });
         allOrders = res.orders || [];
         renderOrders();
-        showToast(confirmingDeposit ? `Đã xác nhận nhận cọc ${fmtVND(o.depositAmount)} cho đơn #${orderId}` : `Đã đổi đơn #${orderId} sang ${nextPay}`);
+        showToast(confirmingDeposit ? `Đã xác nhận nhận cọc ${fmtVND(o.depositAmount)} cho đơn #${orderId}` : (hasDeposit ? `Đã xác nhận thanh toán đủ đơn #${orderId}` : `Đã xác nhận đơn #${orderId} đã thanh toán`));
       } catch (err) {
         showToast("Lỗi đổi thanh toán: " + err.message);
         if (btn) { btn.disabled = false; btn.removeAttribute("aria-busy"); btn.textContent = oldLabel; }
@@ -5736,6 +5794,7 @@
           depositPercent:Number(order.depositPercent||0), depositAmount:Number(order.depositAmount||0),
           balanceDue:Number(order.balanceDue ?? (Number(order.total||0)-Number(order.depositAmount||0))),
           depositConfirmed:order.depositConfirmed===true || String(order.depositConfirmed||"").toUpperCase()==="TRUE",
+          balancePaymentMethod:order.balancePaymentMethod || (order.paymentMethod === "COD" ? "COD" : "Chuyển khoản trước"),
           qrBankId:bankId, qrAccountNo:accountNo, qrAccountName:accountName,
           trackingCode:order.trackingCode||"", shopShipFee:order.shopShipFee ?? null, note:order.note||"", channel:order.channel||""
         }});
@@ -5916,6 +5975,8 @@
       editDepositAmount.value = String(oldDepositAmount || (oldDepositPercent > 0 ? Math.round(Number(o.total || 0) * oldDepositPercent / 100) : ""));
       editDepositMode.disabled = oldDepositConfirmed;
       editDepositAmount.disabled = oldDepositConfirmed;
+      const oldBalanceMethod = String(o.balancePaymentMethod || (o.paymentMethod === "COD" ? "COD" : "Chuyển khoản trước"));
+      document.getElementById("editBalancePaymentMethod").value = oldBalanceMethod === "COD" ? "COD" : "Chuyển khoản trước";
 
       try {
         editingOrderItems = JSON.parse(o.itemsJson || "[]");
@@ -6084,14 +6145,17 @@
       const depositAmount = isCustomDeposit
         ? Math.max(0, Math.round(Number(depositInput?.value || 0)))
         : Math.round(total * depositPercent / 100);
+      const balanceMethod = document.getElementById("editBalancePaymentMethod")?.value || "Chuyển khoản trước";
+      const balanceWrap = document.getElementById("editBalancePaymentWrap");
+      if (balanceWrap) balanceWrap.style.display = depositAmount > 0 ? "flex" : "none";
       const editDepositSummary = document.getElementById("editDepositSummary");
       if (editDepositSummary) {
         const order = allOrders.find(item => String(item.orderId) === String(document.getElementById("editOrderId")?.value || ""));
         const isDepositConfirmed = order?.depositConfirmed === true || String(order?.depositConfirmed || "").toUpperCase() === "TRUE";
         editDepositSummary.textContent = isDepositConfirmed
-          ? `Đã xác nhận nhận cọc ${fmtVND(Number(order?.depositAmount || 0))}; không thể sửa số tiền đã nhận. Còn lại sau khi lưu: ${fmtVND(Math.max(0, total - Number(order?.depositAmount || 0)))}.`
+          ? `Đã xác nhận nhận cọc ${fmtVND(Number(order?.depositAmount || 0))}; không thể sửa số tiền đã nhận. Còn lại sau khi lưu: ${fmtVND(Math.max(0, total - Number(order?.depositAmount || 0)))} sẽ thu bằng ${balanceMethod === "COD" ? "COD" : "chuyển khoản"}.`
           : (depositAmount > 0
-            ? `${isCustomDeposit ? "Tiền cọc nhập tay" : `Cọc ${depositPercent}%`}: ${fmtVND(depositAmount)} · Còn lại: ${fmtVND(Math.max(0, total - depositAmount))}.`
+            ? `${isCustomDeposit ? "Tiền cọc nhập tay" : `Cọc ${depositPercent}%`}: ${fmtVND(depositAmount)} · Còn lại: ${fmtVND(Math.max(0, total - depositAmount))} sẽ thu bằng ${balanceMethod === "COD" ? "COD" : "chuyển khoản"}.`
             : (isCustomDeposit ? "Nhập tiền cọc lớn hơn 0 và không vượt tổng đơn." : "Đơn này không thu cọc."));
       }
 
@@ -6172,6 +6236,7 @@
         depositAmount,
         balanceDue: Math.max(0, Number(totals.total || 0) - depositAmount),
         depositConfirmed,
+        balancePaymentMethod: document.getElementById("editBalancePaymentMethod")?.value || "Chuyển khoản trước",
         qrBankId: existingOrder?.qrBankId || "",
         qrAccountNo: existingOrder?.qrAccountNo || "",
         qrAccountName: existingOrder?.qrAccountName || "",
@@ -8693,14 +8758,9 @@
       if (!o) return;
 
       const cleanPhone = String(o.phone || "").replace(/^'/, "");
-      const isPaid = o.paymentMethod === "Đã thanh toán CK";
-      const isPendingTransfer = o.paymentMethod === "Chuyển khoản trước" || o.paymentMethod === "Khách báo đã CK";
       const hasPreorder = orderHasPreorderItems(o);
-      const payText = isPaid
-        ? `Đã thanh toán CK (Tổng đơn: ${fmtVND(o.total)})`
-        : (isPendingTransfer
-          ? `Chuyển khoản VietQR: ${fmtVND(o.total)} (Nội dung CK: ${o.orderId})`
-          : `Thu hộ COD: ${fmtVND(o.total)}`);
+      const isPaid = o.paymentMethod === "Đã thanh toán CK";
+      const payText = getOrderPaymentSummaryText(o);
 
       if (tplType === "loyalty") {
         const voucher = getLoyaltyVoucherForOrder(o.orderId);
@@ -8737,9 +8797,7 @@
           trackCode
             ? `• Mã vận đơn (${carrierInfo.carrier}): ${trackCode}\n• Link theo dõi hành trình: ${carrierInfo.url}`
             : `• Tiệm sẽ cập nhật mã vận đơn ngay khi bưu cục quét kiện hàng nhé.`,
-          isPaid
-            ? `• Đơn đã thanh toán chuyển khoản.`
-            : `• Phí thu hộ COD khi nhận hàng: ${fmtVND(o.total)}.`,
+          `• ${getOrderPaymentSummaryText(o)}`,
           `Khi nhận được giấy bạn quay video mở hộp giúp tiệm để được hỗ trợ tốt nhất nhé. Cảm ơn bạn thật nhiều!`,
           groupLink ? `Mời bạn tham gia nhóm Zalo cộng đồng Tiệm giấy Thứ Ba để nhận thông báo mẫu giấy mới & ưu đãi dành riêng thành viên: ${groupLink}` : "",
           groupQrUrl ? `Mã QR tham gia nhóm Zalo: ${groupQrUrl}` : ""
@@ -8749,17 +8807,20 @@
       }
 
       if (tplType === "remind_qr") {
-        const bankId = document.getElementById("bankIdInput")?.value.trim() || "";
+        const transfer = getOrderTransferReminderDetails(o);
+        if (transfer.amount <= 0) { showToast(transfer.label === "Đã thanh toán đủ" ? "Đơn này đã thanh toán đủ." : "Phần còn lại của đơn này thu COD, không cần nhắc chuyển khoản."); return; }
+        const bankId = String(document.getElementById("bankIdInput")?.value || "").trim().toUpperCase();
         const accNo = document.getElementById("bankAccountNoInput")?.value.trim() || "";
         const accName = document.getElementById("bankAccountNameInput")?.value.trim() || "";
-        const qrLink = (bankId && accNo)
-          ? `https://img.vietqr.io/image/${encodeURIComponent(bankId)}-${encodeURIComponent(accNo)}-compact2.png?amount=${Math.round(Number(o.total || 0))}&addInfo=${encodeURIComponent(String(o.orderId || "").trim())}&accountName=${encodeURIComponent(accName)}`
+        const qrConfigValid = /^[A-Z0-9]{2,20}$/.test(bankId) && /^\d{4,25}$/.test(accNo);
+        const qrLink = qrConfigValid
+          ? buildVietQrImageUrl(bankId, accNo, accName, transfer.amount, String(o.orderId || "").trim())
           : "";
 
         const msg = [
           `Chào ${o.customerName}, tiệm gửi thông tin chuyển khoản cho đơn #${o.orderId} của bạn ạ:`,
-          `• Số tiền: ${fmtVND(o.total)}`,
-          (bankId && accNo) ? `• Ngân hàng: ${bankId} — STK: ${accNo}${accName ? ` (${accName})` : ""}` : "",
+          `• Số tiền ${transfer.label}: ${fmtVND(transfer.amount)}`,
+          qrConfigValid ? `• Ngân hàng: ${bankId} — STK: ${accNo}${accName ? ` (${accName})` : ""}` : "",
           `• Nội dung chuyển khoản: ${o.orderId}`,
           qrLink ? `• Link mã QR quét nhanh: ${qrLink}` : "",
           `Sau khi chuyển khoản xong bạn nhắn tiệm để tiệm xác nhận và gói hàng ngay nhé!`
@@ -8771,18 +8832,21 @@
     async function copyOrderTransferReminder(orderId) {
       const o = allOrders.find(item => String(item.orderId) === String(orderId));
       if (!o) return;
-      const bankId = document.getElementById("bankIdInput")?.value.trim() || "";
+      const transfer = getOrderTransferReminderDetails(o);
+      if (transfer.amount <= 0) { showToast(transfer.label === "Đã thanh toán đủ" ? "Đơn này đã thanh toán đủ." : "Phần còn lại của đơn này thu COD, không cần nhắc chuyển khoản."); return; }
+      const bankId = String(document.getElementById("bankIdInput")?.value || "").trim().toUpperCase();
       const accountNo = document.getElementById("bankAccountNoInput")?.value.trim() || "";
       const accountName = document.getElementById("bankAccountNameInput")?.value.trim() || "";
+      const qrConfigValid = /^[A-Z0-9]{2,20}$/.test(bankId) && /^\d{4,25}$/.test(accountNo);
       const transferContent = String(o.orderId || "").trim();
-      const qrUrl = (bankId && accountNo)
-        ? buildVietQrImageUrl(bankId, accountNo, accountName, Number(o.total || 0), transferContent)
+      const qrUrl = qrConfigValid
+        ? buildVietQrImageUrl(bankId, accountNo, accountName, transfer.amount, transferContent)
         : "";
       const cleanPhone = String(o.phone || "").replace(/^'/, "");
       const text = [
         `Chào ${o.customerName}, tiệm gửi thông tin chuyển khoản cho đơn #${o.orderId} của bạn ạ:`,
-        `• Số tiền: ${fmtVND(o.total)}`,
-        (bankId && accountNo) ? `• Ngân hàng: ${bankId} — STK: ${accountNo}${accountName ? ` (${accountName})` : ""}` : "",
+        `• Số tiền ${transfer.label}: ${fmtVND(transfer.amount)}`,
+        qrConfigValid ? `• Ngân hàng: ${bankId} — STK: ${accountNo}${accountName ? ` (${accountName})` : ""}` : "",
         `• Nội dung chuyển khoản: ${transferContent}`,
         qrUrl ? `• Link mã QR quét nhanh: ${qrUrl}` : "",
         `• SĐT liên hệ: ${cleanPhone}`,
@@ -8795,7 +8859,7 @@
       try {
         let imageSrc = qrUrl;
         try {
-          const response = await callApi({ action:"get_vietqr_image", bankId, accountNo, accountName, amount:Number(o.total || 0), addInfo:transferContent });
+          const response = await callApi({ action:"get_vietqr_image", bankId, accountNo, accountName, amount:transfer.amount, addInfo:transferContent });
           if (response?.ok && isUsableQrDataUrl(response.dataUrl)) imageSrc = response.dataUrl;
         } catch (e) { /* Giữ link QR làm fallback nếu máy chủ không trả ảnh. */ }
         const html = `<div>${escapeHtml(text).replace(/\n/g, "<br>")}<br><br><img src="${escapeHtml(imageSrc)}" alt="Mã QR thanh toán đơn ${escapeHtml(o.orderId)}" style="width:300px;max-width:100%;height:auto;"></div>`;
@@ -8948,6 +9012,8 @@
       document.getElementById("qoDepositPercent").value = "0";
       document.getElementById("qoDepositAmount").value = "";
       document.getElementById("qoDepositAmount").style.display = "none";
+      document.getElementById("qoBalancePaymentMethod").value = "Chuyển khoản trước";
+      document.getElementById("qoBalancePaymentWrap").style.display = "none";
       document.getElementById("qoTrackingCode").value = "";
       document.getElementById("qoNote").value = "";
       document.getElementById("qoProdSearchInput").value = "";
@@ -9446,15 +9512,18 @@
       const depositAmount = isCustomDeposit
         ? Math.max(0, Math.round(Number(depositInput?.value || 0)))
         : Math.round(total * depositPercent / 100);
+      const balanceWrap = document.getElementById("qoBalancePaymentWrap");
+      if (balanceWrap) balanceWrap.style.display = depositAmount > 0 ? "flex" : "none";
+      const balanceMethod = document.getElementById("qoBalancePaymentMethod")?.value || "Chuyển khoản trước";
       const depositSummary = document.getElementById("qoDepositSummary");
       if (depositSummary) depositSummary.textContent = depositAmount > 0
-        ? `${isCustomDeposit ? "Tiền cọc nhập tay" : `Cọc ${depositPercent}%`}: ${fmtVND(depositAmount)} · Còn lại: ${fmtVND(Math.max(0, total - depositAmount))}. QR nội dung: Coc DH...`
+        ? `${isCustomDeposit ? "Tiền cọc nhập tay" : `Cọc ${depositPercent}%`}: ${fmtVND(depositAmount)} · Còn lại ${fmtVND(Math.max(0, total - depositAmount))} sẽ thu bằng ${balanceMethod === "COD" ? "COD" : "chuyển khoản (có QR sau khi nhận cọc)"}. QR cọc được tạo riêng.`
         : (isCustomDeposit ? "Nhập số tiền cọc lớn hơn 0 và không vượt quá tổng đơn." : "Chưa chọn cọc.");
 
       document.getElementById("qoTotalsSummary").innerHTML = `
         <div>Tiền hàng: <strong>${fmtVND(subtotal)}</strong> • Giảm giá: <strong style="color:var(--accent);">-${fmtVND(discountAmount)}</strong> • Ship: <strong>${fmtVND(shipFee)}</strong></div>
         <div style="margin-top:4px; font-size:14.5px; font-weight:700; color:var(--primary);">
-          Tổng đơn: ${fmtVND(total)} — ${isPaid ? "Đã thanh toán CK (0đ COD)" : (payMethod === "Chuyển khoản trước" ? `Chuyển khoản VietQR: ${fmtVND(total)}` : `Thu hộ COD: ${fmtVND(total)}`)}
+          Tổng đơn: ${fmtVND(total)} — ${depositAmount > 0 ? `Chờ chuyển khoản tiền cọc ${fmtVND(depositAmount)}; còn lại ${balanceMethod === "COD" ? "COD" : "chuyển khoản"}` : (isPaid ? "Đã thanh toán CK (0đ COD)" : (payMethod === "Chuyển khoản trước" ? `Chuyển khoản VietQR: ${fmtVND(total)}` : `Thu hộ COD: ${fmtVND(total)}`))}
         </div>
       `;
       return { subtotal, discountType: dType, discountValue: dVal, discountAmount, shipFee, total };
@@ -9496,6 +9565,11 @@
       if (!order) { showToast("Không tìm thấy đơn để mở QR."); return; }
       const deposit = Math.max(0, Number(order.depositAmount || 0));
       const depositConfirmed = order.depositConfirmed === true || String(order.depositConfirmed || "").toUpperCase() === "TRUE";
+      const balancePaymentMethod = String(order.balancePaymentMethod || (order.paymentMethod === "COD" ? "COD" : "Chuyển khoản trước"));
+      if (deposit > 0 && depositConfirmed && balancePaymentMethod === "COD") {
+        showToast("Phần còn lại của đơn này đang cài COD; không cần tạo QR phần còn lại.");
+        return;
+      }
       const amount = deposit > 0 && !depositConfirmed ? deposit : (deposit > 0 ? Math.max(0, Number(order.balanceDue || 0)) : Number(order.total || 0));
       if (amount <= 0) { showToast("Đơn này không còn khoản cần thanh toán."); return; }
       const addInfo = String(order.orderId || "").trim();
@@ -9664,8 +9738,19 @@
         showToast("Tiền cọc phải lớn hơn 0 và không vượt quá tổng đơn.");
         return;
       }
+      const bankIdForDeposit = document.getElementById("bankIdInput")?.value.trim() || "";
+      const accountNoForDeposit = document.getElementById("bankAccountNoInput")?.value.trim() || "";
+      if (depositAmount > 0 && (!bankIdForDeposit || !accountNoForDeposit)) {
+        btn.disabled = false;
+        btn.textContent = "Lưu & Tạo đơn";
+        showToast("Đơn có tiền cọc cần cấu hình mã ngân hàng và số tài khoản trong Cài đặt để tạo QR.");
+        return;
+      }
       const selectedPayMethod = document.getElementById("qoPaymentMethod").value;
       const payMethod = depositAmount > 0 ? "Chuyển khoản trước" : selectedPayMethod;
+      const balancePaymentMethod = depositAmount > 0
+        ? (document.getElementById("qoBalancePaymentMethod")?.value || "Chuyển khoản trước")
+        : (selectedPayMethod === "COD" ? "COD" : "Chuyển khoản trước");
       const status = document.getElementById("qoStatus").value;
       const trackingCode = document.getElementById("qoTrackingCode").value.trim();
       const note = document.getElementById("qoNote").value.trim();
@@ -9686,6 +9771,7 @@
         shipFeeMode: qoShipManualOverride ? "manual" : "policy",
         voucherCode: qoResolvedDiscountSource === "manual" ? "" : (qoResolvedVoucherCode || ""),
         paymentMethod: payMethod,
+        balancePaymentMethod,
         qrBankId: document.getElementById("bankIdInput")?.value.trim() || "",
         qrAccountNo: document.getElementById("bankAccountNoInput")?.value.trim() || "",
         qrAccountName: document.getElementById("bankAccountNameInput")?.value.trim() || "",
@@ -9746,10 +9832,10 @@
         const confirmMsg = [
           `Chào ${created.customerName}, Tiệm giấy Thứ Ba đã lên đơn #${created.orderId} cho bạn ạ:`,
           `• Sản phẩm: ${created.itemsSummary}`,
-          `• Tổng thanh toán: ${fmtVND(created.total)} (${created.paymentMethod})`,
-          depositAmount > 0 ? `• Tiền cọc${created.depositMode === "amount" ? "" : ` (${Number(created.depositPercent || 0)}%)`}: ${fmtVND(depositAmount)} — Còn lại: ${fmtVND(Math.max(0, Number(created.total || 0) - depositAmount))}` : "",
-          (payMethod === "Chuyển khoản trước" && bankId && accNo)
-            ? `• Chuyển khoản: ${bankId} — STK ${accNo}${accName ? ` (${accName})` : ""} — Nội dung: ${qrInfo}`
+          `• Tổng đơn: ${fmtVND(created.total)}`,
+          depositAmount > 0 ? `• Tiền cọc cần chuyển khoản${created.depositMode === "amount" ? "" : ` (${Number(created.depositPercent || 0)}%)`}: ${fmtVND(depositAmount)} — Còn lại ${fmtVND(Math.max(0, Number(created.total || 0) - depositAmount))} thu bằng ${created.balancePaymentMethod === "COD" ? "COD" : "chuyển khoản"}.` : (created.paymentMethod === "Đã thanh toán CK" ? "• Đơn đã thanh toán chuyển khoản." : (created.paymentMethod === "COD" ? `• Thu hộ COD: ${fmtVND(created.total)}` : `• Chuyển khoản: ${fmtVND(created.total)}`)),
+          ((depositAmount > 0 || payMethod === "Chuyển khoản trước") && bankId && accNo)
+            ? `• Thông tin chuyển khoản${depositAmount > 0 ? " tiền cọc" : ""}: ${bankId} — STK ${accNo}${accName ? ` (${accName})` : ""} — Nội dung: ${qrInfo}`
             : "",
           `Bạn kiểm tra lại giúp tiệm nhé. Cảm ơn bạn đã ủng hộ Tiệm giấy Thứ Ba!`
         ].filter(Boolean).join("\n");
