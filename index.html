@@ -1351,7 +1351,8 @@
       color:var(--muted);
       font-size:11.8px;
       line-height:1.35;
-      white-space:nowrap;
+      white-space:normal;
+      overflow-wrap:anywhere;
     }
     @media (max-width:600px) {
       .card-top { flex-direction:row; align-items:flex-start; gap:7px; }
@@ -5351,9 +5352,9 @@
                 <strong style="display:block; color:var(--primary); font-size:14.5px;">#${escapeHtml(o.orderId)}</strong>
                 <div style="font-size:13px; font-weight:700; color:var(--text); margin-top:3px; overflow-wrap:anywhere;">${escapeHtml(o.customerName)}</div>
                 ${(awaitingDeposit || awaitingBalanceTransfer || (!hasDeposit && isPendingTransfer) || canShowOrderQr) ? `<div class="order-payment-actions">
-                  ${awaitingDeposit ? `<button type="button" class="btn btn-soft btn-sm" onclick="toggleOrderPayment('${safeOrderId}', this)">✓ Xác nhận đã nhận cọc</button>` : ""}
-                  ${awaitingBalanceTransfer ? `<button type="button" class="btn btn-soft btn-sm" onclick="toggleOrderPayment('${safeOrderId}', this)">✓ Xác nhận đã nhận đủ phần còn lại</button>` : ""}
-                  ${!hasDeposit && isPendingTransfer ? `<button type="button" class="btn btn-soft btn-sm" onclick="toggleOrderPayment('${safeOrderId}', this)">✓ Xác nhận đã nhận CK</button>` : ""}
+                  ${awaitingDeposit ? `<button type="button" class="btn btn-soft btn-sm" onclick="toggleOrderPayment('${safeOrderId}', this)">Đã nhận cọc</button>` : ""}
+                  ${awaitingBalanceTransfer ? `<button type="button" class="btn btn-soft btn-sm" onclick="toggleOrderPayment('${safeOrderId}', this)">Đã nhận đủ</button>` : ""}
+                  ${!hasDeposit && isPendingTransfer ? `<button type="button" class="btn btn-soft btn-sm" onclick="toggleOrderPayment('${safeOrderId}', this)">Đã nhận CK</button>` : ""}
                   ${canShowOrderQr ? `<button type="button" class="btn btn-soft btn-sm" onclick="openOrderPaymentQr('${safeOrderId}')">${qrButtonLabel}</button>` : ""}
                 </div>` : ""}
                 <div style="font-size:13px; font-weight:700; color:var(--primary); margin-top:3px;">Tổng: ${fmtVND(o.total)}</div>
@@ -6152,8 +6153,11 @@
       if (editDepositSummary) {
         const order = allOrders.find(item => String(item.orderId) === String(document.getElementById("editOrderId")?.value || ""));
         const isDepositConfirmed = order?.depositConfirmed === true || String(order?.depositConfirmed || "").toUpperCase() === "TRUE";
+        const receivedDeposit = Math.max(0, Number(order?.depositAmount || 0));
         editDepositSummary.textContent = isDepositConfirmed
-          ? `Đã xác nhận nhận cọc ${fmtVND(Number(order?.depositAmount || 0))}; không thể sửa số tiền đã nhận. Còn lại sau khi lưu: ${fmtVND(Math.max(0, total - Number(order?.depositAmount || 0)))} sẽ thu bằng ${balanceMethod === "COD" ? "COD" : "chuyển khoản"}.`
+          ? (total < receivedDeposit
+            ? `Tổng đơn mới (${fmtVND(total)}) thấp hơn cọc đã nhận (${fmtVND(receivedDeposit)}). Không thể lưu mức tổng này.`
+            : `Đã nhận cọc ${fmtVND(receivedDeposit)}; số dư sau khi lưu: ${fmtVND(total - receivedDeposit)} thu bằng ${balanceMethod === "COD" ? "COD" : "chuyển khoản"}.`)
           : (depositAmount > 0
             ? `${isCustomDeposit ? "Tiền cọc nhập tay" : `Cọc ${depositPercent}%`}: ${fmtVND(depositAmount)} · Còn lại: ${fmtVND(Math.max(0, total - depositAmount))} sẽ thu bằng ${balanceMethod === "COD" ? "COD" : "chuyển khoản"}.`
             : (isCustomDeposit ? "Nhập tiền cọc lớn hơn 0 và không vượt tổng đơn." : "Đơn này không thu cọc."));
@@ -6168,10 +6172,19 @@
         srcDisp.value = formatDiscountSourceLabel(editDiscountSourceState, curVoucherCode) || (discountAmount > 0 ? "Chiết khấu tay (manual)" : "Không giảm giá");
       }
 
+      const orderForPaymentSummary = allOrders.find(item => String(item.orderId) === String(document.getElementById("editOrderId")?.value || ""));
+      const paymentDeposit = orderForPaymentSummary?.depositConfirmed === true || String(orderForPaymentSummary?.depositConfirmed || "").toUpperCase() === "TRUE"
+        ? Math.max(0, Number(orderForPaymentSummary?.depositAmount || 0))
+        : depositAmount;
+      const paymentSummary = isPaid
+        ? "Đã thanh toán đủ"
+        : (paymentDeposit > 0
+          ? `Cọc ${fmtVND(paymentDeposit)} · còn ${fmtVND(Math.max(0, total - paymentDeposit))} · ${balanceMethod === "COD" ? "COD" : "chuyển khoản"}`
+          : (payMethod === "COD" ? `Thu COD: ${fmtVND(total)}` : `Chờ chuyển khoản: ${fmtVND(total)}`));
       document.getElementById("editOrderTotalsSummary").innerHTML = `
         <div>Tiền hàng: <strong>${fmtVND(subtotal)}</strong> • Giảm giá: <strong style="color:var(--accent);">-${fmtVND(discountAmount)}</strong> • Phí ship: <strong>${fmtVND(shipFee)}</strong></div>
         <div style="margin-top:4px; font-size:14.5px; font-weight:700; color:var(--primary);">
-          Tổng đơn: ${fmtVND(total)} — ${isPaid ? "Đã thanh toán CK (0đ COD)" : `Thu hộ COD: ${fmtVND(total)}`}
+          Tổng đơn: ${fmtVND(total)} — ${paymentSummary}
         </div>
       `;
       return { subtotal, discountType: dType, discountValue: dVal, discountAmount, shipFee, total };
@@ -6208,6 +6221,12 @@
         ? Math.round(Number(document.getElementById("editDepositAmount")?.value || 0))
         : Math.round(Number(totals.total || 0) * depositPercent / 100);
       const depositAmount = depositConfirmed ? Number(existingOrder?.depositAmount || 0) : requestedDepositAmount;
+      if (depositConfirmed && depositAmount > Number(totals.total || 0)) {
+        btn.disabled = false;
+        btn.textContent = "Lưu thay đổi đơn hàng";
+        showToast("Tổng đơn không thể thấp hơn tiền cọc đã nhận; hãy điều chỉnh đơn hoặc xử lý hoàn cọc trước.");
+        return;
+      }
       if (!depositConfirmed && (depositAmount < 0 || depositAmount > Number(totals.total || 0) || (editDepositMode === "amount" && depositAmount <= 0))) {
         btn.disabled = false;
         btn.textContent = "Lưu thay đổi đơn hàng";
