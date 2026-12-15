@@ -5402,7 +5402,7 @@
             <!-- Khối điều khiển cố định chống xô lệch trên điện thoại -->
             <div class="order-controls-wrap">
               <div class="order-status-row">
-                <select aria-label="Trạng thái đơn hàng ${escapeHtml(o.orderId)}" class="select" onchange="changeOrderStatus('${safeOrderId}', this.value, this)">
+                <select aria-label="Trạng thái đơn hàng ${escapeHtml(o.orderId)}" class="select" ${pendingOrderStatusUpdates.has(String(o.orderId)) ? "disabled" : ""} onchange="changeOrderStatus('${safeOrderId}', this.value, this)">
                   ${statuses.map(st => `<option value="${st}" ${st === o.status ? 'selected' : ''}>${st}</option>`).join("")}
                 </select>
                 <div class="order-main-actions">
@@ -5731,9 +5731,22 @@
       } catch (err) { showToast("Lỗi đổi phương thức: " + err.message); if (btn) btn.disabled = false; }
     }
 
+    const pendingOrderStatusUpdates = new Map();
+    function applyPendingOrderStatusUpdates() {
+      pendingOrderStatusUpdates.forEach((status, id) => {
+        const row = allOrders.find(item => String(item.orderId) === String(id));
+        if (row) row.status = status;
+      });
+    }
+
     async function changeOrderStatus(orderId, newStatus, statusSelect = null) {
       const order = allOrders.find(item => String(item.orderId) === String(orderId));
       const previousStatus = order?.status || "";
+      if (!order) return;
+      // Optimistic UI: reflect immediately; server remains authoritative and errors roll this back.
+      order.status = newStatus;
+      pendingOrderStatusUpdates.set(String(orderId), newStatus);
+      renderOrders();
       const card = statusSelect?.closest(".order-card");
       const primaryButton = card?.querySelector(".order-main-actions > .btn");
       if (statusSelect) statusSelect.disabled = true;
@@ -5760,7 +5773,8 @@
           res = await callApi({ action: "update_order_status", orderId, status: newStatus, overrideBatchConflict: true });
         }
         if (Array.isArray(res.orders)) allOrders = res.orders;
-        else if (order) order.status = newStatus;
+        pendingOrderStatusUpdates.delete(String(orderId));
+        applyPendingOrderStatusUpdates();
         if (Array.isArray(res.products)) allProducts = res.products;
         if (Array.isArray(res.vouchers)) {
           allVouchers = res.vouchers;
@@ -5773,6 +5787,11 @@
           : "";
         showToast(`Đã cập nhật đơn #${orderId} → ${newStatus}${loyaltyNote}`);
       } catch (err) {
+        pendingOrderStatusUpdates.delete(String(orderId));
+        const currentOrder = allOrders.find(item => String(item.orderId) === String(orderId));
+        if (currentOrder) currentOrder.status = previousStatus;
+        applyPendingOrderStatusUpdates();
+        renderOrders();
         if (statusSelect) {
           statusSelect.disabled = false;
           statusSelect.value = previousStatus;
@@ -6251,6 +6270,10 @@
 
     let adminSortDragState = null;
     let adminSortPersistBusy = false;
+    // Khi đang lưu một lần sắp xếp, giữ lại thứ tự mới nhất thay vì khóa thao tác kéo-thả.
+    let pendingAdminSort = null;
+    let confirmedProductOrder = null;
+    let confirmedFeedbackOrder = null;
 
     function getSortableCards(container, type) {
       return [...container.querySelectorAll(`[data-sort-card="${type}"]`)];
@@ -6275,42 +6298,66 @@
     }
 
     async function persistAdminSort(container, type, previousIds, orderedIds) {
-      const ids = Array.isArray(orderedIds) ? orderedIds.map(id => String(id)) : getSortableIds(container, type);
+      const ids = (Array.isArray(orderedIds) ? orderedIds : getSortableIds(container, type)).map(id => String(id));
       if (ids.length < 2 || ids.every((id, index) => id === previousIds[index])) return;
-      if (adminSortPersistBusy) { showToast("Đang lưu một thứ tự khác; chờ xong rồi thử lại nhé."); if (type === "product") renderProducts(); else renderFeedbackAdminList(); return; }
-      adminSortPersistBusy = true;
+
+      // Cập nhật model + giao diện ngay; nếu request đang chạy thì chỉ xếp thứ tự mới nhất.
       if (type === "product") {
-        const previous = allProducts.slice();
         const byId = new Map(allProducts.map(product => [String(product.id), product]));
-        allProducts = ids.map(id => byId.get(id)).filter(Boolean);
+        const reordered = ids.map(id => byId.get(id)).filter(Boolean);
+        if (reordered.length !== allProducts.length) { renderProducts(); showToast("Danh sách sản phẩm vừa thay đổi; hãy tải lại rồi thử lại."); return; }
+        allProducts = reordered;
         renderProducts();
-        try {
-          const result = await callApi({ action: "reorder_products", ids });
-          allProducts = Array.isArray(result.products) ? result.products : allProducts;
-          renderProducts();
-          showToast("Đã lưu thứ tự sản phẩm.");
-        } catch (err) {
-          allProducts = previous;
-          renderProducts();
-          showToast("Chưa lưu được thứ tự sản phẩm: " + err.message);
-        }
       } else {
-        const previous = allFeedbacks.map(item => ({ ...item }));
         const byId = new Map(allFeedbacks.map(item => [String(item.id), item]));
-        allFeedbacks = ids.map(id => byId.get(id)).filter(Boolean).map((item, index) => ({ ...item, displayOrder: index }));
+        const reordered = ids.map(id => byId.get(id)).filter(Boolean);
+        if (reordered.length !== allFeedbacks.length) { renderFeedbackAdminList(); showToast("Danh sách đánh giá vừa thay đổi; hãy tải lại rồi thử lại."); return; }
+        allFeedbacks = reordered.map((item, index) => ({ ...item, displayOrder: index }));
         renderFeedbackAdminList();
-        try {
-          const result = await callApi({ action: "reorder_feedbacks", ids });
-          allFeedbacks = Array.isArray(result.feedbacks) ? result.feedbacks : allFeedbacks;
-          renderFeedbackAdminList();
-          showToast("Đã lưu thứ tự đánh giá.");
-        } catch (err) {
-          allFeedbacks = previous;
-          renderFeedbackAdminList();
-          showToast("Chưa lưu được thứ tự đánh giá: " + err.message);
-        }
       }
-      adminSortPersistBusy = false;
+      pendingAdminSort = { type, ids };
+      if (adminSortPersistBusy) return;
+
+      // Lưu thứ tự xác nhận gần nhất làm điểm rollback nếu request đầu tiên lỗi.
+      if (type === "product" && !confirmedProductOrder) confirmedProductOrder = previousIds.map(String);
+      if (type === "feedback" && !confirmedFeedbackOrder) confirmedFeedbackOrder = previousIds.map(String);
+      adminSortPersistBusy = true;
+      try {
+        while (pendingAdminSort) {
+          const current = pendingAdminSort;
+          pendingAdminSort = null;
+          try {
+            const result = await callApi({ action: current.type === "product" ? "reorder_products" : "reorder_feedbacks", ids: current.ids });
+            if (current.type === "product") {
+              confirmedProductOrder = (result.products || []).map(item => String(item.id));
+              // Không ghi đè một thay đổi mới hơn đang chờ gửi.
+              if (!pendingAdminSort) { allProducts = Array.isArray(result.products) ? result.products : allProducts; renderProducts(); }
+            } else {
+              confirmedFeedbackOrder = (result.feedbacks || []).map(item => String(item.id));
+              if (!pendingAdminSort) { allFeedbacks = Array.isArray(result.feedbacks) ? result.feedbacks : allFeedbacks; renderFeedbackAdminList(); }
+            }
+            if (!pendingAdminSort) showToast(current.type === "product" ? "Đã lưu thứ tự sản phẩm." : "Đã lưu thứ tự đánh giá.");
+          } catch (err) {
+            if (pendingAdminSort) {
+              // Có thứ tự mới hơn: tiếp tục gửi thứ tự đó thay vì hoàn tác giao diện mới.
+              showToast("Lần sắp xếp trước chưa xác nhận; đang lưu thứ tự mới nhất…");
+              continue;
+            }
+            if (current.type === "product" && confirmedProductOrder) {
+              const byId = new Map(allProducts.map(product => [String(product.id), product]));
+              allProducts = confirmedProductOrder.map(id => byId.get(id)).filter(Boolean);
+              renderProducts();
+            } else if (current.type === "feedback" && confirmedFeedbackOrder) {
+              const byId = new Map(allFeedbacks.map(item => [String(item.id), item]));
+              allFeedbacks = confirmedFeedbackOrder.map(id => byId.get(id)).filter(Boolean);
+              renderFeedbackAdminList();
+            }
+            showToast(`Chưa lưu được thứ tự ${current.type === "product" ? "sản phẩm" : "đánh giá"}: ` + err.message);
+          }
+        }
+      } finally {
+        adminSortPersistBusy = false;
+      }
     }
 
     let warehouseSummaryPointerState = null;
@@ -6901,6 +6948,13 @@
         imageUrl: cleanImgs.join("\n")
       };
 
+      const priorProduct = productPayload.id ? allProducts.find(item => String(item.id) === String(productPayload.id)) : null;
+      const priorSnapshot = priorProduct ? { ...priorProduct } : null;
+      if (priorProduct) {
+        Object.assign(priorProduct, productPayload);
+        renderProducts();
+        renderOrders();
+      }
       try {
         const res = await callApi({ action: "save_product", product: productPayload });
         allProducts = res.products || [];
@@ -6912,7 +6966,13 @@
         const held=Number(res.autoAllocated?.units||0);
         showToast(held>0?`Đã lưu sản phẩm; tự giữ ${held} tờ cho đơn đặt trước.`:"Đã lưu thông tin sản phẩm");
       } catch (err) {
-        showToast("Lỗi lưu sản phẩm: " + err.message);
+        if (priorSnapshot) {
+          const index = allProducts.findIndex(item => String(item.id) === String(productPayload.id));
+          if (index >= 0) allProducts[index] = priorSnapshot;
+          renderProducts();
+          renderOrders();
+        }
+        showToast("Lỗi lưu sản phẩm; đã khôi phục dữ liệu trước đó: " + err.message);
       } finally {
         btn.disabled = false;
         btn.textContent = "Lưu sản phẩm";
@@ -6922,14 +6982,22 @@
     async function toggleProdVis(id, nextVis, btn) {
       if (btn?.disabled) return;
       const oldLabel = btn?.textContent || "Đổi hiển thị";
-      if (btn) { btn.disabled = true; btn.setAttribute("aria-busy", "true"); btn.textContent = "Đang cập nhật..."; }
+      const product = allProducts.find(item => String(item.id) === String(id));
+      if (!product) return;
+      const previousVisible = Boolean(product.visible);
+      product.visible = Boolean(nextVis);
+      renderProducts();
+      if (btn) { btn.setAttribute("aria-busy", "true"); btn.textContent = "Đang lưu…"; }
       try {
         const res = await callApi({ action: "toggle_product_visibility", id, visible: nextVis });
         allProducts = res.products || [];
         renderProducts();
         showToast(nextVis ? "Đã hiện sản phẩm trên menu" : "Đã ẩn sản phẩm khỏi menu");
       } catch (err) {
-        showToast("Lỗi đổi hiển thị: " + err.message);
+        const current = allProducts.find(item => String(item.id) === String(id));
+        if (current) current.visible = previousVisible;
+        renderProducts();
+        showToast("Lỗi đổi hiển thị; đã hoàn tác: " + err.message);
         if (btn) { btn.disabled = false; btn.removeAttribute("aria-busy"); btn.textContent = oldLabel; }
       }
     }
@@ -6951,15 +7019,23 @@
         return;
       }
 
-      btnEl.disabled = true;
-      btnEl.textContent = "Đang xóa...";
+      const previousIndex = allProducts.findIndex(item => String(item.id) === String(id));
+      const removedProduct = previousIndex >= 0 ? allProducts[previousIndex] : null;
+      if (!removedProduct) return;
+      allProducts = allProducts.filter(item => String(item.id) !== String(id));
+      renderProducts();
+      btnEl.textContent = "Đang lưu…";
       try {
         const res = await callApi({ action: "delete_product", id });
         allProducts = res.products || [];
         renderProducts();
         showToast("Đã xóa sản phẩm khỏi kho");
       } catch (err) {
-        showToast("Lỗi xóa sản phẩm: " + err.message);
+        if (!allProducts.some(item => String(item.id) === String(id))) {
+          allProducts.splice(Math.min(Math.max(previousIndex, 0), allProducts.length), 0, removedProduct);
+        }
+        renderProducts();
+        showToast("Lỗi xóa sản phẩm; đã khôi phục: " + err.message);
         btnEl.disabled = false;
         btnEl.textContent = "Xóa mẫu";
       }
@@ -6968,6 +7044,22 @@
     // -------------------------------------------------------------------------
     // TAB 3: HỎI - ĐÁP (FAQ)
     // -------------------------------------------------------------------------
+    const adminListWriteChains = new Map();
+    const pendingFaqDeletes = new Set();
+    const pendingChatDeletes = new Set();
+    function enqueueAdminListWrite(domain, payload) {
+      const prior = adminListWriteChains.get(domain) || Promise.resolve();
+      const next = prior.catch(() => {}).then(() => callApi(payload));
+      adminListWriteChains.set(domain, next.catch(() => {}));
+      return next;
+    }
+    function applyPendingFaqDeletes() {
+      allFaqs = allFaqs.filter(item => !pendingFaqDeletes.has(String(item.id)));
+    }
+    function applyPendingChatDeletes() {
+      allChatLogs = allChatLogs.filter(item => !pendingChatDeletes.has(String(item.sessionId || "")));
+    }
+
     function renderFaqs() {
       const box = document.getElementById("faqsList");
       if (!allFaqs.length) {
@@ -7053,14 +7145,27 @@
         return;
       }
 
-      btnEl.disabled = true;
+      const faqIndex = allFaqs.findIndex(item => String(item.id) === String(id));
+      const removedFaq = faqIndex >= 0 ? allFaqs[faqIndex] : null;
+      pendingFaqDeletes.add(String(id));
+      allFaqs = allFaqs.filter(item => String(item.id) !== String(id));
+      renderFaqs();
+      btnEl.textContent = "Đang lưu…";
       try {
-        const res = await callApi({ action: "delete_faq", id });
-        allFaqs = res.faqs || [];
+        const res = await enqueueAdminListWrite("faqs", { action: "delete_faq", id });
+        pendingFaqDeletes.delete(String(id));
+        allFaqs = Array.isArray(res.faqs) ? res.faqs : allFaqs;
+        applyPendingFaqDeletes();
         renderFaqs();
         showToast("Đã xóa mục Hỏi - Đáp");
       } catch (err) {
-        showToast("Lỗi xóa FAQ: " + err.message);
+        pendingFaqDeletes.delete(String(id));
+        if (removedFaq && !allFaqs.some(item => String(item.id) === String(id))) {
+          allFaqs.splice(Math.min(Math.max(faqIndex, 0), allFaqs.length), 0, removedFaq);
+        }
+        applyPendingFaqDeletes();
+        renderFaqs();
+        showToast("Lỗi xóa FAQ; đã khôi phục mục: " + err.message);
       } finally {
         btnEl.disabled = false;
         btnEl.dataset.confirming = "0";
@@ -7249,14 +7354,29 @@
         return;
       }
 
-      btnEl.disabled = true;
+      const sid = String(sessionId);
+      const removedLogs = allChatLogs.filter(item => String(item.sessionId || "") === sid);
+      pendingChatDeletes.add(sid);
+      allChatLogs = allChatLogs.filter(item => String(item.sessionId || "") !== sid);
+      renderChatLogs();
+      btnEl.textContent = "Đang lưu…";
       try {
-        const res = await callApi({ action: "delete_chat_session", sessionId });
-        allChatLogs = res.chatLogs || [];
+        const res = await enqueueAdminListWrite("chats", { action: "delete_chat_session", sessionId });
+        pendingChatDeletes.delete(sid);
+        allChatLogs = Array.isArray(res.chatLogs) ? res.chatLogs : allChatLogs;
+        applyPendingChatDeletes();
         renderChatLogs();
         showToast("Đã xóa phiên chat");
       } catch (err) {
-        showToast("Lỗi xóa chat: " + err.message);
+        pendingChatDeletes.delete(sid);
+        const existingKeys = new Set(allChatLogs.map(item => String(item.sessionId || "") + "|" + String(item.chatId || item.createdAt || item.userMessage || "")));
+        removedLogs.forEach(item => {
+          const key = String(item.sessionId || "") + "|" + String(item.chatId || item.createdAt || item.userMessage || "");
+          if (!existingKeys.has(key)) allChatLogs.push(item);
+        });
+        applyPendingChatDeletes();
+        renderChatLogs();
+        showToast("Lỗi xóa chat; đã khôi phục phiên: " + err.message);
       } finally {
         btnEl.disabled = false;
         btnEl.dataset.confirming = "0";
@@ -9624,24 +9744,43 @@
       document.getElementById("paperLotsModal").classList.add("open");
     }
     function closePaperLotsModal(){document.getElementById("paperLotsModal").classList.remove("open");}
+    let paperLotApiChain = Promise.resolve();
+    function enqueuePaperLotApi(payload) {
+      const next = paperLotApiChain.then(() => callApi(payload));
+      paperLotApiChain = next.catch(() => {});
+      return next;
+    }
     async function submitPaperLots(e){
       e.preventDefault(); const btn=document.getElementById("savePaperLotsBtn"), productId=document.getElementById("paperLotsProdId").value;
-      btn.disabled=true; btn.textContent="Đang lưu mẻ...";
+      const target=allProducts.find(item=>String(item.id)===String(productId));
+      if(!target) return;
+      const snapshot={...target};
+      const lots={oldReady:Number(document.getElementById("lotsOldReady").value||0),newReady:Number(document.getElementById("lotsNewReady").value||0),oldUnsized:Number(document.getElementById("lotsOldUnsized").value||0),newUnsized:Number(document.getElementById("lotsNewUnsized").value||0)};
+      target.oldLotStock=lots.oldReady; target.newLotStock=lots.newReady;
+      target.oldUnsizedLotStock=lots.oldUnsized; target.newUnsizedLotStock=lots.newUnsized;
+      target.stock=Math.max(0,Number(snapshot.stock||0)+lots.oldReady+lots.newReady-Number(snapshot.oldLotStock||0)-Number(snapshot.newLotStock||0));
+      target.unsizedStock=Math.max(0,Number(snapshot.unsizedStock||0)+lots.oldUnsized+lots.newUnsized-Number(snapshot.oldUnsizedLotStock||0)-Number(snapshot.newUnsizedLotStock||0));
+      renderProducts(); closePaperLotsModal();
+      btn.disabled=true; btn.textContent="Đang lưu mẻ…";
       try{
-        const res=await callApi({action:"save_paper_lots",productId,lots:{oldReady:Number(document.getElementById("lotsOldReady").value||0),newReady:Number(document.getElementById("lotsNewReady").value||0),oldUnsized:Number(document.getElementById("lotsOldUnsized").value||0),newUnsized:Number(document.getElementById("lotsNewUnsized").value||0)}});
-        allProducts=res.products||allProducts; allOrders=res.orders||allOrders; closePaperLotsModal(); renderOrders(); renderProducts();
+        const res=await enqueuePaperLotApi({action:"save_paper_lots",productId,lots});
+        allProducts=res.products||allProducts; allOrders=res.orders||allOrders; renderOrders(); renderProducts();
         const held=Number(res.autoAllocated?.units||0), heldOrders=(res.autoAllocated?.orderIds||[]).length;
         showToast(held>0?`Đã cập nhật mẻ; tự giữ ${held} tờ cho ${heldOrders} đơn đặt trước.`:"Đã cập nhật số lượng theo mẻ và tồn tổng.");
-      }catch(err){showToast("Lỗi cập nhật mẻ: "+err.message);}finally{btn.disabled=false;btn.textContent="Lưu tồn kho";}
+      }catch(err){
+        const current=allProducts.find(item=>String(item.id)===String(productId));
+        if(current) Object.assign(current,snapshot);
+        renderProducts(); renderOrders();
+        showToast("Lỗi cập nhật mẻ; đã hoàn tác. Mở lại tồn kho để thử lại: "+err.message);
+      }finally{btn.disabled=false;btn.textContent="Lưu tồn kho";}
     }
     async function submitPaperLotAction(orderId,itemIndex,lotAction,lotKey){
-      if (paperLotActionBusy) { showToast("Thao tác mẻ trước vẫn đang lưu, chờ một chút nhé."); return; }
       const label=lotAction==="wait"?"trả phần giữ sẵn về tồn tổng và chuyển sang chờ mẻ mới":`gán toàn bộ dòng sản phẩm vào mẻ ${lotKey==="old"?"cũ":"mới"}`;
       const confirmed=await showAdminConfirm(`Xác nhận ${label} cho đơn #${orderId}?`,{title:"Xác nhận phân bổ mẻ",confirmText:lotAction==="wait"?"Chuyển sang chờ":"Xác nhận"});
       if(!confirmed) return;
       paperLotActionBusy=true;
       try{
-        const res=await callApi({action:"paper_lot_order_action",orderId,itemIndex,lotAction,lotKey});
+        const res=await enqueuePaperLotApi({action:"paper_lot_order_action",orderId,itemIndex,lotAction,lotKey});
         if(Array.isArray(res.orders)) allOrders=res.orders;
         else if(Array.isArray(res.orderPatches)) res.orderPatches.forEach(patch=>{
           const order=allOrders.find(item=>String(item.orderId)===String(patch.orderId));
@@ -9666,20 +9805,31 @@
     }
 
     async function toggleNewLotMadeStatus(orderId,itemIndex,made,button){
-      if (paperLotActionBusy) { showToast("Đang lưu thao tác mẻ trước, chờ một chút nhé."); return; }
-      paperLotActionBusy=true;
-      if(button) button.disabled=true;
+      const order=allOrders.find(item=>String(item.orderId)===String(orderId));
+      if(!order) return;
+      let items=[];
+      try{items=JSON.parse(order.itemsJson||"[]");}catch(e){}
+      if(!Array.isArray(items)||!items[itemIndex]) return;
+      const previousItemsJson=order.itemsJson;
+      const patchedItems=items.map((item,index)=>index===itemIndex?{...item,newLotMade:Boolean(made)}:item);
+      order.itemsJson=JSON.stringify(patchedItems);
+      renderProducts(); renderOrders();
+      if(button) button.setAttribute("aria-busy","true");
       try{
-        const res=await callApi({action:"paper_lot_work_status",orderId,itemIndex,made});
+        const res=await enqueuePaperLotApi({action:"paper_lot_work_status",orderId,itemIndex,made});
         if(Array.isArray(res.orderPatches)) res.orderPatches.forEach(patch=>{
-          const order=allOrders.find(item=>String(item.orderId)===String(patch.orderId));
-          if(order&&patch.itemsJson!==undefined) order.itemsJson=patch.itemsJson;
+          const target=allOrders.find(item=>String(item.orderId)===String(patch.orderId));
+          if(target&&patch.itemsJson!==undefined) target.itemsJson=patch.itemsJson;
         });
         if(res.auditLog){const id=String(res.auditLog.auditId||"");allAuditLogs=[res.auditLog,...allAuditLogs.filter(log=>!id||String(log.auditId)!==id)].slice(0,500);}
         renderProducts();renderOrders();
         showToast(made?`Đã xác nhận làm xong mẻ mới cho đơn #${orderId}.`:`Đã bỏ xác nhận làm mẻ mới cho đơn #${orderId}.`);
-      }catch(err){showToast("Không cập nhật được xác nhận làm mẻ: "+err.message);}
-      finally{paperLotActionBusy=false;}
+      }catch(err){
+        const current=allOrders.find(item=>String(item.orderId)===String(orderId));
+        if(current) current.itemsJson=previousItemsJson;
+        renderProducts();renderOrders();
+        showToast("Không cập nhật được xác nhận làm mẻ; đã hoàn tác: "+err.message);
+      }finally{if(button) button.removeAttribute("aria-busy");}
     }
 
     // 5. Chuyển đổi tồn kho 2 bước (Đợi gia keo -> Sẵn bán) & Báo khách chờ
@@ -9717,13 +9867,22 @@
       }
 
       const btn = document.getElementById("saveConvertUnsizedBtn");
+      const lotKey = document.getElementById("convLotKey").value === "new" ? "new" : "old";
+      const snapshot = { ...p };
+      // Hiển thị chuyển mẻ tức thì; server sẽ tính lại phần giữ cho đơn đặt trước.
+      p.unsizedStock = Math.max(0, Number(p.unsizedStock || 0) - moveQty);
+      p.stock = Number(p.stock || 0) + moveQty;
+      const unsizedKey = lotKey === "new" ? "newUnsizedLotStock" : "oldUnsizedLotStock";
+      const readyKey = lotKey === "new" ? "newLotStock" : "oldLotStock";
+      p[unsizedKey] = Math.max(0, Number(p[unsizedKey] || 0) - moveQty);
+      p[readyKey] = Number(p[readyKey] || 0) + moveQty;
+      renderProducts();
+      closeConvertUnsizedModal();
       btn.disabled = true;
       btn.textContent = "Đang cập nhật kho...";
 
-      const lotKey = document.getElementById("convLotKey").value === "new" ? "new" : "old";
-
       try {
-        const res = await callApi({ action: "convert_unsized_stock", productId: prodId, qty: moveQty, lotKey });
+        const res = await enqueuePaperLotApi({ action: "convert_unsized_stock", productId: prodId, qty: moveQty, lotKey });
         allProducts = res.products || allProducts;
         allOrders = res.orders || allOrders;
         renderOrders();
@@ -9760,7 +9919,10 @@
         const held=Number(res.autoAllocated?.units||0), heldOrders=(res.autoAllocated?.orderIds||[]).length;
         showToast(held>0?`Đã chuyển ${moveQty} ${p.baseUnit}; giữ ${held} ${p.baseUnit} cho ${heldOrders} đơn đặt trước.`:`Đã chuyển ${moveQty} ${p.baseUnit} sang Sẵn bán!`);
       } catch (err) {
-        showToast("Lỗi cập nhật kho: " + err.message);
+        const current = allProducts.find(item => String(item.id) === String(prodId));
+        if (current) Object.assign(current, snapshot);
+        renderProducts();
+        showToast("Lỗi cập nhật kho; đã hoàn tác. Mở lại thao tác để thử lại: " + err.message);
       } finally {
         btn.disabled = false;
         btn.textContent = "Xác nhận nhập kho sẵn bán";
