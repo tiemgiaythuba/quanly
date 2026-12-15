@@ -2394,6 +2394,18 @@
           </div>
         </div>
 
+        <div class="form-group" style="background:var(--warn-bg);border:1px solid #E9D2B3;border-radius:10px;padding:9px 10px;">
+          <label for="editDepositMode">Tiền cọc của đơn</label>
+          <select id="editDepositMode" class="select" onchange="recalcEditOrderTotals()">
+            <option value="0">Không thu cọc</option>
+            <option value="50">Cọc 50%</option>
+            <option value="70">Cọc 70%</option>
+            <option value="amount">Tự nhập số tiền</option>
+          </select>
+          <input type="number" id="editDepositAmount" class="input" min="0" step="1" inputmode="numeric" placeholder="Nhập số tiền cọc (đ)" style="display:none;margin-top:7px;" oninput="recalcEditOrderTotals()" />
+          <div id="editDepositSummary" style="font-size:11.5px;color:var(--muted);margin-top:5px;"></div>
+        </div>
+
         <div class="form-group">
           <label for="editOrderNote">Ghi chú đơn hàng</label>
           <input type="text" id="editOrderNote" class="input" />
@@ -2771,6 +2783,7 @@
     let quickOrderItems = [];
     let quickOrderMixDraft = {};
     let quickOrderDraftInitialized = false;
+    let quickOrderRequestId = "";
     let shippingPolicyState = {
       customerShipFee: 15000,
       freeshipEnabled: true,
@@ -5892,6 +5905,17 @@
       document.getElementById("editPaymentMethod").value = o.paymentMethod || "COD";
       document.getElementById("editTrackingCode").value = o.trackingCode || "";
       document.getElementById("editOrderNote").value = o.note || "";
+      const oldDepositConfirmed = o.depositConfirmed === true || String(o.depositConfirmed || "").toUpperCase() === "TRUE";
+      const oldDepositPercent = Number(o.depositPercent || 0);
+      const oldDepositAmount = Math.max(0, Number(o.depositAmount || 0));
+      const editDepositMode = document.getElementById("editDepositMode");
+      const editDepositAmount = document.getElementById("editDepositAmount");
+      editDepositMode.value = oldDepositConfirmed
+        ? (oldDepositPercent === 50 || oldDepositPercent === 70 ? String(oldDepositPercent) : (oldDepositAmount > 0 ? "amount" : "0"))
+        : (oldDepositPercent === 50 || oldDepositPercent === 70 ? String(oldDepositPercent) : (oldDepositAmount > 0 ? "amount" : "0"));
+      editDepositAmount.value = String(oldDepositAmount || (oldDepositPercent > 0 ? Math.round(Number(o.total || 0) * oldDepositPercent / 100) : ""));
+      editDepositMode.disabled = oldDepositConfirmed;
+      editDepositAmount.disabled = oldDepositConfirmed;
 
       try {
         editingOrderItems = JSON.parse(o.itemsJson || "[]");
@@ -6052,6 +6076,24 @@
       const total = Math.max(0, subtotal - discountAmount + shipFee);
       const payMethod = document.getElementById("editPaymentMethod").value;
       const isPaid = payMethod === "Đã thanh toán CK";
+      const depositMode = document.getElementById("editDepositMode")?.value || "0";
+      const isCustomDeposit = depositMode === "amount";
+      const depositInput = document.getElementById("editDepositAmount");
+      if (depositInput) depositInput.style.display = isCustomDeposit ? "block" : "none";
+      const depositPercent = isCustomDeposit ? 0 : Number(depositMode || 0);
+      const depositAmount = isCustomDeposit
+        ? Math.max(0, Math.round(Number(depositInput?.value || 0)))
+        : Math.round(total * depositPercent / 100);
+      const editDepositSummary = document.getElementById("editDepositSummary");
+      if (editDepositSummary) {
+        const order = allOrders.find(item => String(item.orderId) === String(document.getElementById("editOrderId")?.value || ""));
+        const isDepositConfirmed = order?.depositConfirmed === true || String(order?.depositConfirmed || "").toUpperCase() === "TRUE";
+        editDepositSummary.textContent = isDepositConfirmed
+          ? `Đã xác nhận nhận cọc ${fmtVND(Number(order?.depositAmount || 0))}; không thể sửa số tiền đã nhận. Còn lại sau khi lưu: ${fmtVND(Math.max(0, total - Number(order?.depositAmount || 0)))}.`
+          : (depositAmount > 0
+            ? `${isCustomDeposit ? "Tiền cọc nhập tay" : `Cọc ${depositPercent}%`}: ${fmtVND(depositAmount)} · Còn lại: ${fmtVND(Math.max(0, total - depositAmount))}.`
+            : (isCustomDeposit ? "Nhập tiền cọc lớn hơn 0 và không vượt tổng đơn." : "Đơn này không thu cọc."));
+      }
 
       const curVoucherCode = (document.getElementById("editVoucherCode")?.value || "").trim().toUpperCase();
       if (!curVoucherCode && editOriginalVoucherCode && (editDiscountSourceState === "voucher" || editDiscountSourceState === "stack")) {
@@ -6095,6 +6137,19 @@
 
       const editingOrderId = document.getElementById("editOrderId").value;
       const existingOrder = allOrders.find(item => String(item.orderId) === String(editingOrderId));
+      const editDepositMode = document.getElementById("editDepositMode")?.value || "0";
+      const depositConfirmed = existingOrder?.depositConfirmed === true || String(existingOrder?.depositConfirmed || "").toUpperCase() === "TRUE";
+      const depositPercent = editDepositMode === "amount" ? 0 : Number(editDepositMode || 0);
+      const requestedDepositAmount = editDepositMode === "amount"
+        ? Math.round(Number(document.getElementById("editDepositAmount")?.value || 0))
+        : Math.round(Number(totals.total || 0) * depositPercent / 100);
+      const depositAmount = depositConfirmed ? Number(existingOrder?.depositAmount || 0) : requestedDepositAmount;
+      if (!depositConfirmed && (depositAmount < 0 || depositAmount > Number(totals.total || 0) || (editDepositMode === "amount" && depositAmount <= 0))) {
+        btn.disabled = false;
+        btn.textContent = "Lưu thay đổi đơn hàng";
+        showToast("Tiền cọc phải lớn hơn 0 (nếu nhập tay) và không vượt quá tổng đơn.");
+        return;
+      }
       const voucherCodeVal = (document.getElementById("editVoucherCode")?.value || "").trim().toUpperCase();
       const finalDiscountSource = totals.discountAmount > 0
         ? (editDiscountSourceState || "manual")
@@ -6113,19 +6168,10 @@
         discountSource: finalDiscountSource,
         voucherCode: voucherCodeVal,
         paymentMethod: document.getElementById("editPaymentMethod").value,
-        depositPercent: Number(existingOrder?.depositPercent || 0),
-        // Đã xác nhận cọc thì đây là tiền thực nhận, không được tính lại theo tỷ lệ.
-        depositAmount: (existingOrder?.depositConfirmed === true || String(existingOrder?.depositConfirmed || "").toUpperCase() === "TRUE")
-          ? Number(existingOrder?.depositAmount || 0)
-          : (existingOrder && Number(existingOrder.depositPercent || 0) > 0
-            ? Math.round(Number(totals.total || 0) * Number(existingOrder.depositPercent || 0) / 100)
-            : Number(existingOrder?.depositAmount || 0)),
-        balanceDue: Math.max(0, Number(totals.total || 0) - ((existingOrder?.depositConfirmed === true || String(existingOrder?.depositConfirmed || "").toUpperCase() === "TRUE")
-          ? Number(existingOrder?.depositAmount || 0)
-          : (existingOrder && Number(existingOrder.depositPercent || 0) > 0
-            ? Math.round(Number(totals.total || 0) * Number(existingOrder.depositPercent || 0) / 100)
-            : Number(existingOrder?.depositAmount || 0)))),
-        depositConfirmed: existingOrder?.depositConfirmed === true || String(existingOrder?.depositConfirmed || "").toUpperCase() === "TRUE",
+        depositPercent: depositConfirmed ? Number(existingOrder?.depositPercent || 0) : depositPercent,
+        depositAmount,
+        balanceDue: Math.max(0, Number(totals.total || 0) - depositAmount),
+        depositConfirmed,
         qrBankId: existingOrder?.qrBankId || "",
         qrAccountNo: existingOrder?.qrAccountNo || "",
         qrAccountName: existingOrder?.qrAccountName || "",
@@ -8873,6 +8919,11 @@
     }
 
     function resetQuickOrderDraft() {
+      try {
+        quickOrderRequestId = crypto.randomUUID().replace(/-/g, "");
+      } catch (e) {
+        quickOrderRequestId = `ADM${Date.now()}${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`;
+      }
       quickOrderItems = [];
       quickOrderMixDraft = {};
       qoDiscountManualOverride = false;
@@ -9622,6 +9673,7 @@
       const itemsSummary = quickOrderItems.map(i => `${i.name} (${i.qty} ${i.unitLabel || "phần"})`).join("; ");
 
       const orderPayload = {
+        requestId: quickOrderRequestId || (quickOrderRequestId = `ADM${Date.now()}${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`),
         customerName: custName,
         phone: custPhone,
         address: custAddr,
@@ -9705,7 +9757,7 @@
         const resultBox = document.getElementById("quickOrderResultBox");
         resultBox.innerHTML = `
           <div style="background:var(--accent-soft); border:1px solid #C4D9C7; border-radius:12px; padding:12px;">
-            <strong style="color:#2E5A36; font-size:14px;">✓ Đã tạo đơn #${escapeHtml(created.orderId)} thành công!</strong>
+            <strong style="color:#2E5A36; font-size:14px;">✓ ${res.alreadyCreated ? "Đơn đã được lưu trước đó" : "Đã tạo đơn thành công"} #${escapeHtml(created.orderId)}!</strong>
             <div style="font-size:12.5px; color:var(--text); margin-top:4px;">Tổng đơn: <strong>${fmtVND(created.total)}</strong> • Kho đã được tự động cập nhật.</div>
           </div>
           ${(qrUrl && payMethod === "Chuyển khoản trước") ? `
@@ -9721,9 +9773,9 @@
         `;
         document.getElementById("quickOrderForm").style.display = "none";
         resultBox.style.display = "flex";
-        showToast(`Đã tạo đơn #${created.orderId}`);
+        showToast(res.alreadyCreated ? `Đơn #${created.orderId} đã lưu trước đó; không tạo trùng.` : `Đã tạo đơn #${created.orderId}`);
       } catch (err) {
-        showToast("Lỗi tạo đơn: " + err.message);
+        showToast("Chưa xác định được kết quả lưu: " + err.message + " Giữ nguyên form và bấm lưu lại để hệ thống kiểm tra cùng yêu cầu, tránh tạo trùng.");
       } finally {
         btn.disabled = false;
         btn.textContent = "Lưu & Tạo đơn";
