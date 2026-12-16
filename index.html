@@ -6159,7 +6159,7 @@
             ? `Tổng đơn mới (${fmtVND(total)}) thấp hơn cọc đã nhận (${fmtVND(receivedDeposit)}). Không thể lưu mức tổng này.`
             : `Đã nhận cọc ${fmtVND(receivedDeposit)}; số dư sau khi lưu: ${fmtVND(total - receivedDeposit)} thu bằng ${balanceMethod === "COD" ? "COD" : "chuyển khoản"}.`)
           : (depositAmount > 0
-            ? `${isCustomDeposit ? "Tiền cọc nhập tay" : `Cọc ${depositPercent}%`}: ${fmtVND(depositAmount)} · Còn lại: ${fmtVND(Math.max(0, total - depositAmount))} sẽ thu bằng ${balanceMethod === "COD" ? "COD" : "chuyển khoản"}.`
+            ? `${isCustomDeposit ? "Số tiền" : `Cọc ${depositPercent}%`}: ${fmtVND(depositAmount)} · Còn lại: ${fmtVND(Math.max(0, total - depositAmount))} sẽ thu bằng ${balanceMethod === "COD" ? "COD" : "chuyển khoản"}.`
             : (isCustomDeposit ? "Nhập tiền cọc lớn hơn 0 và không vượt tổng đơn." : "Đơn này không thu cọc."));
       }
 
