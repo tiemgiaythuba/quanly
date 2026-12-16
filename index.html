@@ -2485,9 +2485,9 @@
 
       <form id="quickOrderForm" onsubmit="submitQuickOrder(event)" style="display:flex; flex-direction:column; gap:10px;">
         <div class="form-group">
-          <label for="qoPasteCustomer">Dán tin nhắn khách — tự điền tên, SĐT, địa chỉ, tài khoản</label>
-          <textarea id="qoPasteCustomer" class="textarea" rows="3" placeholder="Ví dụ: Linh Nguyễn · 0905.123.456 · 12/5 đường ABC, phường X, quận Y, TP Đà Nẵng · @linhpaper" oninput="parsePastedCustomerInfo(this.value)" style="resize:vertical;"></textarea>
-          <div class="paste-helper"><strong>Tự nhận diện ngay trên trình duyệt:</strong> số điện thoại Việt Nam, địa chỉ theo dòng/từ khóa hành chính, tên khách và @username/link MXH. Bạn kiểm tra lại thông tin trước khi tạo đơn nhé.</div>
+          <label for="qoPasteCustomer">Dán thông tin khách</label>
+          <textarea id="qoPasteCustomer" class="textarea" rows="3" placeholder="Ví dụ: Linh Nguyễn · 090xxxxxxx · 12/5 đường ABC, phường X, quận Y, TP Đà Nẵng · @linhpaper" oninput="parsePastedCustomerInfo(this.value)" style="resize:vertical;"></textarea>
+          <div class="paste-helper"><strong>Cần kiểm tra lại thông tin trước khi tạo đơn.</strong></div>
           <div id="qoPasteCustomerHint" class="paste-helper" role="status" aria-live="polite" style="display:none;"></div>
         </div>
 
@@ -2505,7 +2505,7 @@
           </div>
           <div class="form-group">
             <label for="qoCustName">Tên người nhận *</label>
-            <input type="text" id="qoCustName" class="input" placeholder="Tên khách hoặc mã đơn sàn" required />
+            <input type="text" id="qoCustName" class="input" placeholder="Tên người nhận" required />
           </div>
           <div class="form-group">
             <label for="qoCustPhone">Số điện thoại</label>
@@ -2515,13 +2515,13 @@
 
         <div class="form-group">
           <label for="qoCustAddress">Địa chỉ giao hàng</label>
-          <input type="text" id="qoCustAddress" class="input" placeholder="Địa chỉ nhận hàng (có thể để gọn nếu đơn sàn/ký gửi)" />
+          <input type="text" id="qoCustAddress" class="input" placeholder="Địa chỉ nhận hàng" />
         </div>
 
         <div class="grid-2">
           <div class="form-group">
-            <label for="qoSocialHandle">Tài khoản mạng xã hội / mã đơn sàn</label>
-            <input type="text" id="qoSocialHandle" class="input" placeholder="@username hoặc mã đơn Shopee..." />
+            <label for="qoSocialHandle">Tài khoản mạng xã hội</label>
+            <input type="text" id="qoSocialHandle" class="input" placeholder="@username" />
           </div>
           <div class="form-group">
             <label for="qoStatus">Trạng thái ban đầu</label>
@@ -2535,7 +2535,7 @@
         </div>
 
         <div style="border-top:1px dashed var(--border); padding-top:8px;">
-          <label style="font-size:12px; font-weight:700; color:var(--primary); display:block; margin-bottom:6px;">Sản phẩm trong đơn (tự động trừ kho):</label>
+          <label style="font-size:12px; font-weight:700; color:var(--primary); display:block; margin-bottom:6px;">Sản phẩm trong đơn:</label>
           <div id="qoItemsList"></div>
 
           <div style="background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:8px; margin-top:6px;">
@@ -2550,7 +2550,7 @@
 
           <div style="background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:8px; margin-top:6px;">
             <div style="font-size:12px; font-weight:700; color:var(--primary);">Gói Mix A5 tự chọn · 65.000đ / 10 tờ</div>
-            <div style="font-size:11px; color:var(--muted);">Chọn đúng 10 tờ từ giấy A5 đang có; hệ thống vẫn trừ kho theo từng mẫu.</div>
+            <div style="font-size:11px; color:var(--muted);">Chọn 10 tờ từ giấy A5 đang có.</div>
             <div id="qoMixBuilder" style="margin-top:6px;"></div>
           </div>
 
@@ -2594,7 +2594,7 @@
             <label for="qoShipFee">Phí giao hàng khách trả (VNĐ)</label>
             <input type="number" id="qoShipFee" min="0" step="1" value="15000" class="input" oninput="recalcQuickOrderTotals()" disabled />
             <label class="paste-helper" style="display:flex; align-items:center; gap:6px; margin-top:4px;">
-              <input type="checkbox" id="qoShipManualOverride" onchange="toggleQuickOrderShipManual()" /> Nhập phí ship riêng thay vì áp chính sách cửa hàng
+              <input type="checkbox" id="qoShipManualOverride" onchange="toggleQuickOrderShipManual()" /> Nhập phí ship riêng
             </label>
             <div id="qoShipPolicyHint" class="paste-helper" aria-live="polite"></div>
           </div>
@@ -2616,12 +2616,12 @@
         </div>
 
         <div class="form-group" style="background:var(--warn-bg);border:1px solid #E9D2B3;border-radius:10px;padding:9px 10px;">
-          <label for="qoDepositPercent">Tiền cọc (áp dụng khi là đơn đặt trước)</label>
+          <label for="qoDepositPercent">Tiền cọc</label>
           <select id="qoDepositPercent" class="select" onchange="recalcQuickOrderTotals()">
             <option value="0">Không thu cọc</option>
             <option value="50">Cọc 50%</option>
             <option value="70">Cọc 70%</option>
-          <option value="amount">Tự nhập số tiền</option>
+          <option value="amount">Nhập số tiền</option>
         </select>
         <input type="number" id="qoDepositAmount" class="input" min="0" step="1" inputmode="numeric" placeholder="Nhập số tiền cọc (đ)" style="display:none;margin-top:7px;" oninput="recalcQuickOrderTotals()" />
         <div id="qoBalancePaymentWrap" class="form-group" style="display:none;margin-top:7px;">
@@ -2685,7 +2685,7 @@
           <div class="form-group"><label for="lotsNewUnsized">Mẻ mới</label><input type="number" id="lotsNewUnsized" min="0" step="1" class="input" oninput="updatePaperLotsPreview()" required /></div>
         </div>
         <div id="paperLotsPreview" class="paste-helper" aria-live="polite"></div>
-        <div style="font-size:11.5px; color:var(--muted);">Nhập số thực tế theo từng mẻ. Tồn tổng được hệ thống điều chỉnh theo thay đổi; số lượng đã giữ cho đơn được xử lý riêng. Không cần nhập lại tồn giấy trong “Sửa”.</div>
+        <div style="font-size:11.5px; color:var(--muted);"></div>
         <button type="submit" class="btn btn-primary" id="savePaperLotsBtn">Lưu tồn kho</button>
       </form>
     </div>
@@ -5358,7 +5358,7 @@
                   ${canShowOrderQr ? `<button type="button" class="btn btn-soft btn-sm" onclick="openOrderPaymentQr('${safeOrderId}')">${qrButtonLabel}</button>` : ""}
                 </div>` : ""}
                 <div style="font-size:13px; font-weight:700; color:var(--primary); margin-top:3px;">Tổng: ${fmtVND(o.total)}</div>
-                ${hasDeposit ? `<div class="order-deposit-summary"><strong>${depositConfirmed ? "CỌC ĐÃ NHẬN" : "CHƯA NHẬN CỌC"}</strong> · ${depositPercentLabel(o)}: <strong>${fmtVND(o.depositAmount)}</strong> · Còn lại: <strong>${fmtVND(balanceDue)}</strong> (${balancePaymentMethod === "COD" ? "COD" : "chuyển khoản"})</div>` : ""}
+                ${hasDeposit ? `<div class="order-deposit-summary"><strong>${depositConfirmed ? "Cọc đã nhận" : "Chưa nhận cọc"}</strong> · ${depositPercentLabel(o)}: <strong>${fmtVND(o.depositAmount)}</strong> · Còn lại: <strong>${fmtVND(balanceDue)}</strong> (${balancePaymentMethod === "COD" ? "COD" : "chuyển khoản"})</div>` : ""}
                 <div style="font-size:12px; color:var(--muted);">${escapeHtml(formatOrderCreatedAt(o.createdAt, o.orderId))}</div>
               </div>
               <div style="display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end;">
@@ -6159,7 +6159,7 @@
             ? `Tổng đơn mới (${fmtVND(total)}) thấp hơn cọc đã nhận (${fmtVND(receivedDeposit)}). Không thể lưu mức tổng này.`
             : `Đã nhận cọc ${fmtVND(receivedDeposit)}; số dư sau khi lưu: ${fmtVND(total - receivedDeposit)} thu bằng ${balanceMethod === "COD" ? "COD" : "chuyển khoản"}.`)
           : (depositAmount > 0
-            ? `${isCustomDeposit ? "Tiền cọc nhập tay" : `Cọc ${depositPercent}%`}: ${fmtVND(depositAmount)} · Còn lại: ${fmtVND(Math.max(0, total - depositAmount))} sẽ thu bằng ${balanceMethod === "COD" ? "COD" : "chuyển khoản"}.`
+            ? `${isCustomDeposit ? `Cọc ${depositPercent}%`}: ${fmtVND(depositAmount)} · Còn lại: ${fmtVND(Math.max(0, total - depositAmount))} sẽ thu bằng ${balanceMethod === "COD" ? "COD" : "chuyển khoản"}.`
             : (isCustomDeposit ? "Nhập tiền cọc lớn hơn 0 và không vượt tổng đơn." : "Đơn này không thu cọc."));
       }
 
@@ -6784,7 +6784,7 @@
 
         const unitLabel = escapeHtml(p.baseUnit);
         const inventorySummary = `<div class="product-inventory-panel">
-          <span class="product-info-heading">${isItem ? "Tồn kho" : "Tồn kho & phân loại theo mẻ"}</span>
+          <span class="product-info-heading">${isItem ? "Tồn kho" : "Tồn kho"}</span>
           ${isItem ? `<div class="product-stock-row"><span class="product-stock-label">Số lượng</span><strong class="product-stock-value">${p.stock} ${unitLabel}</strong></div>` : `<div class="product-lot-table">
             <span></span><strong class="product-lot-table-head">Tổng</strong><strong class="product-lot-table-head">Mẻ cũ</strong><strong class="product-lot-table-head">Mẻ mới</strong>
             <span>Sẵn hàng</span><strong>${p.stock} ${unitLabel}</strong><strong>${oldReadyFree} ${unitLabel}</strong><strong>${newReadyFree} ${unitLabel}</strong>
@@ -6823,7 +6823,7 @@
             </div>
 
             <div class="item-action-grid product-action-grid actions-${actionCount}">
-              ${!isItem ? `<button type="button" class="btn btn-soft btn-sm" onclick="openPaperLotsModal('${safeId}')">Sửa tồn & mẻ</button>` : ""}
+              ${!isItem ? `<button type="button" class="btn btn-soft btn-sm" onclick="openPaperLotsModal('${safeId}')">Tồn kho</button>` : ""}
               ${!isItem && Number(p.unsizedStock || 0) > 0 ? `<button type="button" class="btn btn-accent btn-sm" onclick="openConvertUnsizedModal('${safeId}')">Gia keo xong (${p.unsizedStock})</button>` : ""}
               <button type="button" class="btn btn-soft btn-sm" onclick="openProductModal('${safeId}')">Sửa</button>
               <button type="button" class="btn btn-soft btn-sm" onclick="toggleProdVis('${safeId}', ${!p.visible}, this)">${p.visible ? "Ẩn menu" : "Hiện menu"}</button>
@@ -8798,7 +8798,7 @@
           `• Người nhận: ${o.customerName} — ${cleanPhone}`,
           `• Địa chỉ: ${o.address}`,
           `• Thanh toán: ${payText}`,
-          hasPreorder ? `• Thời gian hoàn thiện: Đơn có sản phẩm đặt làm thủ công, tiệm sẽ hoàn thiện và giao chung sau 2–3 tuần ạ.` : "",
+          hasPreorder ? `• Thời gian hoàn thiện: Đơn có sản phẩm đặt trước, tiệm sẽ hoàn thiện và giao chung sau 2–3 tuần ạ.` : "",
           o.trackingCode ? `• Mã vận đơn: ${o.trackingCode}` : "",
           `Bạn kiểm tra lại thông tin giúp tiệm để tiệm gói gửi đi sớm nhé! Cảm ơn bạn đã ghé Tiệm giấy Thứ Ba.`
         ].filter(Boolean).join("\n");
@@ -9906,7 +9906,7 @@
         preview.innerHTML = `<strong style="color:var(--danger);">Không thể lưu:</strong> thay đổi này làm tồn tổng âm (${nextReady} ${escapeHtml(p.baseUnit)} sẵn bán, ${nextUnsized} ${escapeHtml(p.baseUnit)} chờ gia keo).`;
         return;
       }
-      preview.innerHTML = `<strong>Tồn sau chỉnh mẻ (trước khi giữ đơn):</strong> ${nextReady} ${escapeHtml(p.baseUnit)} sẵn bán • ${nextUnsized} ${escapeHtml(p.baseUnit)} chưa gia keo.<div style="margin-top:4px;">Khi lưu, hệ thống tự giữ tồn sẵn cho đơn đặt trước theo thứ tự đơn cũ trước; số giữ sẽ trừ khỏi tồn sẵn và cập nhật từng đơn.</div>`;
+      preview.innerHTML = `<strong>Tồn sau chỉnh mẻ (trước khi giữ đơn):</strong> ${nextReady} ${escapeHtml(p.baseUnit)} sẵn bán • ${nextUnsized} ${escapeHtml(p.baseUnit)} chưa gia keo.<div style="margin-top:4px;"></div>`;
     }
 
     function openPaperLotsModal(prodId) {
