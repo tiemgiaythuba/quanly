@@ -1069,6 +1069,11 @@
     .api-activity::before { content:""; width:14px; height:14px; flex:0 0 14px; border:2px solid rgba(255,255,255,.35); border-top-color:#fff; border-radius:50%; animation:apiSpin .7s linear infinite; }
     .api-activity-bar { position:absolute; left:0; right:0; bottom:0; height:2px; overflow:hidden; background:rgba(255,255,255,.18); }
     .api-activity-bar::after { content:""; display:block; width:35%; height:100%; background:#D8C6A4; animation:apiProgress 1.15s ease-in-out infinite; }
+    .admin-load-status { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 0 12px; padding:10px 12px; border:1px solid var(--border); border-radius:11px; background:#fff; color:var(--muted); font-size:12px; line-height:1.45; }
+    .admin-load-status[hidden] { display:none; }
+    .admin-load-status.is-loading { border-color:#D8CFC1; background:var(--surface); }
+    .admin-load-status.is-error { border-color:#ECCAC4; background:var(--danger-soft); color:var(--danger); }
+    .admin-load-status button { flex:none; border:0; background:transparent; color:var(--primary); font:inherit; font-weight:700; text-decoration:underline; cursor:pointer; }
     @keyframes apiSpin { to { transform:rotate(360deg); } }
     @keyframes apiProgress { from { transform:translateX(-110%); } to { transform:translateX(330%); } }
     @media (prefers-reduced-motion:reduce) { .api-activity::before,.api-activity-bar::after { animation:none; } }
@@ -1619,6 +1624,7 @@
 
     <!-- Màn hình chính sau khi đăng nhập -->
     <div id="dashboardView" style="display:none;">
+      <div id="adminLoadStatus" class="admin-load-status is-loading" role="status" aria-live="polite" hidden></div>
       <nav class="admin-nav-dock" id="adminNavDock" aria-label="Điều hướng quản trị">
         <div class="admin-nav-menu" id="adminNavMenu" aria-hidden="true">
           <button type="button" class="tab-btn admin-nav-item active" id="navOrders" onclick="switchTab('orders')" aria-label="Đơn hàng" title="Đơn hàng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
@@ -3076,15 +3082,47 @@
         delete safeCache.sessionToken;
         delete safeCache.trustedDeviceToken;
         delete safeCache.trustedDeviceExpiresAt;
+        delete safeCache.chatLogs;
+        delete safeCache.feedbacks;
         sessionStorage.setItem(ADMIN_CACHE_STORAGE_KEY, JSON.stringify(safeCache));
       } catch (e) {}
+    }
+
+    function isValidAdminCorePayload(data) {
+      return Boolean(data && typeof data === "object" && data.ok !== false &&
+        Array.isArray(data.products) && Array.isArray(data.orders));
     }
 
     function loadAdminDataCache() {
       try {
         const raw = sessionStorage.getItem(ADMIN_CACHE_STORAGE_KEY);
-        return raw ? JSON.parse(raw) : null;
+        if (!raw) return null;
+        const cached = JSON.parse(raw);
+        if (!isValidAdminCorePayload(cached)) return null;
+        // Ignore any large collections saved by older Admin versions; reload them in the background.
+        delete cached.chatLogs;
+        delete cached.feedbacks;
+        return cached;
       } catch (e) { return null; }
+    }
+
+    function setAdminLoadStatus(message, state = "loading", showRetry = false) {
+      const box = document.getElementById("adminLoadStatus");
+      if (!box) return;
+      box.replaceChildren();
+      box.className = `admin-load-status ${state === "error" ? "is-error" : "is-loading"}`;
+      box.hidden = !message;
+      if (!message) return;
+      const text = document.createElement("span");
+      text.textContent = message;
+      box.appendChild(text);
+      if (showRetry) {
+        const retry = document.createElement("button");
+        retry.type = "button";
+        retry.textContent = "Thử lại";
+        retry.addEventListener("click", () => loadAllData());
+        box.appendChild(retry);
+      }
     }
 
     function setLoggedInUi(isLoggedIn) {
@@ -3100,6 +3138,7 @@
       clearTrustedAdminDevice();
       clearAdminSession();
       document.getElementById("adminPass").value = "";
+      setAdminLoadStatus("");
       setLoggedInUi(false);
       showToast("Đã đăng xuất khỏi trang quản lý");
     }
@@ -3509,6 +3548,37 @@
     // -------------------------------------------------------------------------
     // ĐĂNG NHẬP & TẢI DỮ LIỆU
     // -------------------------------------------------------------------------
+    let deferredAdminDataInFlight = false;
+    let deferredAdminDataLoaded = false;
+
+    async function loadDeferredAdminData() {
+      if (deferredAdminDataInFlight) return;
+      deferredAdminDataInFlight = true;
+      try {
+        const deferred = await callApi({ action: "get_admin_deferred" });
+        allChatLogs = Array.isArray(deferred.chatLogs) ? deferred.chatLogs : [];
+        allFeedbacks = Array.isArray(deferred.feedbacks) ? deferred.feedbacks : [];
+        deferredAdminDataLoaded = true;
+        chatRateLimitStats = deferred.chatRateLimitStats || { blocked: 0, byReason: {} };
+        renderChatLogs();
+        populateFeedbackOrderSelect();
+        renderFeedbackAdminList();
+        setAdminLoadStatus("");
+      } catch (err) {
+        if (isAdminSessionError(err)) {
+          clearAdminSession();
+          adminPassword = "";
+          setLoggedInUi(false);
+          setAdminLoadStatus("");
+          showToast("Phiên đăng nhập hết hạn. Vui lòng đăng nhập lại.");
+        } else {
+          setAdminLoadStatus("Đơn hàng và kho đã tải, nhưng chat/đánh giá chưa tải được: " + err.message, "error", true);
+        }
+      } finally {
+        deferredAdminDataInFlight = false;
+      }
+    }
+
     async function handleLogin(e) {
       e.preventDefault();
       const btn = document.getElementById("loginBtn");
@@ -3518,9 +3588,10 @@
       errBox.style.display = "none";
       btn.disabled = true;
       btn.textContent = "Đang kiểm tra…";
+      setAdminLoadStatus("Đang tải đơn hàng, kho và cài đặt…");
       try {
         const trustDevice = Boolean(document.getElementById("trustAdminDevice")?.checked);
-        const data = await callApi({ action: "admin_login", password: adminPassword, trustDevice });
+        const data = await callApi({ action: "admin_login", password: adminPassword, trustDevice, deferHeavyData: true });
         if (!data.sessionToken) throw new Error("Máy chủ chưa cấp phiên đăng nhập. Hãy triển khai lại code.gs rồi thử lại.");
         saveAdminSession(data.sessionToken);
         if (data.trustedDeviceToken) saveTrustedAdminDevice(data.trustedDeviceToken, data.trustedDeviceExpiresAt);
@@ -3529,11 +3600,21 @@
         document.getElementById("adminPass").value = "";
         saveAdminDataCache(data);
         setLoggedInUi(true);
-        applyAllData(data);
+        try {
+          const hasDeferredData = applyAllData(data);
+          if (hasDeferredData) setAdminLoadStatus("");
+          else {
+            setAdminLoadStatus("Dữ liệu chính đã tải; đang nạp chat và đánh giá…");
+            void loadDeferredAdminData();
+          }
+        } catch (renderErr) {
+          setAdminLoadStatus("Đăng nhập được nhưng không dựng được dữ liệu: " + renderErr.message, "error", true);
+        }
         showToast(data.trustedDeviceToken ? "Đăng nhập thành công · thiết bị được tin cậy 30 ngày" : "Đăng nhập thành công");
       } catch (err) {
         adminPassword = "";
         document.getElementById("adminPass").value = "";
+        setAdminLoadStatus("");
         errBox.textContent = err.message;
         errBox.style.display = "block";
       } finally {
@@ -3544,26 +3625,46 @@
 
     async function loadAllData(silent = false) {
       const btn = document.getElementById("refreshBtn");
-      btn.disabled = true;
-      btn.classList.add("is-loading");
-      btn.setAttribute("aria-busy", "true");
+      if (btn) {
+        btn.disabled = true;
+        btn.classList.add("is-loading");
+        btn.setAttribute("aria-busy", "true");
+      }
+      setAdminLoadStatus("Đang tải dữ liệu mới nhất…");
       try {
-        const data = await callApi({ action: "get_all" });
+        const data = await callApi({ action: "get_all", deferHeavyData: true });
+        if (!isValidAdminCorePayload(data)) throw new Error("Máy chủ trả về dữ liệu quản trị thiếu hoặc sai định dạng.");
         saveAdminDataCache(data);
         setLoggedInUi(true);
-        applyAllData(data);
+        let hasDeferredData = false;
+        try {
+          hasDeferredData = applyAllData(data);
+        } catch (renderErr) {
+          throw new Error("Đã nhận dữ liệu nhưng lỗi dựng giao diện: " + renderErr.message);
+        }
+        if (hasDeferredData) setAdminLoadStatus("");
+        else {
+          setAdminLoadStatus("Đơn hàng và kho đã tải; đang nạp chat và đánh giá…");
+          void loadDeferredAdminData();
+        }
         if (!silent) showToast("Đã cập nhật dữ liệu mới nhất");
       } catch (err) {
         if (isAdminSessionError(err)) {
           clearAdminSession();
           adminPassword = "";
           setLoggedInUi(false);
+          setAdminLoadStatus("");
           showToast("Phiên không khôi phục được. Vui lòng đăng nhập lại.");
-        } else if (!silent) showToast("Lỗi tải dữ liệu: " + err.message);
+        } else {
+          setAdminLoadStatus("Không tải được dữ liệu mới nhất: " + err.message, "error", true);
+          if (!silent) showToast("Lỗi tải dữ liệu: " + err.message);
+        }
       } finally {
-        btn.disabled = false;
-        btn.classList.remove("is-loading");
-        btn.removeAttribute("aria-busy");
+        if (btn) {
+          btn.disabled = false;
+          btn.classList.remove("is-loading");
+          btn.removeAttribute("aria-busy");
+        }
       }
     }
 
@@ -3579,9 +3680,17 @@
       if (savedToken || trustedDevice) {
         if (savedToken) adminSessionToken = savedToken;
         setLoggedInUi(true);
+        setAdminLoadStatus("Đang khôi phục dữ liệu…");
         const cached = loadAdminDataCache();
-        if (cached) applyAllData(cached);
-        loadAllData(true);
+        if (cached) {
+          try {
+            applyAllData(cached);
+            setAdminLoadStatus("Đang hiển thị dữ liệu đã lưu; đang đồng bộ bản mới nhất…");
+          } catch (cacheErr) {
+            setAdminLoadStatus("Không dùng được dữ liệu lưu tạm; đang tải lại…");
+          }
+        }
+        void loadAllData(true);
       }
       window.setInterval(() => {
         if (document.getElementById("dashboardView")?.style.display !== "none") {
@@ -3592,12 +3701,15 @@
     });
 
     function applyAllData(data) {
+      if (!isValidAdminCorePayload(data)) throw new Error("Dữ liệu quản trị không đầy đủ.");
       allProducts = data.products || [];
       allFaqs = data.faqs || [];
       allOrders = data.orders || [];
       allConsignmentEntries = Array.isArray(data.consignmentEntries) ? data.consignmentEntries : [];
-      allChatLogs = data.chatLogs || [];
-      chatRateLimitStats = data.chatRateLimitStats || { blocked: 0, byReason: {} };
+      if (Array.isArray(data.chatLogs)) allChatLogs = data.chatLogs;
+      if (Array.isArray(data.feedbacks)) allFeedbacks = data.feedbacks;
+      if (Array.isArray(data.chatLogs) && Array.isArray(data.feedbacks)) deferredAdminDataLoaded = true;
+      chatRateLimitStats = data.chatRateLimitStats || chatRateLimitStats || { blocked: 0, byReason: {} };
       allAuditLogs = Array.isArray(data.auditLogs) ? data.auditLogs : [];
       const incomingAdminNotes = Array.isArray(data.adminNotes) ? data.adminNotes : [];
       confirmedAdminNotes = incomingAdminNotes.map(note => ({ ...note }));
@@ -3605,9 +3717,7 @@
       else allAdminNotes = confirmedAdminNotes.map(note => ({ ...note }));
       allWaitlist = data.waitlist || [];
       allVouchers = data.vouchers || [];
-      allFeedbacks = Array.isArray(data.feedbacks)
-        ? data.feedbacks
-        : (Array.isArray(data.feedbackConfig?.items) ? data.feedbackConfig.items : []);
+      if (!Array.isArray(data.feedbacks) && Array.isArray(data.feedbackConfig?.items)) allFeedbacks = data.feedbackConfig.items;
       const pCfg = data.promoConfig || data;
       promoConfigState = {
         enabled: parseConfigBoolean(
@@ -3736,6 +3846,7 @@
       initAdminQuickLongPress();
       initCustomSelects();
       scheduleAdminReminders();
+      return Array.isArray(data.chatLogs) && Array.isArray(data.feedbacks);
     }
 
     const ADMIN_QUICK_ACTIONS = {
@@ -7535,6 +7646,10 @@
       });
 
       const box = document.getElementById("chatLogsList");
+      if (!deferredAdminDataLoaded) {
+        box.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">Đang tải lịch sử chat…</div>`;
+        return;
+      }
       if (!sessions.length) {
         box.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">Chưa có lịch sử trò chuyện nào khớp bộ lọc.</div>`;
         return;
@@ -7925,6 +8040,11 @@
       if (!box) return;
       const list = Array.isArray(allFeedbacks) ? allFeedbacks : [];
       const publishedCount = list.filter(item => item.status === "published").length;
+      if (!deferredAdminDataLoaded) {
+        if (badge) badge.textContent = "Đang tải…";
+        box.innerHTML = `<div style="padding:14px 0; color:var(--muted); font-size:12px;">Đang tải danh sách đánh giá…</div>`;
+        return;
+      }
       if (badge) badge.textContent = `${publishedCount} đã đăng`;
       if (!list.length) {
         box.innerHTML = `<div style="padding:14px 0; color:var(--muted); font-size:12px;">Chưa có đánh giá. Tạo đánh giá đầu tiên ở biểu mẫu trên.</div>`;
