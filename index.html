@@ -2674,6 +2674,10 @@
       <form onsubmit="submitPaperLots(event)" style="display:flex; flex-direction:column; gap:10px;">
         <input type="hidden" id="paperLotsProdId" />
         <div id="paperLotsSummary" class="paste-helper"></div>
+        <div id="paperLotsGlueAction" style="display:none;gap:8px;align-items:center;flex-wrap:wrap;background:var(--warn-bg);border:1px solid #F2D7B6;border-radius:10px;padding:9px 10px;">
+          <span id="paperLotsGlueActionHint" style="flex:1;min-width:150px;font-size:12px;color:var(--warn-text);">Có giấy đang chờ gia keo.</span>
+          <button type="button" id="paperLotsGlueActionBtn" class="btn btn-accent btn-sm" onclick="openConvertUnsizedFromInventory()">Gia keo xong</button>
+        </div>
         <div style="font-size:12px; font-weight:700; color:var(--primary);">Sẵn bán theo mẻ (tờ)</div>
         <div class="grid-2">
           <div class="form-group"><label for="lotsOldReady">Mẻ cũ</label><input type="number" id="lotsOldReady" min="0" step="1" class="input" oninput="updatePaperLotsPreview()" required /></div>
@@ -2712,6 +2716,33 @@
         <button type="submit" class="btn btn-accent" id="saveConvertUnsizedBtn">Xác nhận nhập kho sẵn bán</button>
       </form>
       <div id="convWaitlistResultBox" style="margin-top:12px;"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="consignmentLedgerModal" onclick="if(event.target===this) closeConsignmentLedgerModal()">
+    <div class="modal-card" style="max-width:500px;">
+      <div class="modal-header">
+        <strong id="consignmentLedgerTitle" style="font-family:'Lora',serif;font-size:16px;color:var(--primary);">Đối soát ký gửi</strong>
+        <button type="button" class="btn btn-soft btn-sm" onclick="closeConsignmentLedgerModal()">Đóng</button>
+      </div>
+      <div id="consignmentLedgerSummary" class="paste-helper" style="margin-bottom:8px;"></div>
+      <form id="consignmentLedgerForm" onsubmit="saveConsignmentLedgerEntry(event)" style="display:flex;flex-direction:column;gap:9px;">
+        <input type="hidden" id="consignmentLedgerOrderId" />
+        <div class="form-group">
+          <label for="consignmentLedgerKind">Loại ghi nhận</label>
+          <select id="consignmentLedgerKind" class="select" onchange="updateConsignmentLedgerFormLabel()">
+            <option value="due">Đã đối soát · cửa hàng sẽ chuyển</option>
+            <option value="received">Đã nhận tiền</option>
+          </select>
+        </div>
+        <div class="grid-2">
+          <div class="form-group"><label for="consignmentLedgerDate">Ngày ghi nhận</label><input id="consignmentLedgerDate" class="input" type="date" required /></div>
+          <div class="form-group"><label id="consignmentLedgerAmountLabel" for="consignmentLedgerAmount">Số tiền sẽ chuyển (đ)</label><input id="consignmentLedgerAmount" class="input" type="number" min="1" step="1" inputmode="numeric" placeholder="Ví dụ: 300000" required /></div>
+        </div>
+        <div class="form-group"><label for="consignmentLedgerNote">Kỳ đối soát / ghi chú</label><input id="consignmentLedgerNote" class="input" type="text" maxlength="500" placeholder="Ví dụ: Đối soát tháng 12" /></div>
+        <button type="submit" class="btn btn-primary" id="saveConsignmentLedgerBtn">Ghi nhận</button>
+      </form>
+      <div id="consignmentLedgerHistory" style="margin-top:12px;"></div>
     </div>
   </div>
 
@@ -2763,6 +2794,8 @@
     let allProducts = [];
     let allFaqs = [];
     let allOrders = [];
+    let allConsignmentEntries = [];
+    let activeConsignmentOrderId = "";
     let packingSelectedOrderIds = new Set();
     const packingMutationsInFlight = new Map();
     const expandedOrderDetailIds = new Set();
@@ -3562,6 +3595,7 @@
       allProducts = data.products || [];
       allFaqs = data.faqs || [];
       allOrders = data.orders || [];
+      allConsignmentEntries = Array.isArray(data.consignmentEntries) ? data.consignmentEntries : [];
       allChatLogs = data.chatLogs || [];
       chatRateLimitStats = data.chatRateLimitStats || { blocked: 0, byReason: {} };
       allAuditLogs = Array.isArray(data.auditLogs) ? data.auditLogs : [];
@@ -5068,12 +5102,43 @@
       return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
     }
 
+    function isConsignmentOrder(order) {
+      const platform = String(order?.platform || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").trim();
+      return platform === "ky gui";
+    }
+
+    function getLedgerMonthKey(dateValue) {
+      const raw = String(dateValue || "").trim();
+      const iso = raw.match(/^(\d{4})-(\d{2})/);
+      return iso ? `${iso[1]}-${iso[2]}` : extractOrderMonth(raw, "");
+    }
+
+    function getConsignmentTotals(orderId) {
+      const entries = allConsignmentEntries.filter(entry => String(entry.orderId) === String(orderId));
+      const due = entries.filter(entry => entry.kind === "due").reduce((sum, entry) => sum + Number(entry.amount || 0), 0);
+      const received = entries.filter(entry => entry.kind === "received").reduce((sum, entry) => sum + Number(entry.amount || 0), 0);
+      return { entries, due, received, balance: due - received };
+    }
+
     function calculateMonthlyOrderStats(orders, monthKey) {
       const matching = (Array.isArray(orders) ? orders : []).filter(o => extractOrderMonth(o.createdAt, o.orderId) === monthKey);
       const canceledOrders = matching.filter(o => String(o.status || "") === "Đã hủy").length;
       const activeOrders = matching.filter(o => String(o.status || "") !== "Đã hủy");
-      const netGoodsRevenue = activeOrders.reduce((sum, o) => sum + Math.max(0, Number(o.subtotal || 0) - Number(o.discountAmount || 0)), 0);
-      return { totalOrders: matching.length, activeOrders: activeOrders.length, canceledOrders, completedOrders: activeOrders.filter(o => String(o.status || "") === "Hoàn thành").length, netGoodsRevenue };
+      const completedThisMonth = (Array.isArray(orders) ? orders : []).filter(o =>
+        !isConsignmentOrder(o) && String(o.status || "") === "Hoàn thành" && extractOrderMonth(getOrderRevenueRecordedAt(o), o.orderId) === monthKey
+      );
+      const directRevenue = completedThisMonth.reduce((sum, o) => sum + Math.max(0, Number(o.subtotal || 0) - Number(o.discountAmount || 0)), 0);
+      const monthDueEntries = allConsignmentEntries.filter(entry => entry.kind === "due" && getLedgerMonthKey(entry.date) === monthKey);
+      const monthReceivedEntries = allConsignmentEntries.filter(entry => entry.kind === "received" && getLedgerMonthKey(entry.date) === monthKey);
+      const totalDue = allConsignmentEntries.filter(entry => entry.kind === "due").reduce((sum, entry) => sum + Number(entry.amount || 0), 0);
+      const totalReceived = allConsignmentEntries.filter(entry => entry.kind === "received").reduce((sum, entry) => sum + Number(entry.amount || 0), 0);
+      return {
+        totalOrders: matching.length, activeOrders: activeOrders.length, canceledOrders,
+        completedOrders: completedThisMonth.length, directRevenue,
+        consignmentDue: monthDueEntries.reduce((sum, entry) => sum + Number(entry.amount || 0), 0),
+        consignmentReceived: monthReceivedEntries.reduce((sum, entry) => sum + Number(entry.amount || 0), 0),
+        consignmentReceivable: totalDue - totalReceived
+      };
     }
 
     function renderMonthlyOrderStats() {
@@ -5083,8 +5148,8 @@
       const statsEl = document.getElementById("monthlySummaryStats");
       if (monthEl) monthEl.textContent = formatMonthLabel(monthKey);
       if (statsEl) statsEl.innerHTML = `
-        <div class="month-summary-item"><span class="month-summary-label">Đơn hàng</span><strong class="month-summary-value">${stats.activeOrders}</strong><span class="month-summary-label">${stats.totalOrders} phát sinh · ${stats.completedOrders} hoàn tất</span></div>
-        <div class="month-summary-item"><span class="month-summary-label">Doanh thu</span><strong class="month-summary-value">${fmtVND(stats.netGoodsRevenue)}</strong></div>
+        <div class="month-summary-item"><span class="month-summary-label">Đơn hàng</span><strong class="month-summary-value">${stats.activeOrders}</strong><span class="month-summary-label">${stats.totalOrders} tạo trong tháng · ${stats.completedOrders} hoàn tất trong tháng</span></div>
+        <div class="month-summary-item"><span class="month-summary-label">Doanh thu ghi nhận</span><strong class="month-summary-value">${fmtVND(stats.directRevenue + stats.consignmentDue)}</strong><span class="month-summary-label">Bán trực tiếp ${fmtVND(stats.directRevenue)} · ký gửi đối soát ${fmtVND(stats.consignmentDue)}</span><span class="month-summary-label">Ký gửi tháng này đã nhận ${fmtVND(stats.consignmentReceived)} · còn phải thu hiện tại ${fmtVND(stats.consignmentReceivable)}</span></div>
         <div class="month-summary-item"><span class="month-summary-label">Đơn hủy</span><strong class="month-summary-value">${stats.canceledOrders}</strong></div>`;
     }
 
@@ -5092,15 +5157,25 @@
       const baseFiltered = getBaseFilteredOrders();
       const pendingCount = baseFiltered.filter(o => o.status === "Chờ xác nhận").length;
       const validOrders = baseFiltered.filter(o => o.status !== "Đã hủy");
-      const netGoodsRev = validOrders.reduce((s, o) => s + Math.max(0, Number(o.subtotal || 0) - Number(o.discountAmount || 0)), 0);
-      const totalRev = validOrders.reduce((s, o) => s + Number(o.total || 0), 0);
+      const monthFilter = document.getElementById("orderMonthFilter")?.value || "";
+      const searchQ = document.getElementById("orderSearchInput")?.value.trim() || "";
+      const matchesSearch = order => !searchQ || adminSearchMatches(searchQ, [order, getRelatedProductsForOrder(order)]);
+      const completedOrders = allOrders.filter(o => !isConsignmentOrder(o) && String(o.status || "") === "Hoàn thành" &&
+        (!monthFilter || extractOrderMonth(getOrderRevenueRecordedAt(o), o.orderId) === monthFilter) && matchesSearch(o));
+      const netGoodsRev = completedOrders.reduce((s, o) => s + Math.max(0, Number(o.subtotal || 0) - Number(o.discountAmount || 0)), 0);
+      const relevantLedger = allConsignmentEntries.filter(entry => {
+        const order = allOrders.find(item => String(item.orderId) === String(entry.orderId));
+        return Boolean(order) && matchesSearch(order);
+      });
+      const filteredLedger = relevantLedger.filter(entry => !monthFilter || getLedgerMonthKey(entry.date) === monthFilter);
+      const consignmentDue = filteredLedger.filter(entry => entry.kind === "due").reduce((s, entry) => s + Number(entry.amount || 0), 0);
+      const consignmentReceived = filteredLedger.filter(entry => entry.kind === "received").reduce((s, entry) => s + Number(entry.amount || 0), 0);
+      const receivable = relevantLedger.filter(entry => entry.kind === "due").reduce((s, entry) => s + Number(entry.amount || 0), 0) -
+        relevantLedger.filter(entry => entry.kind === "received").reduce((s, entry) => s + Number(entry.amount || 0), 0);
       const customerPaidShip = validOrders.reduce((s, o) => s + Number(o.shipFee || 0), 0);
       const totalCourierShip = validOrders.reduce((s, o) => s + getOrderCourierShip(o), 0);
       const shopSubsidizedShip = Math.max(0, totalCourierShip - customerPaidShip);
       const freeshipCount = validOrders.filter(o => Number(o.shipFee || 0) === 0).length;
-
-      const monthFilter = document.getElementById("orderMonthFilter")?.value || "";
-      const searchQ = document.getElementById("orderSearchInput")?.value.trim() || "";
       const scope = monthFilter ? formatMonthLabel(monthFilter) : "Tất cả thời gian";
       const scopeEl = document.getElementById("orderStatsScope");
       if (scopeEl) scopeEl.textContent = `Các chỉ số dưới đây: ${scope}${searchQ ? " · đang áp dụng từ khóa tìm kiếm" : ""}`;
@@ -5112,9 +5187,10 @@
           <div class="stat-sub">Tổng ${validOrders.length} đơn hợp lệ</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">Doanh thu</div>
-          <div class="stat-val">${fmtVND(netGoodsRev)}</div>
-          <div class="stat-sub">Tổng thu khách: ${fmtVND(totalRev)}</div>
+          <div class="stat-label">Doanh thu ghi nhận</div>
+          <div class="stat-val">${fmtVND(netGoodsRev + consignmentDue)}</div>
+          <div class="stat-sub">Bán trực tiếp ${fmtVND(netGoodsRev)} · ký gửi đối soát ${fmtVND(consignmentDue)}</div>
+          <div class="stat-sub">Ký gửi trong kỳ đã nhận ${fmtVND(consignmentReceived)} · còn phải thu hiện tại ${fmtVND(receivable)}</div>
         </div>
         <div class="stat-box">
           <div class="stat-label">Phí ship tiệm trả</div>
@@ -5256,13 +5332,85 @@
       return percent > 0 ? `Cọc ${percent}%` : "Tiền cọc";
     }
 
+    function openConsignmentLedger(orderId) {
+      const order = allOrders.find(item => String(item.orderId) === String(orderId));
+      if (!order || !isConsignmentOrder(order)) { showToast("Chỉ mở sổ cho đơn Ký gửi."); return; }
+      activeConsignmentOrderId = String(order.orderId);
+      document.getElementById("consignmentLedgerOrderId").value = activeConsignmentOrderId;
+      document.getElementById("consignmentLedgerTitle").textContent = `Đối soát ký gửi · #${activeConsignmentOrderId}`;
+      document.getElementById("consignmentLedgerDate").value = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
+      document.getElementById("consignmentLedgerAmount").value = "";
+      document.getElementById("consignmentLedgerNote").value = "";
+      document.getElementById("consignmentLedgerKind").value = "due";
+      updateConsignmentLedgerFormLabel();
+      renderConsignmentLedger();
+      document.getElementById("consignmentLedgerModal").classList.add("open");
+    }
+
+    function closeConsignmentLedgerModal() {
+      document.getElementById("consignmentLedgerModal").classList.remove("open");
+      activeConsignmentOrderId = "";
+    }
+
+    function updateConsignmentLedgerFormLabel() {
+      const isReceipt = document.getElementById("consignmentLedgerKind")?.value === "received";
+      const label = document.getElementById("consignmentLedgerAmountLabel");
+      const input = document.getElementById("consignmentLedgerAmount");
+      if (label) label.textContent = isReceipt ? "Số tiền đã nhận (đ)" : "Số tiền cửa hàng sẽ chuyển (đ)";
+      if (input) input.placeholder = isReceipt ? "Ví dụ: 150000" : "Ví dụ: 300000";
+    }
+
+    function renderConsignmentLedger() {
+      const order = allOrders.find(item => String(item.orderId) === String(activeConsignmentOrderId));
+      if (!order) return;
+      const totals = getConsignmentTotals(activeConsignmentOrderId);
+      const balanceText = totals.balance >= 0 ? `Còn phải thu <strong>${fmtVND(totals.balance)}</strong>` : `Đã nhận dư <strong>${fmtVND(Math.abs(totals.balance))}</strong>`;
+      const summary = document.getElementById("consignmentLedgerSummary");
+      if (summary) summary.innerHTML = `Đã đối soát <strong>${fmtVND(totals.due)}</strong> · Đã nhận <strong>${fmtVND(totals.received)}</strong> · ${balanceText}`;
+      const history = document.getElementById("consignmentLedgerHistory");
+      if (!history) return;
+      history.innerHTML = totals.entries.length
+        ? `<strong style="display:block;margin-bottom:6px;color:var(--primary);font-size:12.5px;">Lịch sử ghi nhận</strong><div style="display:grid;gap:6px;">${totals.entries.map(entry => `<div style="display:flex;justify-content:space-between;gap:8px;padding:7px 8px;border:1px solid var(--border);border-radius:8px;font-size:12px;"><span><strong>${entry.kind === "due" ? "Đã đối soát · sẽ chuyển" : "Đã nhận tiền"}</strong><br><span style="color:var(--muted);">${escapeHtml(entry.date || "")}${entry.note ? ` · ${escapeHtml(entry.note)}` : ""}</span></span><strong style="white-space:nowrap;">${fmtVND(entry.amount)}</strong></div>`).join("")}</div>`
+        : `<div style="padding:8px 0;color:var(--muted);font-size:12px;">Chưa có lần đối soát hoặc nhận tiền.</div>`;
+    }
+
+    async function saveConsignmentLedgerEntry(event) {
+      event.preventDefault();
+      const btn = document.getElementById("saveConsignmentLedgerBtn");
+      const orderId = String(document.getElementById("consignmentLedgerOrderId").value || "");
+      const kind = document.getElementById("consignmentLedgerKind").value;
+      const amount = Math.round(Number(document.getElementById("consignmentLedgerAmount").value || 0));
+      const date = String(document.getElementById("consignmentLedgerDate").value || "");
+      const note = String(document.getElementById("consignmentLedgerNote").value || "").trim();
+      if (!orderId || amount <= 0 || !date) { showToast("Nhập ngày và số tiền lớn hơn 0."); return; }
+      btn.disabled = true; btn.textContent = "Đang lưu…";
+      try {
+        const result = await callApi({ action: "add_consignment_ledger_entry", entry: { orderId, kind, amount, date, note } });
+        if (!Array.isArray(result.consignmentEntries)) throw new Error("Máy chủ chưa trả sổ đối soát. Hãy triển khai Apps Script mới rồi tải lại Admin.");
+        allConsignmentEntries = result.consignmentEntries;
+        const cached = loadAdminDataCache() || {};
+        cached.consignmentEntries = allConsignmentEntries;
+        saveAdminDataCache(cached);
+        document.getElementById("consignmentLedgerAmount").value = "";
+        document.getElementById("consignmentLedgerNote").value = "";
+        renderConsignmentLedger();
+        renderOrders();
+        renderMonthlyOrderStats();
+        showToast(kind === "due" ? "Đã ghi khoản ký gửi đối soát / phải thu." : "Đã ghi nhận tiền ký gửi đã nhận.");
+      } catch (error) {
+        showToast("Không lưu được sổ ký gửi: " + error.message);
+      } finally {
+        btn.disabled = false; btn.textContent = "Ghi nhận";
+      }
+    }
+
     function renderOrders() {
       renderAdminActionList();
       renderMonthlyOrderStats();
       const baseFiltered = getBaseFilteredOrders();
       const validOrders = renderOrderStats();
 
-      renderTopProductsChart(validOrders);
+      renderTopProductsChart(validOrders.filter(order => !isConsignmentOrder(order)));
 
       const list = adminOrderTaskFilter === "payment"
         ? baseFiltered.filter(o => {
@@ -5298,6 +5446,8 @@
 
       box.innerHTML = list.map(o => {
         const cleanPhone = String(o.phone || "").replace(/^'/, "");
+        const isConsignment = isConsignmentOrder(o);
+        const consignmentTotals = isConsignment ? getConsignmentTotals(o.orderId) : null;
         let badgeCls = "badge-warn";
         if (o.status === "Hoàn thành") badgeCls = "badge-ok";
         else if (o.status === "Đã hủy") badgeCls = "badge-danger";
@@ -5358,6 +5508,7 @@
                   ${canShowOrderQr ? `<button type="button" class="btn btn-soft btn-sm" onclick="openOrderPaymentQr('${safeOrderId}')">${qrButtonLabel}</button>` : ""}
                 </div>` : ""}
                 <div style="font-size:13px; font-weight:700; color:var(--primary); margin-top:3px;">Tổng: ${fmtVND(o.total)}</div>
+                ${isConsignment ? `<div class="order-deposit-summary"><strong>Ký gửi</strong> · Đối soát ${fmtVND(consignmentTotals.due)} · Đã nhận ${fmtVND(consignmentTotals.received)} · ${consignmentTotals.balance >= 0 ? `Còn phải thu ${fmtVND(consignmentTotals.balance)}` : `Đã nhận dư ${fmtVND(Math.abs(consignmentTotals.balance))}`}</div>` : ""}
                 ${hasDeposit ? `<div class="order-deposit-summary"><strong>${depositConfirmed ? "Cọc đã nhận" : "Chưa nhận cọc"}</strong> · ${depositPercentLabel(o)}: <strong>${fmtVND(o.depositAmount)}</strong> · Còn lại: <strong>${fmtVND(balanceDue)}</strong> (${balancePaymentMethod === "COD" ? "COD" : "chuyển khoản"})</div>` : ""}
                 <div style="font-size:12px; color:var(--muted);">${escapeHtml(formatOrderCreatedAt(o.createdAt, o.orderId))}</div>
               </div>
@@ -5475,8 +5626,9 @@
                   </div>
                 </div>
               </div>
-              <div class="order-action-grid ${o.paymentMethod === "COD" && !isPaid ? 'has-3' : ''}">
-                ${o.paymentMethod === "COD" && !isPaid && !["Đã hủy","Hoàn thành"].includes(String(o.status || "")) ? `<button type="button" class="btn btn-soft btn-sm" onclick="changeOrderPaymentMethod('${safeOrderId}','Chuyển khoản trước',this)">Đổi sang CK · Tạo QR</button>` : ""}
+              <div class="order-action-grid ${(o.paymentMethod === "COD" && !isPaid) || isConsignment ? 'has-3' : ''}">
+                ${!isConsignment && o.paymentMethod === "COD" && !isPaid && !["Đã hủy","Hoàn thành"].includes(String(o.status || "")) ? `<button type="button" class="btn btn-soft btn-sm" onclick="changeOrderPaymentMethod('${safeOrderId}','Chuyển khoản trước',this)">Đổi sang CK · Tạo QR</button>` : ""}
+                ${isConsignment ? `<button type="button" class="btn btn-accent btn-sm" onclick="openConsignmentLedger('${safeOrderId}')">Đối soát ký gửi</button>` : ""}
                 <button type="button" class="btn btn-soft btn-sm" onclick="openEditOrderModal('${safeOrderId}')">Sửa đơn</button>
                 <button type="button" class="btn btn-danger btn-sm" onclick="deleteOrderWithConfirm('${safeOrderId}', this)">Xóa đơn</button>
               </div>
@@ -6780,7 +6932,7 @@
         const oldReadyFree = Math.max(0, rawOldReady - oldReadyHold);
         const newReadyFree = Math.max(0, rawNewReady - Math.max(0, heldReadyUnits - rawOldReady));
         const packsAvail = hasPack ? Math.floor(Math.max(oldReadyFree, newReadyFree) / p.packSize) : 0;
-        const actionCount = isItem ? 3 : (Number(p.unsizedStock || 0) > 0 ? 5 : 4);
+        const actionCount = isItem ? 3 : 4;
 
         const unitLabel = escapeHtml(p.baseUnit);
         const inventorySummary = `<div class="product-inventory-panel">
@@ -6824,7 +6976,6 @@
 
             <div class="item-action-grid product-action-grid actions-${actionCount}">
               ${!isItem ? `<button type="button" class="btn btn-soft btn-sm" onclick="openPaperLotsModal('${safeId}')">Tồn kho</button>` : ""}
-              ${!isItem && Number(p.unsizedStock || 0) > 0 ? `<button type="button" class="btn btn-accent btn-sm" onclick="openConvertUnsizedModal('${safeId}')">Gia keo xong (${p.unsizedStock})</button>` : ""}
               <button type="button" class="btn btn-soft btn-sm" onclick="openProductModal('${safeId}')">Sửa</button>
               <button type="button" class="btn btn-soft btn-sm" onclick="toggleProdVis('${safeId}', ${!p.visible}, this)">${p.visible ? "Ẩn menu" : "Hiện menu"}</button>
               <button type="button" class="btn btn-danger btn-sm" onclick="deleteProductWithConfirm('${safeId}', this)">Xóa mẫu</button>
@@ -8654,103 +8805,82 @@
     // TIN NHẮN THEO TRẠNG THÁI, CHUYỂN ĐỔI GIA KEO + KHÁCH CHỜ, DẠY AI TỪ CHAT
     // =========================================================================
 
-    // 1. Xuất Sổ doanh thu hộ kinh doanh (.csv chuẩn Excel UTF-8 BOM)
+    // 1. Xuất sổ doanh thu (.csv chuẩn Excel UTF-8 BOM)
+    function getOrderRevenueRecordedAt(order) {
+      const orderId = String(order?.orderId || "");
+      const completionLog = (Array.isArray(allAuditLogs) ? allAuditLogs : []).find(log =>
+        String(log.entityType || "") === "order" && String(log.entityId || "") === orderId &&
+        String(log.action || "") === "update_order_status" && String(log.details || "").includes("to=Hoàn thành")
+      );
+      return String(order?.completedAt || completionLog?.createdAt || order?.createdAt || "");
+    }
+
     function exportTaxRevenueCsv() {
-      const validOrders = getBaseFilteredOrders().filter(o => o.status !== "Đã hủy");
-      if (!validOrders.length) {
-        showToast("Không có đơn hàng hợp lệ trong bộ lọc hiện tại để xuất");
+      const monthFilter = document.getElementById("orderMonthFilter")?.value || "";
+      const monthVal = monthFilter || "tat-ca";
+      const searchQ = document.getElementById("orderSearchInput")?.value || "";
+      const directOrders = (Array.isArray(allOrders) ? allOrders : []).filter(order =>
+        !isConsignmentOrder(order) && String(order.status || "") === "Hoàn thành" &&
+        (!monthFilter || extractOrderMonth(getOrderRevenueRecordedAt(order), order.orderId) === monthFilter) &&
+        (!searchQ || adminSearchMatches(searchQ, [order, getRelatedProductsForOrder(order)]))
+      );
+      const consignmentDueEntries = allConsignmentEntries.filter(entry => {
+        if (entry.kind !== "due" || (monthFilter && getLedgerMonthKey(entry.date) !== monthFilter)) return false;
+        const order = allOrders.find(item => String(item.orderId) === String(entry.orderId));
+        return Boolean(order) && (!searchQ || adminSearchMatches(searchQ, [entry, order, getRelatedProductsForOrder(order)]));
+      });
+      if (!directOrders.length && !consignmentDueEntries.length) {
+        showToast("Không có doanh thu hoàn tất hoặc ký gửi đã đối soát trong bộ lọc hiện tại.");
         return;
       }
 
-      const monthVal = document.getElementById("orderMonthFilter")?.value || "tat-ca";
       const headers = [
-        "STT",
-        "Ngày ghi nhận",
-        "Mã đơn hàng",
-        "Khách hàng",
-        "Kênh bán",
-        "Diễn giải hàng hóa",
-        "Tiền hàng nguyên giá (VNĐ)",
-        "Giảm giá (VNĐ)",
-        "Doanh thu thuần tính thuế (VNĐ)",
-        "Ship khách trả (VNĐ)",
-        "Tổng thanh toán (VNĐ)",
-        "Hình thức thanh toán",
-        "Trạng thái"
+        "STT", "Ngày ghi nhận", "Loại ghi nhận", "Mã đơn hàng", "Khách hàng / điểm ký gửi",
+        "Kênh bán", "Diễn giải", "Doanh thu ghi nhận (VNĐ)", "Phí ship khách trả (VNĐ)",
+        "Tổng giá trị ghi nhận (VNĐ)", "Hình thức / nguồn", "Trạng thái"
       ];
-
       const escCsv = (val, isText = false) => {
         let text = String(val ?? "");
         if (isText && /^[\s\uFEFF]*[=+\-@]/u.test(text)) text = "'" + text;
         return `"${text.replace(/"/g, '""')}"`;
       };
-      const escCsvText = (val) => escCsv(val, true);
-
-      let sumSubtotal = 0;
-      let sumDiscount = 0;
-      let sumNetRev = 0;
-      let sumShip = 0;
-      let sumTotal = 0;
-
-      const rows = validOrders.map((o, idx) => {
-        const sub = Number(o.subtotal || 0);
-        const disc = Number(o.discountAmount || 0);
-        const netRev = Math.max(0, sub - disc);
-        const ship = Number(o.shipFee || 0);
-        const tot = Number(o.total || 0);
-
-        sumSubtotal += sub;
-        sumDiscount += disc;
-        sumNetRev += netRev;
-        sumShip += ship;
-        sumTotal += tot;
-
-        const cells = [
-          idx + 1,
-          o.createdAt,
-          o.orderId,
-          o.customerName,
-          o.platform || "Website",
-          o.itemsSummary,
-          sub,
-          disc,
-          netRev,
-          ship,
-          tot,
-          o.paymentMethod || "COD",
-          o.status
-        ];
-        const textColumns = new Set([1, 2, 3, 4, 5, 11, 12]);
-        return cells.map((value, column) => escCsv(value, textColumns.has(column))).join(",");
+      const csvRows = [];
+      let totalRevenue = 0, totalShip = 0, rowNumber = 0;
+      directOrders.forEach(order => {
+        const subtotal = Math.max(0, Number(order.subtotal || 0));
+        const discount = Math.max(0, Number(order.discountAmount || 0));
+        const revenue = Math.max(0, subtotal - discount);
+        const ship = Math.max(0, Number(order.shipFee || 0));
+        totalRevenue += revenue; totalShip += ship; rowNumber++;
+        csvRows.push([
+          rowNumber, getOrderRevenueRecordedAt(order), "Bán trực tiếp", order.orderId, order.customerName,
+          order.platform || "Website", order.itemsSummary, revenue, ship, Number(order.total || 0),
+          order.paymentMethod || "COD", order.status
+        ]);
       });
-
-      rows.push([
-        "",
-        "",
-        "TỔNG CỘNG",
-        `${validOrders.length} đơn`,
-        "",
-        "",
-        sumSubtotal,
-        sumDiscount,
-        sumNetRev,
-        sumShip,
-        sumTotal,
-        "",
-        ""
-      ].map((value, column) => escCsv(value, [2, 3].includes(column))).join(","));
-
-      const csvContent = "\uFEFF" + [headers.map(escCsvText).join(","), ...rows].join("\r\n");
+      consignmentDueEntries.forEach(entry => {
+        const order = allOrders.find(item => String(item.orderId) === String(entry.orderId));
+        const revenue = Math.max(0, Number(entry.amount || 0));
+        const totals = getConsignmentTotals(entry.orderId);
+        totalRevenue += revenue; rowNumber++;
+        const receivable = totals.balance >= 0 ? `Còn phải thu ${fmtVND(totals.balance)}` : `Đã nhận dư ${fmtVND(Math.abs(totals.balance))}`;
+        csvRows.push([
+          rowNumber, entry.date, "Ký gửi đã đối soát", entry.orderId, order?.customerName || "",
+          "Ký gửi", entry.note || "Khoản cửa hàng sẽ chuyển", revenue, 0, revenue,
+          "Phải thu ký gửi", receivable
+        ]);
+      });
+      csvRows.sort((a, b) => String(a[1]).localeCompare(String(b[1])));
+      const rows = csvRows.map(row => row.map((value, col) => escCsv(value, [1,2,3,4,5,6,10,11].includes(col))).join(","));
+      rows.push(["", "", "", "", "", "", "TỔNG CỘNG", totalRevenue, totalShip, totalRevenue + totalShip, "", ""].map((value, col) => escCsv(value, [6].includes(col))).join(","));
+      const csvContent = "\uFEFF" + [headers.map(value => escCsv(value, true)).join(","), ...rows].join("\r\n");
       const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
       a.download = `so-doanh-thu-tiem-giay-thu-ba-${monthVal}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast(`Đã xuất sổ doanh thu (${validOrders.length} đơn)`);
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+      showToast(`Đã xuất ${rowNumber} dòng doanh thu ghi nhận; không cộng các lần nhận tiền lần nữa.`);
     }
 
     // 2. Lọc nhanh sản phẩm trong Modal Sửa đơn
@@ -9918,6 +10048,11 @@
       document.getElementById("lotsNewReady").value=Number(p.newLotStock||0);
       document.getElementById("lotsOldUnsized").value=Number(p.oldUnsizedLotStock||0);
       document.getElementById("lotsNewUnsized").value=Number(p.newUnsizedLotStock||0);
+      const glueAction = document.getElementById("paperLotsGlueAction");
+      const glueActionBtn = document.getElementById("paperLotsGlueActionBtn");
+      const unsizedQty = Math.max(0, Number(p.unsizedStock || 0));
+      if (glueAction) glueAction.style.display = unsizedQty > 0 ? "flex" : "none";
+      if (glueActionBtn) glueActionBtn.textContent = `Gia keo xong (${formatPackingNumber(unsizedQty)} ${p.baseUnit || "tờ"})`;
       updatePaperLotsPreview();
       document.getElementById("paperLotsModal").classList.add("open");
     }
@@ -10011,8 +10146,19 @@
     }
 
     // 5. Chuyển đổi tồn kho 2 bước (Đợi gia keo -> Sẵn bán) & Báo khách chờ
+    function openConvertUnsizedFromInventory() {
+      const prodId = String(document.getElementById("paperLotsProdId")?.value || "");
+      const product = allProducts.find(item => String(item.id) === prodId);
+      if (!product || Number(product.unsizedStock || 0) <= 0) {
+        showToast("Sản phẩm không còn giấy chờ gia keo.");
+        return;
+      }
+      closePaperLotsModal();
+      openConvertUnsizedModal(prodId);
+    }
+
     function openConvertUnsizedModal(prodId) {
-      const p = allProducts.find(item => item.id === prodId);
+      const p = allProducts.find(item => String(item.id) === String(prodId));
       if (!p) return;
 
       document.getElementById("convProdId").value = p.id;
