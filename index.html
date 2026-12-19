@@ -6794,9 +6794,15 @@
     }
 
     function mergedWarehouseGroupOrder(globalIds, groupIds, reorderedGroupIds) {
-      const groupIdSet = new Set(groupIds.map(String));
-      let nextIndex = 0;
-      return globalIds.map(id => groupIdSet.has(String(id)) ? String(reorderedGroupIds[nextIndex++]) : String(id));
+      const byId = new Map(allProducts.map(product => [String(product.id), product]));
+      const groupType = byId.get(String(groupIds[0] || ""))?.productType === "item" ? "item" : "paper";
+      const orderedPaperIds = groupType === "paper"
+        ? reorderedGroupIds.map(String)
+        : globalIds.map(String).filter(id => byId.get(id)?.productType !== "item");
+      const orderedItemIds = groupType === "item"
+        ? reorderedGroupIds.map(String)
+        : globalIds.map(String).filter(id => byId.get(id)?.productType === "item");
+      return [...orderedPaperIds, ...orderedItemIds];
     }
 
     async function persistWarehouseSummaryGroupOrder(groupList, previousGroupIds, previousGlobalIds) {
