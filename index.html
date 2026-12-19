@@ -2561,6 +2561,12 @@
           </div>
 
           <div style="background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:8px; margin-top:6px;">
+            <div style="font-size:12px; font-weight:700; color:var(--primary);">Gói bao thư phối loại (chỉ dùng trong Admin)</div>
+            <div style="font-size:11px; color:var(--muted);">Gói 2 bao: chọn 2 mẫu khác nhau. Gói viết thư: mặc định chọn 1 bao mỗi loại; có thể bỏ chọn loại không dùng.</div>
+            <div id="qoEnvelopeBundleBuilder" style="margin-top:6px;"></div>
+          </div>
+
+          <div style="background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:8px; margin-top:6px;">
             <div style="font-size:11.5px; font-weight:600; color:var(--muted); margin-bottom:5px;">+ Thêm mục tùy chỉnh / phụ phí (không trừ tồn kho):</div>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <input type="text" id="qoCustomName" aria-label="Tên mục tùy chỉnh" class="input" style="flex:2; min-width:130px;" placeholder="Tên mục..." />
@@ -2836,6 +2842,11 @@
     let allWaitlist = [];
     let quickOrderItems = [];
     let quickOrderMixDraft = {};
+    let quickOrderEnvelopePairSelection = ["", ""];
+    let quickOrderEnvelopeKitDraft = null;
+    let quickOrderEnvelopePairPriceDraft = "";
+    let quickOrderLetterKitNameDraft = "Gói viết thư";
+    let quickOrderLetterKitPriceDraft = "";
     let quickOrderDraftInitialized = false;
     let quickOrderRequestId = "";
     let shippingPolicyState = {
@@ -3489,14 +3500,19 @@
       const requestBody = { ...payload, adminActor };
       if (!["admin_login", "admin_restore"].includes(payload.action)) requestBody.adminSessionToken = adminSessionToken;
       if (payload.action === "admin_logout") requestBody.trustedDeviceToken = loadTrustedAdminDevice();
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 30000);
+      const readOnlyActions = new Set(["admin_login", "admin_restore", "get_all", "get_admin_deferred", "get_vietqr_image"]);
+      const isWrite = !readOnlyActions.has(String(payload.action || ""));
+      const requestText = JSON.stringify(requestBody);
+      const requestSize = new Blob([requestText]).size;
+      const controller = isWrite ? null : new AbortController();
+      const timeoutId = controller ? setTimeout(() => controller.abort(), 30000) : null;
       try {
         const res = await fetch(SCRIPT_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(requestBody),
-          signal: controller.signal
+          body: requestText,
+          keepalive: isWrite && payload.action !== "upload_image" && requestSize <= 60000,
+          ...(controller ? { signal: controller.signal } : {})
         });
         let data;
         try { data = await res.json(); }
@@ -3508,7 +3524,7 @@
         if (err && err.name === "AbortError") throw new Error("Yêu cầu quá thời gian chờ. Kiểm tra kết nối rồi thử lại.");
         if (err instanceof TypeError) throw new Error("Mất kết nối tới máy chủ. Kiểm tra mạng rồi thử lại.");
         throw err;
-      } finally { clearTimeout(timeoutId); }
+      } finally { if (timeoutId) clearTimeout(timeoutId); }
     }
 
     function isAdminSessionError(err) {
@@ -5260,7 +5276,7 @@
       if (monthEl) monthEl.textContent = formatMonthLabel(monthKey);
       if (statsEl) statsEl.innerHTML = `
         <div class="month-summary-item"><span class="month-summary-label">Đơn hàng</span><strong class="month-summary-value">${stats.activeOrders}</strong><span class="month-summary-label">${stats.totalOrders} tạo trong tháng · ${stats.completedOrders} hoàn tất trong tháng</span></div>
-        <div class="month-summary-item"><span class="month-summary-label">Doanh thu ghi nhận</span><strong class="month-summary-value">${fmtVND(stats.directRevenue + stats.consignmentDue)}</strong><span class="month-summary-label">Bán trực tiếp ${fmtVND(stats.directRevenue)} · ký gửi đối soát ${fmtVND(stats.consignmentDue)}</span><span class="month-summary-label">Ký gửi tháng này đã nhận ${fmtVND(stats.consignmentReceived)} · còn phải thu hiện tại ${fmtVND(stats.consignmentReceivable)}</span></div>
+        <div class="month-summary-item"><span class="month-summary-label">Doanh thu ghi nhận</span><strong class="month-summary-value">${fmtVND(stats.directRevenue + stats.consignmentDue)}</strong><span class="month-summary-label">Trực tiếp ${fmtVND(stats.directRevenue)} · ký gửi sẽ chuyển ${fmtVND(stats.consignmentDue)}</span><span class="month-summary-label">Ký gửi đã nhận ${fmtVND(stats.consignmentReceived)} · còn thu ${fmtVND(stats.consignmentReceivable)}</span></div>
         <div class="month-summary-item"><span class="month-summary-label">Đơn hủy</span><strong class="month-summary-value">${stats.canceledOrders}</strong></div>`;
     }
 
@@ -5300,8 +5316,8 @@
         <div class="stat-box">
           <div class="stat-label">Doanh thu ghi nhận</div>
           <div class="stat-val">${fmtVND(netGoodsRev + consignmentDue)}</div>
-          <div class="stat-sub">Bán trực tiếp ${fmtVND(netGoodsRev)} · ký gửi đối soát ${fmtVND(consignmentDue)}</div>
-          <div class="stat-sub">Ký gửi trong kỳ đã nhận ${fmtVND(consignmentReceived)} · còn phải thu hiện tại ${fmtVND(receivable)}</div>
+          <div class="stat-sub">Trực tiếp ${fmtVND(netGoodsRev)} · ký gửi sẽ chuyển ${fmtVND(consignmentDue)}</div>
+          <div class="stat-sub">Ký gửi đã nhận ${fmtVND(consignmentReceived)} · còn thu ${fmtVND(receivable)}</div>
         </div>
         <div class="stat-box">
           <div class="stat-label">Phí ship tiệm trả</div>
@@ -9259,6 +9275,11 @@
       }
       quickOrderItems = [];
       quickOrderMixDraft = {};
+      quickOrderEnvelopePairSelection = ["", ""];
+      quickOrderEnvelopeKitDraft = null;
+      quickOrderEnvelopePairPriceDraft = "";
+      quickOrderLetterKitNameDraft = "Gói viết thư";
+      quickOrderLetterKitPriceDraft = "";
       qoDiscountManualOverride = false;
       qoShipManualOverride = false;
       qoResolvedDiscountSource = "";
@@ -9406,10 +9427,135 @@
       });
     }
 
+    function getAdminEnvelopeProducts() {
+      return allProducts.filter(p => p && normalizeText([p.name, p.category, p.specs, p.baseUnit].join(" ")).match(/bao thu|phong bi|envelope/));
+    }
+
+    function getQuickOrderEnvelopeUnitPrice(product) {
+      const unit = Number(product?.unitPrice || 0);
+      if (unit > 0) return unit;
+      const size = Math.max(1, Number(product?.packSize || 1));
+      const pack = Number(product?.packPrice || 0);
+      return pack > 0 ? Math.round(pack / size) : 0;
+    }
+
+    function renderQuickOrderEnvelopeBundleBuilder() {
+      const root = document.getElementById("qoEnvelopeBundleBuilder");
+      if (!root) return;
+      const products = getAdminEnvelopeProducts();
+      if (!products.length) {
+        root.innerHTML = `<div style="font-size:11px;color:var(--muted);">Chưa tìm thấy sản phẩm có tên/nhóm Bao thư trong kho.</div>`;
+        return;
+      }
+      const ids = products.map(p => String(p.id));
+      if (!ids.includes(String(quickOrderEnvelopePairSelection[0]))) quickOrderEnvelopePairSelection[0] = ids[0] || "";
+      if (!ids.includes(String(quickOrderEnvelopePairSelection[1])) || quickOrderEnvelopePairSelection[1] === quickOrderEnvelopePairSelection[0]) {
+        quickOrderEnvelopePairSelection[1] = ids.find(id => id !== quickOrderEnvelopePairSelection[0]) || "";
+      }
+      if (quickOrderEnvelopeKitDraft === null) quickOrderEnvelopeKitDraft = ids.slice();
+      quickOrderEnvelopeKitDraft = quickOrderEnvelopeKitDraft.filter(id => ids.includes(String(id)));
+      const optionHtml = (selectedId, excludedId = "") => products.map(p => {
+        const id = String(p.id);
+        return `<option value="${escapeHtml(id)}" ${id === selectedId ? "selected" : ""} ${id === excludedId ? "disabled" : ""}>${escapeHtml(p.name)} · còn ${Math.max(0, Number(p.stock || 0) - getQuickOrderDraftUnitsForProduct(id))}</option>`;
+      }).join("");
+      const pairA = products.find(p => String(p.id) === quickOrderEnvelopePairSelection[0]);
+      const pairB = products.find(p => String(p.id) === quickOrderEnvelopePairSelection[1]);
+      const pairDefaultPrice = getQuickOrderEnvelopeUnitPrice(pairA) + getQuickOrderEnvelopeUnitPrice(pairB);
+      const pairPrice = quickOrderEnvelopePairPriceDraft !== "" ? quickOrderEnvelopePairPriceDraft : (pairDefaultPrice || "");
+      const kitRows = products.map(p => {
+        const id = String(p.id);
+        const checked = quickOrderEnvelopeKitDraft.includes(id);
+        const available = Math.max(0, Number(p.stock || 0) - getQuickOrderDraftUnitsForProduct(id));
+        return `<label style="display:flex;align-items:center;justify-content:space-between;gap:7px;padding:4px 1px;border-bottom:1px solid var(--border);font-size:11px;"><span style="display:flex;align-items:center;gap:6px;min-width:0;"><input type="checkbox" value="${escapeHtml(id)}" ${checked ? "checked" : ""} onchange="updateQuickOrderEnvelopeKitSelection()"><span>${escapeHtml(p.name)}</span></span><span style="white-space:nowrap;color:var(--muted);">còn ${available}</span></label>`;
+      }).join("");
+      const knownKit = allProducts.find(p => normalizeText(p.name || "").includes("goi viet thu"));
+      const kitDefaultPrice = Number(knownKit?.unitPrice || 0) || (Number(knownKit?.packPrice || 0) > 0 ? Math.round(Number(knownKit.packPrice) / Math.max(1, Number(knownKit.packSize || 1))) : 0);
+      const kitPrice = quickOrderLetterKitPriceDraft !== "" ? quickOrderLetterKitPriceDraft : (kitDefaultPrice || "");
+      root.innerHTML = `<div style="border:1px solid var(--border);border-radius:8px;padding:7px;margin-bottom:7px;">
+        <strong style="font-size:11px;">Gói 2 bao khác loại</strong>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:5px;">
+          <select id="qoEnvelopePairA" class="select" aria-label="Bao thư loại thứ nhất" onchange="updateQuickOrderEnvelopePairSelection()">${optionHtml(quickOrderEnvelopePairSelection[0])}</select>
+          <select id="qoEnvelopePairB" class="select" aria-label="Bao thư loại thứ hai" onchange="updateQuickOrderEnvelopePairSelection()">${optionHtml(quickOrderEnvelopePairSelection[1], quickOrderEnvelopePairSelection[0])}</select>
+        </div>
+        <div style="display:flex;gap:6px;margin-top:5px;">
+          <input id="qoEnvelopePairPrice" type="number" min="1" class="input" aria-label="Giá gói hai bao" placeholder="Giá gói (mặc định cộng giá lẻ)" value="${escapeHtml(pairPrice)}" oninput="quickOrderEnvelopePairPriceDraft=this.value">
+          <button type="button" class="btn btn-soft btn-sm" onclick="addQuickOrderEnvelopePair()">+ Thêm gói</button>
+        </div>
+      </div>
+      <div style="border:1px solid var(--border);border-radius:8px;padding:7px;">
+        <strong style="font-size:11px;">Gói viết thư · mặc định 1 bao mỗi loại</strong>
+        <div style="max-height:125px;overflow:auto;margin-top:4px;">${kitRows}</div>
+        <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">
+          <input id="qoLetterKitName" class="input" aria-label="Tên gói viết thư" value="${escapeHtml(quickOrderLetterKitNameDraft)}" oninput="quickOrderLetterKitNameDraft=this.value" style="flex:1;min-width:130px;">
+          <input id="qoLetterKitPrice" type="number" min="1" class="input" aria-label="Giá gói viết thư" placeholder="Giá gói" value="${escapeHtml(kitPrice)}" oninput="quickOrderLetterKitPriceDraft=this.value" style="flex:1;min-width:110px;">
+          <button type="button" class="btn btn-soft btn-sm" onclick="addQuickOrderLetterKit()">+ Thêm gói viết thư</button>
+        </div>
+      </div>`;
+    }
+
+    function updateQuickOrderEnvelopePairSelection() {
+      const first = document.getElementById("qoEnvelopePairA")?.value || "";
+      const second = document.getElementById("qoEnvelopePairB")?.value || "";
+      quickOrderEnvelopePairSelection = [first, second];
+      renderQuickOrderEnvelopeBundleBuilder();
+    }
+
+    function updateQuickOrderEnvelopeKitSelection() {
+      quickOrderEnvelopeKitDraft = Array.from(document.querySelectorAll("#qoEnvelopeBundleBuilder input[type=checkbox]:checked"), input => String(input.value));
+      renderQuickOrderEnvelopeBundleBuilder();
+    }
+
+    function addAdminEnvelopeBundleToQuickOrder(kind, name, price, parts) {
+      const qty = 1;
+      for (const part of parts) {
+        const product = getAdminEnvelopeProducts().find(p => String(p.id) === String(part.id));
+        const available = product ? Math.max(0, Number(product.stock || 0) - getQuickOrderDraftUnitsForProduct(product.id)) : 0;
+        if (!product || available < qty * Number(part.units || 1)) {
+          showToast(`Bao thư ${product?.name || part.id} không đủ tồn cho gói này.`);
+          return;
+        }
+      }
+      if (!Number.isFinite(Number(price)) || Number(price) <= 0) {
+        showToast("Bạn nhập giá bán hợp lệ cho gói nhé.");
+        return;
+      }
+      quickOrderItems.push({ id: "", name, category: "Bao thư", buyMode: "custom", unitLabel: "gói", qty, price: Math.round(Number(price)), baseUnits: 0, bundleKind: kind, bundleParts: parts.map(part => ({ id: String(part.id), units: 1 })) });
+      renderQuickOrderItems();
+      recalcQuickOrderTotals();
+    }
+
+    function addQuickOrderEnvelopePair() {
+      const firstId = String(document.getElementById("qoEnvelopePairA")?.value || "");
+      const secondId = String(document.getElementById("qoEnvelopePairB")?.value || "");
+      if (!firstId || !secondId || firstId === secondId) { showToast("Chọn hai mẫu bao thư khác nhau."); return; }
+      const products = getAdminEnvelopeProducts();
+      const first = products.find(p => String(p.id) === firstId), second = products.find(p => String(p.id) === secondId);
+      if (!first || !second) { showToast("Không tìm thấy mẫu bao thư đã chọn."); return; }
+      const priceInput = document.getElementById("qoEnvelopePairPrice")?.value;
+      const price = priceInput === "" || priceInput === undefined ? getQuickOrderEnvelopeUnitPrice(first) + getQuickOrderEnvelopeUnitPrice(second) : Number(priceInput);
+      addAdminEnvelopeBundleToQuickOrder("envelope_pair", `Gói 2 bao thư khác loại (${first.name} + ${second.name})`, price, [{ id: firstId, units: 1 }, { id: secondId, units: 1 }]);
+      quickOrderEnvelopePairPriceDraft = "";
+    }
+
+    function addQuickOrderLetterKit() {
+      const ids = Array.isArray(quickOrderEnvelopeKitDraft) ? quickOrderEnvelopeKitDraft : [];
+      const parts = ids.map(id => ({ id: String(id), units: 1 }));
+      if (!parts.length) { showToast("Chọn ít nhất một loại bao thư cho gói viết thư."); return; }
+      const name = String(document.getElementById("qoLetterKitName")?.value || "Gói viết thư").trim() || "Gói viết thư";
+      const price = Number(document.getElementById("qoLetterKitPrice")?.value || 0);
+      addAdminEnvelopeBundleToQuickOrder("letter_kit", `${name} (${parts.length} loại bao thư)`, price, parts);
+      quickOrderLetterKitPriceDraft = "";
+    }
+
     function getQuickOrderDraftUnitsForProduct(productId) {
       return quickOrderItems.reduce((sum, item) => {
-        if (!item || item.buyMode === "custom") return sum;
+        if (!item) return sum;
         const qty = Math.max(1, Number(item.qty || 1));
+        if (Array.isArray(item.bundleParts)) {
+          const part = item.bundleParts.find(row => String(row.id) === String(productId));
+          return sum + (part ? Math.max(1, Number(part.units || 1)) * qty : 0);
+        }
+        if (item.buyMode === "custom") return sum;
         if (item.buyMode === "mix" && Array.isArray(item.mixBreakdown)) {
           const part = item.mixBreakdown.find(row => String(row.id) === String(productId));
           return sum + (part ? Math.max(1, Number(part.units || 1)) * qty : 0);
@@ -9497,6 +9643,7 @@
       if (!quickOrderItems.length) {
         box.innerHTML = `<div style="font-size:12.5px; color:var(--muted); padding:6px;">Chưa chọn sản phẩm nào.</div>`;
         renderQuickOrderMixBuilder();
+        renderQuickOrderEnvelopeBundleBuilder();
         return;
       }
       box.innerHTML = quickOrderItems.map((it, idx) => `
@@ -9514,6 +9661,7 @@
         </div>
       `).join("");
       renderQuickOrderMixBuilder();
+      renderQuickOrderEnvelopeBundleBuilder();
     }
 
     function changeQuickOrderLineQty(idx, delta) {
