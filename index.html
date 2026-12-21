@@ -607,6 +607,7 @@
       border-color:#F0D0CB;
     }
     .order-action-grid .btn.btn-danger:hover:not(:disabled) { background:#FBE3DF; border-color:#E7B7B0; }
+    .order-action-placeholder { visibility:hidden; pointer-events:none; }
     @media (max-width:600px) {
       .card-top { flex-direction:column; gap:7px; }
       .card-top > div:first-child { width:100%; }
@@ -5111,7 +5112,7 @@
           const showPreorderNotice = !["Đã hủy", "Đang giao", "Hoàn thành"].includes(String(o.status || ""));
           const paperProd = it.id ? allProducts.find(p => String(p.id) === String(it.id)) : null;
           let lotActionHtml = "";
-          if (paperProd && paperProd.productType !== "item" && it.buyMode !== "mix" && !["Đã hủy","Đang giao","Hoàn thành"].includes(String(o.status || ""))) {
+          if (paperProd && paperProd.lotTracked === true && it.buyMode !== "mix" && !["Đã hủy","Đang giao","Hoàn thành"].includes(String(o.status || ""))) {
             const lotState = it.lotStatus || "pending";
             const assignedLot = (paperProd.lots || []).find(lot => String(lot.lotId) === String(it.assignedLotId || ""));
             const lotLabel = lotState === "assigned" ? `${escapeHtml(assignedLot?.lotName || (it.assignedLot === "new" ? "Mẻ mới" : "Mẻ cũ"))}${preUnits > 0 ? ` · chờ gia keo ${preUnits} ${escapeHtml(paperProd.baseUnit)}` : " · đủ giấy"}` : (lotState === "waiting_new_lot" ? `Chờ mẻ mới · ${Number(it.baseUnits || readyUnits + preUnits)} ${escapeHtml(paperProd.baseUnit)}` : `Chưa gán mẻ · cần ${Number(it.baseUnits || readyUnits + preUnits)} ${escapeHtml(paperProd.baseUnit)}`);
@@ -5134,7 +5135,7 @@
           if (showPreorderNotice && (preUnits > 0 || it.isPreorder)) {
             const prod = it.id ? allProducts.find(p => p.id === it.id) : null;
             const bUnit = prod ? prod.baseUnit : "đơn vị";
-            const isPaperProduct = !prod || prod.productType !== "item";
+            const isPaperProduct = !prod || prod.lotTracked === true;
             preorderSubHtml = !isPaperProduct
               ? `<div class="order-mix-sub" style="color:var(--warn-text); font-weight:600;">↳ Hàng đặt trước: ${preUnits} ${escapeHtml(bUnit)} (chưa trừ tồn)</div>`
               : it.lotStatus === "waiting_new_lot"
@@ -5783,7 +5784,7 @@
                 ${!isConsignment && o.paymentMethod === "COD" && !isPaid && !["Đã hủy","Hoàn thành"].includes(String(o.status || "")) ? `<button type="button" class="btn btn-soft btn-sm" onclick="changeOrderPaymentMethod('${safeOrderId}','Chuyển khoản trước',this)">Đổi sang CK · Tạo QR</button>` : ""}
                 ${isConsignment ? `<button type="button" class="btn btn-accent btn-sm" onclick="openConsignmentLedger('${safeOrderId}')">Đối soát ký gửi</button>` : ""}
                 <button type="button" class="btn btn-soft btn-sm" onclick="openEditOrderModal('${safeOrderId}')">Sửa đơn</button>
-                ${!["Đang giao", "Hoàn thành"].includes(String(o.status || "")) ? `<button type="button" class="btn btn-danger btn-sm" onclick="deleteOrderWithConfirm('${safeOrderId}', this)">Xóa đơn</button>` : ""}
+                ${!["Đang giao", "Hoàn thành"].includes(String(o.status || "")) ? `<button type="button" class="btn btn-danger btn-sm" onclick="deleteOrderWithConfirm('${safeOrderId}', this)">Xóa đơn</button>` : `<button type="button" class="btn btn-danger btn-sm" disabled title="Không thể xóa đơn đang giao hoặc đã hoàn thành">Xóa đơn</button>`}
               </div>
             </div>
             ${auditHtml}
@@ -7098,6 +7099,7 @@
 
       box.innerHTML = list.map(p => {
         const isItem = p.productType === "item";
+        const isLotTracked = p.lotTracked === true;
         const hasPack = !isItem && Number(p.packPrice) > 0 && Number(p.packSize) > 1;
         const imgs = (Array.isArray(p.imageUrls) && p.imageUrls.length
           ? p.imageUrls
@@ -7113,19 +7115,19 @@
         const packsAvail = hasPack ? (p.lotsV2Active === true
           ? Math.max(0, ...(p.lots || []).filter(lot => lot.status !== "closed").map(lot => Math.floor(Number(lot.availableReady || 0) / p.packSize)))
           : Math.floor(Math.max(oldReadyFree, newReadyFree) / p.packSize)) : 0;
-        const actionCount = isItem ? 3 : 4;
+        const actionCount = isLotTracked ? 4 : 3;
 
         const unitLabel = escapeHtml(p.baseUnit);
         const dynamicLotRows = (p.lots || []).map(lot => `<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--border);font-size:12px;"><span>${escapeHtml(lot.lotName || "Mẻ")}${lot.status === "closed" ? " · đã đóng" : ""}</span><strong>${formatPackingNumber(lot.availableReady ?? lot.readyStock ?? 0)} sẵn · ${formatPackingNumber(lot.availableUnsized ?? lot.unsizedStock ?? 0)} chờ keo</strong></div>`).join("");
         const inventorySummary = `<div class="product-inventory-panel">
           <span class="product-info-heading">${isItem ? "Tồn kho" : "Tồn kho"}</span>
-          ${isItem ? `<div class="product-stock-row"><span class="product-stock-label">Số lượng</span><strong class="product-stock-value">${p.stock} ${unitLabel}</strong></div>` : p.lotsV2Active === true ? `<div class="product-stock-row"><span class="product-stock-label">Tổng sẵn bán</span><strong class="product-stock-value">${formatPackingNumber(p.stock)} ${unitLabel}</strong></div><div class="product-stock-row"><span class="product-stock-label">Tổng chờ keo</span><strong class="product-stock-value">${formatPackingNumber(p.unsizedStock)} ${unitLabel}</strong></div><div style="margin-top:6px;">${dynamicLotRows || `<span class="product-stock-note">Chưa có mẻ. Tạo mẻ trong nút Tồn kho.</span>`}</div>` : `<div class="product-lot-table">
+          ${!isLotTracked ? `<div class="product-stock-row"><span class="product-stock-label">Số lượng</span><strong class="product-stock-value">${formatPackingNumber(p.stock)} ${unitLabel}</strong></div>` : p.lotsV2Active === true ? `<div class="product-stock-row"><span class="product-stock-label">Tổng sẵn bán</span><strong class="product-stock-value">${formatPackingNumber(p.stock)} ${unitLabel}</strong></div><div class="product-stock-row"><span class="product-stock-label">Tổng chờ keo</span><strong class="product-stock-value">${formatPackingNumber(p.unsizedStock)} ${unitLabel}</strong></div><div style="margin-top:6px;">${dynamicLotRows || `<span class="product-stock-note">Chưa có mẻ. Tạo mẻ trong nút Tồn kho.</span>`}</div>` : `<div class="product-lot-table">
             <span></span><strong class="product-lot-table-head">Tổng</strong><strong class="product-lot-table-head">Mẻ cũ</strong><strong class="product-lot-table-head">Mẻ mới</strong>
             <span>Sẵn hàng</span><strong>${p.stock} ${unitLabel}</strong><strong>${oldReadyFree} ${unitLabel}</strong><strong>${newReadyFree} ${unitLabel}</strong>
             <span>Chờ gia keo</span><strong>${Number(p.unsizedStock||0)} ${unitLabel}</strong><strong>${Number(p.oldUnsizedLotStock||0)} ${unitLabel}</strong><strong>${Number(p.newUnsizedLotStock||0)} ${unitLabel}</strong>
           </div>`}
           ${hasPack ? `<span class="product-stock-note">Quy đổi hiện có: ${packsAvail} ${escapeHtml(p.packUnit || "gói")}</span>` : ""}
-          ${!isItem && heldReadyUnits>0?`<div class="product-reserve-note"><strong>Đang giữ ${heldReadyUnits} ${unitLabel}</strong><span>Cho đơn chưa được gán vào mẻ.</span></div>`:""}
+          ${isLotTracked && heldReadyUnits>0?`<div class="product-reserve-note"><strong>Đang giữ ${heldReadyUnits} ${unitLabel}</strong><span>Cho đơn chưa được gán vào mẻ.</span></div>`:""}
         </div>`;
         const lotSummary = "";
         const priceSummary = [
@@ -7157,7 +7159,7 @@
             </div>
 
             <div class="item-action-grid product-action-grid actions-${actionCount}">
-              ${!isItem ? `<button type="button" class="btn btn-soft btn-sm" onclick="openPaperLotsModal('${safeId}')">Tồn kho</button>` : ""}
+              ${isLotTracked ? `<button type="button" class="btn btn-soft btn-sm" onclick="openPaperLotsModal('${safeId}')">Tồn kho mẻ</button>` : ""}
               <button type="button" class="btn btn-soft btn-sm" onclick="openProductModal('${safeId}')">Sửa</button>
               <button type="button" class="btn btn-soft btn-sm" onclick="toggleProdVis('${safeId}', ${!p.visible}, this)">${p.visible ? "Ẩn menu" : "Hiện menu"}</button>
               <button type="button" class="btn btn-danger btn-sm" onclick="deleteProductWithConfirm('${safeId}', this)">Xóa mẫu</button>
@@ -7170,7 +7172,15 @@
     function toggleProductTypeFields() {
       const isItem = document.getElementById("prodType").value === "item";
       const productId = String(document.getElementById("prodId").value || "").trim();
-      const isExistingPaper = !isItem && Boolean(productId);
+      const currentProduct = allProducts.find(item => String(item.id) === productId);
+      const formSearchable = normalizeText([
+        document.getElementById("prodName")?.value || "",
+        document.getElementById("prodCategory")?.value || "",
+        document.getElementById("prodBaseUnit")?.value || "",
+        document.getElementById("prodSpecs")?.value || ""
+      ].join(" "));
+      const isLotTracked = !isItem && (currentProduct ? currentProduct.lotTracked === true : !/(bao thu|phong bi|envelope)/.test(formSearchable));
+      const isExistingPaper = isLotTracked && Boolean(productId);
       const packToggleGroup = document.getElementById("paperPackToggleGroup");
       const packToggle = document.getElementById("prodHasPack");
       const mixEligibleGroup = document.getElementById("prodMixEligibleGroup");
@@ -7190,7 +7200,7 @@
       const unsizedGroup = document.getElementById("unsizedGroup");
       const unsizedInput = document.getElementById("prodUnsizedStock");
       const managedNote = document.getElementById("paperStockManagedNote");
-      const showUnsizedInput = !isItem && !isExistingPaper;
+      const showUnsizedInput = isLotTracked && !isExistingPaper;
       if (stockGroup) stockGroup.style.display = isExistingPaper ? "none" : "flex";
       if (stockInput) {
         stockInput.required = !isExistingPaper;
@@ -7198,11 +7208,10 @@
       }
       if (unsizedGroup) unsizedGroup.style.display = showUnsizedInput ? "flex" : "none";
       if (unsizedInput) unsizedInput.disabled = !showUnsizedInput;
-      if (managedNote) managedNote.style.display = isItem ? "none" : "block";
+      if (managedNote) managedNote.style.display = isLotTracked ? "block" : "none";
       const stockLabel = document.getElementById("lblStock");
-      if (stockLabel) stockLabel.textContent = isItem ? "Tồn kho *" : "Tồn ban đầu sẵn bán *";
-      if (!isItem) {
-        const currentProduct = allProducts.find(item => String(item.id) === productId);
+      if (stockLabel) stockLabel.textContent = isLotTracked ? "Tồn ban đầu sẵn bán *" : "Tồn kho *";
+      if (isLotTracked) {
         const summary = document.getElementById("paperStockManagedSummary");
         const hint = document.getElementById("paperStockManagedHint");
         if (currentProduct) {
@@ -10720,4 +10729,3 @@
   </script>
 </body>
 </html>
-
