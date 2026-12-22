@@ -371,8 +371,13 @@
     .admin-product-card.product-target-flash { outline:2px solid var(--accent); outline-offset:2px; transition:outline-color .35s ease; }
     .admin-floating-search { position:absolute; right:0; bottom:136px; z-index:5; width:min(330px, calc(100vw - 32px)); padding:8px; display:none; gap:6px; border:1px solid rgba(255,255,255,.95); border-radius:14px; background:rgba(250,249,246,.97); box-shadow:0 12px 32px rgba(46,41,35,.18); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px); pointer-events:auto; }
     .admin-nav-dock.search-open .admin-floating-search { display:flex; }
+    .admin-floating-search { flex-direction:column; }
+    .admin-floating-search-row { display:flex; align-items:center; gap:6px; min-width:0; }
     .admin-floating-search .input { min-width:0; flex:1; }
     .admin-floating-search .btn { flex:0 0 auto; padding-inline:10px; }
+    .admin-floating-answer { padding:8px 10px; border:1px solid var(--border); border-radius:10px; background:#fff; color:var(--text); font-size:12px; line-height:1.5; white-space:pre-line; }
+    .admin-floating-answer[hidden] { display:none; }
+    .admin-floating-search.is-question .admin-floating-search-row { align-items:stretch; }
     @media (max-width:600px) { .admin-floating-search { bottom:136px; } .search-field { min-width:0; flex-basis:100%; } }
 
     .filter-pills {
@@ -1638,7 +1643,11 @@
         </div>
         <button type="button" class="nav-fab quick-order-fab" id="quickOrderFab" aria-label="Tạo đơn mới" title="Tạo đơn mới · bấm giữ để tìm kiếm" onclick="handleAdminQuickFabClick(event)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
         <div class="admin-floating-search" id="adminFloatingSearch" role="search" aria-label="Tìm kiếm nhanh">
-          <div class="search-field"><input type="text" id="adminFloatingSearchInput" class="input" placeholder="Tìm trong tab hiện tại..." oninput="applyAdminFloatingSearch(this.value); updateSearchClearButton(this)" /><button type="button" class="search-clear-btn" aria-label="Xóa tìm kiếm nhanh" onclick="clearAdminFloatingSearch()">×</button></div>
+          <div class="admin-floating-search-row">
+            <div class="search-field"><input type="text" id="adminFloatingSearchInput" class="input" placeholder="Tìm trong tab hiện tại..." aria-label="Tìm kiếm hoặc hỏi số liệu" oninput="handleAdminFloatingQueryInput(this.value); updateSearchClearButton(this)" onkeydown="handleAdminFloatingQueryKeydown(event)" /><button type="button" class="search-clear-btn" aria-label="Xóa tìm kiếm nhanh" onclick="clearAdminFloatingSearch()">×</button></div>
+            <button type="button" class="btn btn-soft btn-sm" id="adminFloatingQueryBtn" onclick="submitAdminFloatingQuery()">Tìm</button>
+          </div>
+          <div class="admin-floating-answer" id="adminFloatingAnswer" role="status" aria-live="polite" hidden></div>
         </div>
         <button type="button" class="nav-fab" id="adminNavToggle" aria-label="Mở điều hướng" aria-expanded="false" aria-controls="adminNavMenu" onclick="toggleAdminNav(event)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       </nav>
@@ -2240,6 +2249,11 @@
               <option value="false">Tạm ẩn khỏi menu</option>
             </select>
           </div>
+        </div>
+        <div class="form-group product-sale-form-group">
+          <label for="prodSalePercent">Giảm giá riêng cho sản phẩm (%)</label>
+          <input type="number" id="prodSalePercent" min="0" max="90" step="1" class="input" value="0" inputmode="numeric" />
+          <small class="product-sale-help">0 = không giảm. Tỷ lệ áp dụng cho cả giá lẻ và giá gói; giá gốc vẫn được giữ để đối chiếu.</small>
         </div>
 
         <label class="product-pack-toggle" id="prodMixEligibleGroup" for="prodMixEligible">
@@ -2996,8 +3010,9 @@
       const sourceId = getAdminSearchInputId(adminActiveTab);
       if (!dock || !input) return;
       input.value = sourceId ? (document.getElementById(sourceId)?.value || '') : '';
-      input.placeholder = sourceId ? 'Tìm trong tab hiện tại...' : 'Chọn tab có ô tìm kiếm';
+      input.placeholder = sourceId ? 'Tìm trong tab hoặc hỏi về sản phẩm, tồn kho, đơn hàng, cài đặt… (có thể bắt đầu bằng ?)' : 'Chọn tab có ô tìm kiếm hoặc hỏi dữ liệu admin';
       dock.classList.add('search-open');
+      handleAdminFloatingQueryInput(input.value);
       input.focus();
     }
     function closeAdminFloatingSearch() {
@@ -3019,6 +3034,273 @@
       updateSearchClearButton(source);
       source.dispatchEvent(new Event('input', { bubbles:true }));
     }
+
+    // Trợ lý tra cứu cục bộ trên snapshot dữ liệu admin đã tải; không gửi dữ liệu sang AI/Gemini.
+    const ADMIN_ASSISTANT_STOP_WORDS = new Set([
+      "cho", "hoi", "minh", "toi", "ban", "em", "anh", "chi", "giup", "biet", "xem", "tim", "tra", "cuu", "ve", "cua", "trong", "tai", "nay", "va", "voi", "duoc", "khong", "co", "nao", "gi", "bao", "nhieu", "con", "dang", "hien", "thang", "hom", "qua", "the", "nhe", "a", "ad", "admin", "mot", "cac", "nhung", "tat", "ca", "san", "pham", "loai", "don", "hang", "so", "lieu", "thong", "ke", "tong", "cao"
+    ]);
+
+    function classifyAdminDataQuestion(value) {
+      const raw = String(value || "").trim();
+      if (!raw) return false;
+      const q = normalizeText(raw.replace(/^\?\s*/, ""));
+      return raw.includes("?") || /\b(don|ma don)\s*#?[a-z0-9-]{3,}\b/.test(q) || /\b(bao nhieu|con bao nhieu|con may|con lai|so luong|ton kho|gia bao nhieu|loai giay|giay nao|co giay nao|thong tin san pham|chi tiet san pham|danh sach|liet ke|thong ke|doanh thu|doanh so|don nao|trang thai|voucher|khuyen mai|chuong trinh|phi ship|van chuyen|feedback|phan hoi|ghi chu|ky gui|cho biet|tom tat|tong quan|ai la|khach nao|ma don|ton thap|hang nao|san pham nao)\b/.test(q) ||
+        /^(cho hoi|minh muon biet|toi muon biet|hay cho biet|liet ke|thong ke|tom tat|tra cuu|bao cao)\b/.test(q) || /\b(co|liet ke)\b.+\b(khong|gi|nao)\b/.test(q);
+    }
+
+    function handleAdminFloatingQueryInput(value) {
+      const wrap = document.getElementById("adminFloatingSearch");
+      const btn = document.getElementById("adminFloatingQueryBtn");
+      const answer = document.getElementById("adminFloatingAnswer");
+      const isQuestion = classifyAdminDataQuestion(value);
+      if (wrap) wrap.classList.toggle("is-question", isQuestion);
+      if (btn) btn.textContent = isQuestion ? "Tra cứu" : "Tìm";
+      if (answer) { answer.hidden = true; answer.textContent = ""; }
+      if (!isQuestion) applyAdminFloatingSearch(value);
+      else if (answer) { answer.hidden = false; answer.textContent = "Trợ lý đang tra cứu dữ liệu quản trị đã tải. Có thể hỏi theo tên sản phẩm/mã đơn hoặc về tồn, giá, trạng thái, doanh thu, cài đặt."; }
+    }
+
+    function adminAssistantTokens(value) {
+      return normalizeText(value).replace(/[^a-z0-9\s#-]/g, " ").split(/\s+/).filter(token => token.length > 1 && !ADMIN_ASSISTANT_STOP_WORDS.has(token));
+    }
+
+    function adminAssistantVisibleProducts() {
+      return (Array.isArray(allProducts) ? allProducts : []).filter(p => p && p.visible !== false);
+    }
+
+    function adminAssistantProductMatches(q) {
+      const qNorm = normalizeText(q);
+      const tokens = new Set(adminAssistantTokens(q));
+      const candidates = (Array.isArray(allProducts) ? allProducts : []).filter(Boolean).map(p => {
+        const name = normalizeText(p.name || "");
+        const nameTokens = name.split(/\s+/).filter(Boolean);
+        const matchedName = nameTokens.filter(token => tokens.has(token)).length;
+        const categoryTokens = normalizeText(p.category || "").split(/\s+/).filter(Boolean);
+        const matchedCategory = categoryTokens.filter(token => tokens.has(token)).length;
+        const id = normalizeText(p.id || "");
+        const exactId = id.length > 1 && qNorm.includes(id);
+        const exactName = name.length > 2 && qNorm.includes(name);
+        const score = (exactId ? 100 : 0) + (exactName ? 60 : 0) + matchedName * 4 + matchedCategory;
+        return { product: p, score, matchedName };
+      }).filter(item => item.score >= 4 || (item.matchedName > 0 && adminAssistantTokens(q).length <= 2));
+      candidates.sort((a, b) => b.score - a.score || String(a.product.name || "").localeCompare(String(b.product.name || ""), "vi"));
+      if (!candidates.length) return [];
+      const best = candidates[0].score;
+      return candidates.filter(item => item.score >= Math.max(4, best - 1)).slice(0, 6).map(item => item.product);
+    }
+
+    function adminAssistantProductLine(p) {
+      const unit = String(p.baseUnit || (p.productType === "item" ? "cái" : "tờ"));
+      const visibility = p.visible === false ? "đang ẩn khỏi trang khách" : "đang hiển thị";
+      const parts = [`${String(p.name || p.id || "Sản phẩm")} (${visibility})`];
+      if (p.category) parts.push(`nhóm ${String(p.category)}`);
+      if (p.specs) parts.push(String(p.specs));
+      parts.push(`tồn admin: ${Number(p.stock || 0)} ${unit} sẵn bán${Number(p.unsizedStock || 0) > 0 ? `, ${Number(p.unsizedStock || 0)} ${unit} chờ gia keo` : ""}`);
+      const prices = [];
+      if (Number(p.unitPrice || 0) > 0) {
+        const x = getAdminProductPrice(p, "unit");
+        prices.push(`lẻ ${fmtVND(x.sale)}${x.discounted ? ` (gốc ${fmtVND(x.base)}, giảm ${x.percent}%)` : ""}`);
+      }
+      if (Number(p.packPrice || 0) > 0 && Number(p.packSize || 0) > 1) {
+        const x = getAdminProductPrice(p, "pack");
+        prices.push(`${String(p.packUnit || "gói")} ${fmtVND(x.sale)}${x.discounted ? ` (gốc ${fmtVND(x.base)}, giảm ${x.percent}%)` : ""}`);
+      }
+      if (prices.length) parts.push(`giá ${prices.join("; ")}`);
+      const activeLots = (Array.isArray(p.lots) ? p.lots : []).filter(lot => lot && lot.status !== "closed");
+      if (activeLots.length) {
+        parts.push(`mẻ: ${activeLots.slice(0, 3).map(lot => `${String(lot.lotName || "Mẻ")} ${Number(lot.availableReady ?? lot.readyStock ?? 0)} sẵn/${Number(lot.availableUnsized ?? lot.unsizedStock ?? 0)} chờ keo`).join(", ")}`);
+      }
+      return parts.join(" · ");
+    }
+
+    function adminAssistantProductAnswer(q) {
+      const visible = adminAssistantVisibleProducts();
+      if (/danh muc nao|cac danh muc|nhom san pham nao/.test(q)) {
+        const categories = [...new Set(visible.map(p => String(p.category || "Chưa phân nhóm")).filter(Boolean))].sort((a, b) => a.localeCompare(b, "vi"));
+        return categories.length ? `Có ${categories.length} nhóm sản phẩm đang hiển thị: ${categories.join(", ")}.` : "Chưa có nhóm sản phẩm đang hiển thị trong dữ liệu đã tải.";
+      }
+      if (/loai giay|co giay nao|giay gi|danh sach giay|liet ke giay|cac san pham nao|danh sach san pham/.test(q)) {
+        const paper = visible.filter(p => normalizeText(p.productType || "paper") !== "item");
+        const names = paper.map(p => String(p.name || p.id));
+        const hidden = (Array.isArray(allProducts) ? allProducts : []).filter(p => p && p.visible === false && normalizeText(p.productType || "paper") !== "item").length;
+        return names.length ? `Có ${names.length} loại giấy đang hiển thị: ${names.slice(0, 24).join("; ")}${names.length > 24 ? `; … còn ${names.length - 24} loại` : ""}.${hidden ? ` Ngoài ra có ${hidden} sản phẩm giấy đang ẩn.` : ""}` : "Hiện không có loại giấy nào đang hiển thị.";
+      }
+      if (/giay nao con|con nhung loai giay nao|con loai giay nao|san pham nao con hang/.test(q)) {
+        const paper = visible.filter(p => normalizeText(p.productType || "paper") !== "item");
+        const ready = paper.filter(p => Number(p.stock || 0) > 0);
+        const waiting = paper.filter(p => Number(p.stock || 0) <= 0 && Number(p.unsizedStock || 0) > 0);
+        return `Theo snapshot admin, ${ready.length} loại giấy còn tồn sẵn bán${ready.length ? `: ${ready.slice(0, 20).map(p => `${String(p.name || p.id)} (${Number(p.stock || 0)} ${String(p.baseUnit || "tờ")})`).join("; ")}` : ""}.${waiting.length ? ` ${waiting.length} loại đang có giấy chờ gia keo: ${waiting.slice(0, 12).map(p => `${String(p.name || p.id)} (${Number(p.unsizedStock || 0)} ${String(p.baseUnit || "tờ")})`).join("; ")}.` : ""}`;
+      }
+      if (/giay nao het hang|giay nao het|san pham nao het hang|co giay nao het hang/.test(q)) {
+        const candidates = /giay/.test(q) ? visible.filter(p => normalizeText(p.productType || "paper") !== "item") : visible;
+        const empty = candidates.filter(p => Number(p.stock || 0) <= 0);
+        return empty.length ? `${empty.length} mục không còn tồn sẵn bán trong snapshot: ${empty.slice(0, 20).map(p => `${String(p.name || p.id)}${Number(p.unsizedStock || 0) > 0 ? ` (còn ${Number(p.unsizedStock)} chờ gia keo)` : " (không có tồn sẵn)"}`).join("; ")}${empty.length > 20 ? `; … còn ${empty.length - 20} mục` : ""}.` : "Không có mục nào hết tồn sẵn trong dữ liệu admin đã tải.";
+      }
+      if (/tong ton|ton kho tong|tong so luong|tong ton kho/.test(q)) {
+        const total = visible.reduce((s, p) => s + Number(p.stock || 0), 0);
+        const unsized = visible.reduce((s, p) => s + Number(p.unsizedStock || 0), 0);
+        return `Tổng tồn của ${visible.length} sản phẩm đang hiển thị: ${total} đơn vị sẵn bán và ${unsized} đơn vị chờ gia keo (theo snapshot admin đã tải).`;
+      }
+      const matches = adminAssistantProductMatches(q);
+      if (!matches.length) return /con bao nhieu|con may|ton kho|ton san|bao nhieu to/.test(q) ? "Bạn cho mình thêm tên hoặc mã sản phẩm cần kiểm tồn nhé; mình chưa đủ dữ liệu trong câu hỏi để chọn đúng loại giấy." : "";
+      const questionHasProductIntent = /giay|san pham|ton|con bao nhieu|gia|kich thuoc|mau|dinh luong|hang nao|ma san pham/.test(q);
+      if (!questionHasProductIntent && matches.length > 3) return "";
+      const header = matches.length > 1 ? `Mình tìm thấy ${matches.length} sản phẩm phù hợp trong dữ liệu admin:` : "Thông tin sản phẩm trong dữ liệu admin:";
+      return `${header}\n${matches.map(adminAssistantProductLine).join("\n")}${matches.length === 6 ? "\nCó thể còn sản phẩm gần tên này; thử nhập thêm mã hoặc kích thước để thu hẹp." : ""}`;
+    }
+
+    function adminAssistantOrderSummary(o) {
+      let items = [];
+      try { items = JSON.parse(o.itemsJson || "[]"); } catch (e) {}
+      const itemNames = items.slice(0, 5).map(item => `${String(item.name || item.productName || "Sản phẩm")} ×${Number(item.qty || 1)}`).join(", ");
+      const total = Math.max(0, Number(o.subtotal || o.total || 0) - Number(o.discountAmount || 0));
+      return `#${String(o.orderId || "?")} · ${String(o.customerName || "Khách")} · ${String(o.status || "Chưa rõ trạng thái")} · ${fmtVND(total)}${o.createdAt ? ` · ${String(o.createdAt)}` : ""}${o.platform ? ` · ${String(o.platform)}` : ""}${itemNames ? ` · ${itemNames}` : ""}`;
+    }
+
+    function adminAssistantOrderAnswer(q) {
+      const orders = Array.isArray(allOrders) ? allOrders : [];
+      if (/don nao can chuan bi|don can chuan bi|can chuan bi nhung don|chuan bi don/.test(q)) {
+        const pending = orders.filter(o => ["Đã xác nhận", "Đang chuẩn bị"].includes(String(o.status || "")));
+        return pending.length ? `Có ${pending.length} đơn cần chuẩn bị (Đã xác nhận/Đang chuẩn bị):\n${pending.slice(0, 12).map(adminAssistantOrderSummary).join("\n")}${pending.length > 12 ? `\n… và ${pending.length - 12} đơn khác.` : ""}` : "Hiện không có đơn ở trạng thái Đã xác nhận hoặc Đang chuẩn bị.";
+      }
+      const found = orders.filter(o => {
+        const id = normalizeText(o.orderId || "");
+        const name = normalizeText(o.customerName || "");
+        return (id.length > 1 && normalizeText(q).includes(id)) || (name.length >= 5 && normalizeText(q).includes(name));
+      });
+      if (found.length) return `Đơn tìm thấy:\n${found.slice(0, 8).map(adminAssistantOrderSummary).join("\n")}`;
+      if (/doanh thu|doanh so/.test(q)) {
+        const monthKey = currentVnMonthKey();
+        const stats = calculateMonthlyOrderStats(orders, monthKey);
+        return `${formatMonthLabel(monthKey)} · doanh thu ghi nhận ${fmtVND(stats.directRevenue + stats.consignmentDue)}. Trực tiếp ${fmtVND(stats.directRevenue)}; ký gửi sẽ chuyển ${fmtVND(stats.consignmentDue)}; ký gửi đã nhận ${fmtVND(stats.consignmentReceived)}; còn phải thu ${fmtVND(stats.consignmentReceivable)}. Đây là cùng định nghĩa với thẻ thống kê tháng trong admin.`;
+      }
+      if (/thang nay|bao nhieu don|so don|don hang/.test(q) && /don|thang/.test(q)) {
+        const monthKey = currentVnMonthKey();
+        const stats = calculateMonthlyOrderStats(orders, monthKey);
+        return `${formatMonthLabel(monthKey)}: ${stats.totalOrders} đơn tạo, ${stats.activeOrders} không hủy, ${stats.completedOrders} hoàn tất trong tháng, ${stats.canceledOrders} đơn hủy.`;
+      }
+      const statuses = ["Chờ xác nhận", "Đã xác nhận", "Đang chuẩn bị", "Đang giao", "Hoàn thành", "Đã hủy"];
+      const status = statuses.find(s => q.includes(normalizeText(s)));
+      if (status && /don|bao nhieu|so/.test(q)) {
+        const rows = orders.filter(o => String(o.status || "") === status);
+        if (/nao|liet ke|danh sach/.test(q)) return rows.length ? `${rows.length} đơn ở trạng thái ${status}:\n${rows.slice(0, 12).map(adminAssistantOrderSummary).join("\n")}${rows.length > 12 ? `\n… và ${rows.length - 12} đơn khác.` : ""}` : `Không có đơn ở trạng thái ${status}.`;
+        return `Có ${rows.length} đơn ở trạng thái ${status} trong dữ liệu admin đã tải.`;
+      }
+      if (/don|hang/.test(q) && /bao nhieu|so luong|tong/.test(q)) {
+        const counts = statuses.map(s => `${s}: ${orders.filter(o => String(o.status || "") === s).length}`).join("; ");
+        return `Hiện có ${orders.length} đơn trong dữ liệu admin. ${counts}.`;
+      }
+      return "";
+    }
+
+    function adminAssistantSafeRecordSummary(source, record) {
+      if (!record || typeof record !== "object") return `${source}: ${String(record ?? "")}`;
+      const details = Object.entries(record).filter(([key, value]) => !/(api.?key|secret|password|token|authorization|cookie|session)/i.test(key) && value != null && typeof value !== "object")
+        .map(([key, value]) => `${key}: ${String(value).slice(0, 120)}`).slice(0, 8);
+      return `${source}${details.length ? ` · ${details.join(" · ")}` : " · Có bản ghi khớp trong dữ liệu đã tải."}`;
+    }
+
+    function adminAssistantSearchLoadedData(q) {
+      const contextWords = new Set(["don", "hang", "khach", "voucher", "san", "pham", "giay", "thong", "tin", "du", "lieu", "admin", "trong", "ve", "nao", "gi", "ten", "ma", "so", "luong", "dieu", "kien", "ghi", "chu", "noi", "la"]);
+      const tokens = adminAssistantTokens(q).filter(token => !contextWords.has(token));
+      if (!tokens.length) return "";
+      const sources = [
+        ["Sản phẩm", allProducts], ["Đơn hàng", allOrders], ["Voucher", allVouchers], ["Hỏi đáp", allFaqs],
+        ["Danh sách chờ", allWaitlist], ["Đánh giá", allFeedbacks], ["Sổ ký gửi", allConsignmentEntries],
+        ["Ghi chú", allAdminNotes], ["Lịch sử quản trị", allAuditLogs], ["Lịch sử chat", allChatLogs],
+        ["Cài đặt ưu đãi", [promoConfigState]], ["Cài đặt giao hàng", [shippingPolicyState]],
+        ["Ngưỡng tồn thấp", [{ lowStockThreshold }]], ["Hạn mức chat", [chatRateLimitStats]]
+      ];
+      const hits = [];
+      sources.forEach(([label, records]) => (Array.isArray(records) ? records : []).forEach(record => {
+        if (!record || typeof record !== "object") return;
+        const hay = adminSearchHaystack([record]);
+        const hayTokens = new Set(hay.match(/[a-z0-9]+/g) || []);
+        const score = tokens.filter(token => hayTokens.has(token)).length;
+        const needed = tokens.length > 3 ? Math.max(2, Math.ceil(tokens.length * 0.5)) : 1;
+        if (score >= needed) hits.push({ label, record, score });
+      }));
+      hits.sort((a, b) => b.score - a.score);
+      const best = hits.slice(0, 5);
+      return best.length ? `Mình tìm thấy ${best.length} bản ghi gần nhất trong dữ liệu admin đã tải:\n${best.map(hit => adminAssistantSafeRecordSummary(hit.label, hit.record)).join("\n")}${hits.length > best.length ? `\nCòn ${hits.length - best.length} bản ghi cùng khớp; thêm tên/mã/ngày để thu hẹp.` : ""}` : "";
+    }
+
+    function answerAdminDataQuestion(value) {
+      const q = normalizeText(String(value || "").replace(/^\?\s*/, ""));
+      if (!q) return "Bạn nhập câu hỏi hoặc tên/mã cần tra cứu nhé.";
+      try {
+        if (/tong quan|tom tat|bao cao nhanh|du lieu nao/.test(q)) {
+          const visible = adminAssistantVisibleProducts();
+          const stats = calculateMonthlyOrderStats(allOrders, currentVnMonthKey());
+          const activeVouchers = (Array.isArray(allVouchers) ? allVouchers : []).filter(v => v && (v.active === true || ["true", "1", "yes", "on"].includes(String(v.active).toLowerCase())));
+          return `Tóm tắt snapshot admin: ${visible.length} sản phẩm đang hiển thị (${allProducts.length} sản phẩm tổng); ${allOrders.length} đơn trong dữ liệu; tháng này ${stats.totalOrders} đơn, doanh thu ghi nhận ${fmtVND(stats.directRevenue + stats.consignmentDue)}; ${activeVouchers.length} voucher đang bật; ${allWaitlist.length} khách trong danh sách chờ; ${allFeedbacks.length} phản hồi; ${allFaqs.length} câu hỏi thường gặp.`;
+        }
+        const productAnswer = adminAssistantProductAnswer(q);
+        if (productAnswer) return productAnswer;
+        const orderAnswer = adminAssistantOrderAnswer(q);
+        if (orderAnswer) return orderAnswer;
+        const loadedDataAnswer = adminAssistantSearchLoadedData(q);
+        if (loadedDataAnswer) return loadedDataAnswer;
+        if (/chuong trinh|khuyen mai|voucher|uu dai|giam gia toan tiem/.test(q)) {
+          const now = Date.now();
+          const cfg = promoConfigState || {};
+          const promoActive = Boolean(cfg.enabled) && Number(cfg.percent || 0) > 0 && (!Number(cfg.startAt || 0) || now >= Number(cfg.startAt)) && (!Number(cfg.endAt || 0) || now <= Number(cfg.endAt));
+          const activeVouchers = (Array.isArray(allVouchers) ? allVouchers : []).filter(v => v && (v.active === true || ["true", "1", "yes", "on"].includes(String(v.active).toLowerCase())));
+          const sales = adminAssistantVisibleProducts().filter(p => Number(p.salePercent || 0) > 0);
+          const lines = [];
+          if (promoActive) lines.push(`Ưu đãi toàn tiệm: ${String(cfg.label || "Khuyến mãi")} (-${Number(cfg.percent)}%).`);
+          if (activeVouchers.length) lines.push(`Voucher đang bật trong cài đặt (điều kiện/giới hạn lượt vẫn cần kiểm riêng): ${activeVouchers.slice(0, 12).map(v => String(v.code || v.name || "(mã không tên)")).join(", ")}${activeVouchers.length > 12 ? `, … và ${activeVouchers.length - 12} mã khác` : ""}.`);
+          if (sales.length) lines.push(`Giảm riêng sản phẩm: ${sales.length} sản phẩm đang giảm; ${sales.slice(0, 8).map(p => `${String(p.name || p.id)} (-${Number(p.salePercent)}%)`).join(", ")}${sales.length > 8 ? ", …" : ""}.`);
+          return lines.length ? lines.join("\n") : "Theo dữ liệu admin đã tải, hiện chưa thấy ưu đãi toàn tiệm hiệu lực, voucher đang bật hoặc sản phẩm hiển thị có giảm giá riêng.";
+        }
+        if (/phi ship|phi giao|van chuyen|freeship|mien phi giao/.test(q)) {
+          const s = shippingPolicyState || {};
+          const freeshipOn = parseConfigBoolean(s.freeshipEnabled, false);
+          const kitOn = parseConfigBoolean(s.freeshipKit, false);
+          return `Cài đặt giao hàng: phí khách trả ${fmtVND(Number(s.customerShipFee ?? shopShipCost ?? 0))}; freeship ${freeshipOn ? "đang bật" : "đang tắt"}${freeshipOn ? ` từ đơn ${fmtVND(Number(s.freeshipMinOrder || 0))}` : ""}; ${kitOn ? "áp dụng cho bộ sản phẩm" : "không áp dụng cho bộ sản phẩm"}.`;
+        }
+        if (/ton kho thap|san pham nao ton thap|nguong ton/.test(q)) {
+          const threshold = Number(lowStockThreshold || 0);
+          if (threshold <= 0) return "Ngưỡng cảnh báo tồn thấp đang tắt (0) trong cài đặt admin.";
+          const low = adminAssistantVisibleProducts().filter(p => Number(p.stock || 0) <= threshold);
+          return low.length ? `${low.length} sản phẩm đang ở ngưỡng tồn sẵn bán thấp (≤ ${threshold}): ${low.slice(0, 12).map(p => `${String(p.name || p.id)} (${Number(p.stock || 0)} ${String(p.baseUnit || "đv")})`).join(", ")}${low.length > 12 ? ", …" : ""}.` : `Không có sản phẩm đang hiển thị nào có tồn sẵn bán ≤ ${threshold}.`;
+        }
+        if (/danh sach cho|khach cho|waitlist/.test(q)) return allWaitlist.length ? `Danh sách chờ có ${allWaitlist.length} mục đã tải. ${/liet ke|ten ai|khach nao/.test(q) ? allWaitlist.slice(0, 10).map(x => String(x.customerName || x.name || x.phone || x.email || "Khách chưa có tên")).join(", ") : "Hãy hỏi thêm theo tên hoặc số liên hệ để lọc từng mục."}` : "Danh sách chờ hiện trống trong dữ liệu đã tải.";
+        if (/phan hoi|feedback|danh gia/.test(q)) return `Đang có ${allFeedbacks.length} phản hồi/đánh giá trong dữ liệu admin đã tải.`;
+        if (/cau hoi thuong gap|faq|hoi dap/.test(q)) {
+          const rows = Array.isArray(allFaqs) ? allFaqs : [];
+          const list = rows.slice(0, 12).map(x => String(x.question || x.q || x.title || "Câu hỏi")).join("; ");
+          return rows.length ? `Có ${rows.length} mục hỏi đáp đã tải${list ? `: ${list}${rows.length > 12 ? "; …" : ""}` : "."}` : "Chưa có mục hỏi đáp trong dữ liệu đã tải.";
+        }
+        if (/ky gui|con phai thu|da nhan ky gui/.test(q)) {
+          const due = (Array.isArray(allConsignmentEntries) ? allConsignmentEntries : []).filter(e => e.kind === "due").reduce((s, e) => s + Number(e.amount || 0), 0);
+          const received = (Array.isArray(allConsignmentEntries) ? allConsignmentEntries : []).filter(e => e.kind === "received").reduce((s, e) => s + Number(e.amount || 0), 0);
+          return `Sổ ký gửi đã tải: ghi nhận phải chuyển ${fmtVND(due)}; đã nhận ${fmtVND(received)}; chênh lệch ${fmtVND(due - received)}.`;
+        }
+        if (/ghi chu|cong viec|nhac viec/.test(q)) return `Có ${allAdminNotes.length} ghi chú admin trong dữ liệu đã tải; ${confirmedAdminNotes.length} ghi chú đã xác nhận/đang theo dõi.`;
+        if (/chat|gemini|ai/.test(q) && /luot|thong ke|gioi han|trang thai/.test(q)) return `Dữ liệu chat đã tải: ${allChatLogs.length} lượt gần nhất; bộ đếm hạn mức hiện có ${Number(chatRateLimitStats.blocked || 0)} lượt bị chặn. Mình không đọc hoặc hiển thị API key.`;
+        return "Mình chưa tìm thấy trường dữ liệu phù hợp với cách hỏi này trong snapshot admin hiện có. Hãy thử hỏi theo tên/mã sản phẩm, mã đơn/khách, tồn kho, giá, trạng thái đơn, doanh thu, khuyến mãi, phí giao hàng, ghi chú hoặc hỏi danh sách; nếu muốn tra cứu thay vì lọc tab, bắt đầu câu bằng dấu ?.";
+      } catch (error) {
+        console.error("Admin data assistant query failed", error);
+        return "Mình gặp lỗi khi đọc dữ liệu admin vừa tải nên chưa thể trả lời chắc chắn. Vui lòng tải lại admin rồi thử lại.";
+      }
+    }
+
+    function submitAdminFloatingQuery() {
+      const input = document.getElementById("adminFloatingSearchInput");
+      const value = String(input?.value || "").trim();
+      if (!value) return;
+      if (classifyAdminDataQuestion(value)) {
+        const answer = document.getElementById("adminFloatingAnswer");
+        if (answer) { answer.textContent = answerAdminDataQuestion(value); answer.hidden = false; }
+      } else { applyAdminFloatingSearch(value); }
+    }
+
+    function handleAdminFloatingQueryKeydown(event) {
+      if (event.key === "Enter") { event.preventDefault(); submitAdminFloatingQuery(); }
+      if (event.key === "Escape") { closeAdminFloatingSearch(); }
+    }
+
     function initAdminQuickLongPress() {
       const btn = document.getElementById('quickOrderFab');
       if (!btn || btn.dataset.longPressReady) return;
@@ -6320,10 +6602,10 @@
       const hasUnit = Number(p.unitPrice) > 0;
       let opts = "";
       if (hasPack) {
-        opts += `<option value="pack">${escapeHtml(p.packUnit || "Gói")} (${p.packSize} ${escapeHtml(p.baseUnit)}) - ${fmtVND(p.packPrice)}</option>`;
+        opts += `<option value="pack">${escapeHtml(p.packUnit || "Gói")} (${p.packSize} ${escapeHtml(p.baseUnit)}) - ${escapeHtml(formatAdminOrderPrice(p, "pack"))}</option>`;
       }
       if (hasUnit || !hasPack) {
-        opts += `<option value="unit">Lẻ 1 ${escapeHtml(p.baseUnit)} - ${fmtVND(p.unitPrice)}</option>`;
+        opts += `<option value="unit">Lẻ 1 ${escapeHtml(p.baseUnit)} - ${escapeHtml(formatAdminOrderPrice(p, "unit"))}</option>`;
       }
       modeSel.innerHTML = opts;
     }
@@ -6384,7 +6666,7 @@
 
       const isPack = mode === "pack";
       const perQty = isPack ? Math.max(1, Number(p.packSize || 1)) : 1;
-      const price = isPack ? Number(p.packPrice || 0) : Number(p.unitPrice || 0);
+      const price = getAdminProductPrice(p, isPack ? "pack" : "unit").sale;
       const unitLabel = isPack ? `${p.packUnit || "gói"} (${p.packSize} ${p.baseUnit})` : p.baseUnit;
 
       const existing = editingOrderItems.find(it => it.id === p.id && it.buyMode === mode);
@@ -7066,6 +7348,32 @@
       }).join("")}</div>`;
     }
 
+    function getAdminSalePercent(product) {
+      const raw = Number(product?.salePercent || 0);
+      return Number.isFinite(raw) ? Math.max(0, Math.min(90, Math.round(raw))) : 0;
+    }
+    function getAdminSalePrice(basePrice, salePercent) {
+      const base = Math.max(0, Math.round(Number(basePrice || 0)));
+      const percent = Math.max(0, Math.min(90, Math.round(Number(salePercent || 0))));
+      if (!base || !percent) return base;
+      return Math.max(1, Math.round(base * (100 - percent) / 100));
+    }
+    function getAdminProductPrice(product, mode) {
+      const base = Math.max(0, Number(mode === "pack" ? product?.packPrice : product?.unitPrice) || 0);
+      const percent = getAdminSalePercent(product);
+      const sale = getAdminSalePrice(base, percent);
+      return { base, sale, percent: sale < base ? percent : 0, discounted: sale < base };
+    }
+    function formatAdminOrderPrice(product, mode) {
+      const meta = getAdminProductPrice(product, mode);
+      return meta.discounted ? `${fmtVND(meta.sale)} (-${meta.percent}%, gốc ${fmtVND(meta.base)})` : fmtVND(meta.base);
+    }
+    function formatAdminPriceRow(label, product, mode) {
+      const meta = getAdminProductPrice(product, mode);
+      if (meta.discounted) return `<div class="product-price-row"><span class="product-price-label">${label}</span><strong class="product-price-value"><span class="admin-sale-chip">-${meta.percent}%</span><s class="admin-sale-original">${fmtVND(meta.base)}</s><span class="admin-sale-current">${fmtVND(meta.sale)}</span></strong></div>`;
+      return `<div class="product-price-row"><span class="product-price-label">${label}</span><strong class="product-price-value">${fmtVND(meta.base)}</strong></div>`;
+    }
+
     function renderProducts() {
       renderAdminActionList();
       renderWarehouseStockSummary();
@@ -7131,8 +7439,8 @@
         </div>`;
         const lotSummary = "";
         const priceSummary = [
-          hasPack ? `<div class="product-price-row"><span class="product-price-label">Gói ${p.packSize} ${unitLabel}</span><strong class="product-price-value">${fmtVND(p.packPrice)}</strong></div>` : "",
-          Number(p.unitPrice) > 0 ? `<div class="product-price-row"><span class="product-price-label">Lẻ 1 ${unitLabel}</span><strong class="product-price-value">${fmtVND(p.unitPrice)}</strong></div>` : ""
+          hasPack ? formatAdminPriceRow(`Gói ${p.packSize} ${unitLabel}`, p, "pack") : "",
+          Number(p.unitPrice) > 0 ? formatAdminPriceRow(`Lẻ 1 ${unitLabel}`, p, "unit") : ""
         ].filter(Boolean).join("");
 
         return `
@@ -7362,6 +7670,7 @@
       document.getElementById("prodPackPrice").value = p ? Number(p.packPrice || 0) : 0;
       document.getElementById("prodHasPack").checked = Boolean(p && p.productType !== "item" && Number(p.packSize || 1) > 1 && Number(p.packPrice || 0) > 0);
       document.getElementById("prodUnitPrice").value = p ? Number(p.unitPrice || 0) : 0;
+      document.getElementById("prodSalePercent").value = p ? Number(p.salePercent || 0) : 0;
       document.getElementById("prodVisible").value = p ? (p.visible ? "true" : "false") : "true";
       document.getElementById("prodMixEligible").checked = Boolean(p && p.mixEligible !== false);
       document.getElementById("prodSpecs").value = p ? (p.specs || "") : "";
@@ -7396,6 +7705,12 @@
         showToast("Vui lòng đợi tải ảnh hoàn tất trước khi lưu sản phẩm.");
         return;
       }
+      const salePercent = Number(document.getElementById("prodSalePercent").value || 0);
+      if (!Number.isInteger(salePercent) || salePercent < 0 || salePercent > 90) {
+        showToast("Tỷ lệ giảm giá phải là số nguyên từ 0 đến 90%.");
+        document.getElementById("prodSalePercent").focus();
+        return;
+      }
       const btn = document.getElementById("saveProdBtn");
       btn.disabled = true;
       btn.textContent = "Đang lưu...";
@@ -7416,6 +7731,7 @@
         packSize: hasPack ? Math.max(2, Number(document.getElementById("prodPackSize").value || 2)) : 1,
         packPrice: hasPack ? Number(document.getElementById("prodPackPrice").value || 0) : 0,
         unitPrice: Number(document.getElementById("prodUnitPrice").value || 0),
+        salePercent,
         visible: document.getElementById("prodVisible").value === "true",
         mixEligible: document.getElementById("prodMixEligible").checked,
         specs: document.getElementById("prodSpecs").value.trim(),
@@ -9487,10 +9803,10 @@
       const hasUnit = Number(p.unitPrice) > 0;
       let opts = "";
       if (hasPack) {
-        opts += `<option value="pack">${escapeHtml(p.packUnit || "Gói")} (${p.packSize} ${escapeHtml(p.baseUnit)}) - ${fmtVND(p.packPrice)}</option>`;
+        opts += `<option value="pack">${escapeHtml(p.packUnit || "Gói")} (${p.packSize} ${escapeHtml(p.baseUnit)}) - ${escapeHtml(formatAdminOrderPrice(p, "pack"))}</option>`;
       }
       if (hasUnit || !hasPack) {
-        opts += `<option value="unit">Lẻ 1 ${escapeHtml(p.baseUnit)} - ${fmtVND(p.unitPrice)}</option>`;
+        opts += `<option value="unit">Lẻ 1 ${escapeHtml(p.baseUnit)} - ${escapeHtml(formatAdminOrderPrice(p, "unit"))}</option>`;
       }
       modeSel.innerHTML = opts;
     }
@@ -9509,10 +9825,10 @@
     }
 
     function getQuickOrderEnvelopeUnitPrice(product) {
-      const unit = Number(product?.unitPrice || 0);
+      const unit = getAdminProductPrice(product, "unit").sale;
       if (unit > 0) return unit;
       const size = Math.max(1, Number(product?.packSize || 1));
-      const pack = Number(product?.packPrice || 0);
+      const pack = getAdminProductPrice(product, "pack").sale;
       return pack > 0 ? Math.round(pack / size) : 0;
     }
 
@@ -9777,7 +10093,7 @@
 
       const isPack = mode === "pack";
       const perQty = isPack ? Math.max(1, Number(p.packSize || 1)) : 1;
-      const price = isPack ? Number(p.packPrice || 0) : Number(p.unitPrice || 0);
+      const price = getAdminProductPrice(p, isPack ? "pack" : "unit").sale;
       const unitLabel = isPack ? `${p.packUnit || "gói"} (${p.packSize} ${p.baseUnit})` : p.baseUnit;
 
       const existing = quickOrderItems.find(it => it.id === p.id && it.buyMode === mode);
