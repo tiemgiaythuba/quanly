@@ -1634,6 +1634,30 @@
   .modal-backdrop.open > :first-child { animation:mg-up .3s cubic-bezier(.2,.8,.2,1); }
   @media (prefers-reduced-motion:reduce) { .modal-backdrop.open > :first-child, .tool-chip, .tool-icon { animation:none; transition:none; } }
 </style>
+<style id="theme-kinh-admin">
+  :root { --ease:cubic-bezier(.22,1,.36,1); --shine:inset 0 1px 0 rgba(255,255,255,.9),0 4px 14px rgba(107,74,53,.12); }
+  .btn, .tool-chip, .tool-icon, .mini-pill-btn, .input, .select, .scope-switch, .scope-switch button { border-radius:999px; }
+  textarea.input { border-radius:14px; }
+  .btn, .tool-chip, .tool-icon, .mini-pill-btn, .scope-switch button { transition:transform .35s var(--ease), box-shadow .35s var(--ease), filter .25s, background-color .25s; }
+  button:not(:disabled):active { transform:scale(.95); }
+  .btn-primary, .btn-accent { background:linear-gradient(90deg,#8A644A,#603F2B,#8A644A); border-color:transparent; color:#fff; }
+  .btn-soft, .tool-chip, .tool-icon { background:linear-gradient(90deg,rgba(255,255,255,.45),rgba(240,230,215,.9),rgba(255,255,255,.45)); box-shadow:var(--shine); }
+  @media (hover:hover) { .btn:not(:disabled):hover, .tool-chip:hover { filter:brightness(1.05); transform:translateY(-1px); } }
+  .card { background:#FFFDF9; border-radius:20px; box-shadow:0 6px 24px rgba(107,74,53,.08); }
+  .scope-switch { display:flex; gap:4px; padding:4px; margin:8px 0; background:#F3EEE5; }
+  .scope-switch button { flex:1; min-height:38px; border:0; background:transparent; font:inherit; cursor:pointer; }
+  .scope-switch button[aria-pressed="true"] { background:#fff; box-shadow:var(--shine); font-weight:700; }
+  .consign-actions { display:flex; gap:8px; margin:8px 0; } .consign-actions .btn { flex:1; }
+  .ico { font-size:0 !important; min-width:38px; min-height:36px; display:inline-flex; align-items:center; justify-content:center; }
+  .ico::before { content:""; width:18px; height:18px; background:currentColor; -webkit-mask:var(--i) center/contain no-repeat; mask:var(--i) center/contain no-repeat; }
+  .ico-copy { --i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M9%209h11v11H9zM5%2015V4h11%27/%3E%3C/svg%3E"); }
+  .ico-edit { --i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%2020h4L19%209l-4-4L4%2016zM13.5%206.5l4%204%27/%3E%3C/svg%3E"); }
+  .ico-del { --i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M5%207h14M10%207V4h4v3M7%207l1%2013h8l1-13%27/%3E%3C/svg%3E"); }
+  .ico-refresh { --i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M20%2011a8%208%200%201%200-2%206M20%205v6h-6%27/%3E%3C/svg%3E"); }
+  .ico-close { --i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M6%206l12%2012M18%206%206%2018%27/%3E%3C/svg%3E"); }
+  .ico-qr { --i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%204h6v6H4zM14%204h6v6h-6zM4%2014h6v6H4zM14%2014h2v2h-2zM18%2018h2v2h-2z%27/%3E%3C/svg%3E"); }
+  @media (prefers-reduced-motion:reduce) { .btn, .tool-chip, .tool-icon { transition:none; } }
+</style>
 </head>
 <body>
   <div class="api-activity" id="apiActivity" role="status" aria-live="polite" aria-hidden="true">Đang xử lý yêu cầu...<span class="api-activity-bar" aria-hidden="true"></span></div>
@@ -1748,7 +1772,11 @@
           <button type="button" class="btn btn-primary btn-sm" onclick="openQuickOrderModal()">+ Tạo đơn</button>
           <button type="button" class="btn btn-soft btn-sm" onclick="exportTaxRevenueCsv()">Xuất sổ thuế (.csv)</button>
         </div>
-        <div class="order-filter-row">
+        <div class="scope-switch" role="group" aria-label="Loại đơn">
+        <button type="button" data-scope="sale" aria-pressed="true" onclick="setOrderScope('sale')">Đơn bán</button>
+        <button type="button" data-scope="consign" aria-pressed="false" onclick="setOrderScope('consign')">Ký gửi</button>
+      </div>
+      <div class="order-filter-row">
           <label class="sr-only" for="orderStatusFilterSelect">Lọc đơn theo trạng thái</label>
           <select id="orderStatusFilterSelect" class="select order-filter-select" aria-label="Lọc đơn theo trạng thái" onchange="setOrderFilter(this.value, this)">
             <option value="Tất cả">Tất cả trạng thái</option>
@@ -2358,6 +2386,8 @@
               <option value="Threads">Threads</option>
               <option value="Facebook">Facebook</option>
               <option value="Zalo">Zalo</option>
+              <option value="Shopee">Shopee</option>
+              <option value="Ký gửi">Ký gửi</option>
             </select>
           </div>
           <div class="form-group">
@@ -2618,7 +2648,7 @@
 
           <div style="background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:8px; margin-top:6px;">
             <div style="font-size:12px; font-weight:700; color:var(--primary);">Gói bao thư phối loại (chỉ dùng trong Admin)</div>
-            <div style="font-size:12px; color:var(--muted);">Gói 2 bao: chọn 2 mẫu khác nhau. Gói viết thư: mặc định chọn 1 bao mỗi loại; có thể bỏ chọn loại không dùng.</div>
+            <div style="font-size:12px; color:var(--muted);">Gói 2 bao: chọn 2 mẫu khác nhau. Gói viết thư: gồm đúng 3 bao, chọn loại cho từng bao.</div>
             <div id="qoEnvelopeBundleBuilder" style="margin-top:6px;"></div>
           </div>
 
@@ -2897,6 +2927,7 @@
     let quickOrderEnvelopePairSelection = ["", ""];
     let quickOrderEnvelopeKitDraft = null;
     let quickOrderEnvelopePairPriceDraft = "";
+    let quickOrderPairOpen = false;
     let quickOrderLetterKitNameDraft = "Gói viết thư";
     let quickOrderLetterKitPriceDraft = "";
     let quickOrderDraftInitialized = false;
@@ -3646,6 +3677,8 @@
     function normalizePlatformName(raw) {
       const s = String(raw || "").trim().toLowerCase();
       if (!s) return "Instagram";
+      if (s.includes("shopee")) return "Shopee";
+      if (s.normalize("NFD").replace(/[\u0300-\u036f]/g, "") === "ky gui") return "Ký gửi";
       if (s.includes("zalo")) return "Zalo";
       if (s.includes("thread")) return "Threads";
       if (s.includes("facebook") || s === "fb") return "Facebook";
@@ -4912,6 +4945,7 @@
       const dock = document.getElementById("adminNavDock");
       const floatingSearch = document.getElementById("adminFloatingSearch");
       if (!dock?.classList.contains("search-open") || !floatingSearch) return false;
+      if (document.getElementById("adminFloatingSearchInput")?.value.trim()) return false;
       const target = event.target;
       const clickedInsideSearch = floatingSearch.contains(target);
       const clickedQuickFab = target?.closest && target.closest("#quickOrderFab");
@@ -5291,6 +5325,13 @@
       sel.innerHTML = `<option value="">Tất cả các tháng</option>` +
         months.map(ym => `<option value="${ym}">${formatMonthLabel(ym)}</option>`).join("");
       if (months.includes(curVal)) sel.value = curVal;
+    }
+
+    let adminOrderScope = "sale";
+    function setOrderScope(scope) {
+      adminOrderScope = scope;
+      document.querySelectorAll(".scope-switch button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.scope === scope)));
+      setOrderFilter("Tất cả");
     }
 
     function setOrderFilter(status) {
@@ -5714,9 +5755,9 @@
 
     function getAdminActionTasks() {
       const active = allOrders.filter(o => !["Đã hủy", "Hoàn thành"].includes(String(o.status || "")));
-      const waiting = active.filter(o => String(o.status || "") === "Chờ xác nhận").length;
+      const waiting = active.filter(o => !isConsignmentOrder(o) && String(o.status || "") === "Chờ xác nhận").length;
       const preparing = active.filter(o => ["Đã xác nhận", "Đang chuẩn bị"].includes(String(o.status || ""))).length;
-      const shipping = active.filter(o => String(o.status || "") === "Đang giao").length;
+      const shipping = active.filter(o => !isConsignmentOrder(o) && String(o.status || "") === "Đang giao").length;
       const payments = active.filter(o => !isConsignmentOrder(o) && ["Chuyển khoản trước", "Khách báo đã CK"].includes(String(o.paymentMethod || "")) && !(Number(o.depositAmount || 0) > 0 && (o.depositConfirmed === true || String(o.depositConfirmed).toUpperCase() === "TRUE"))).length;
       const unassignedLots = active.filter(o => {
         try { return JSON.parse(o.itemsJson || "[]").some(item => item && (["pending", "waiting_new_lot"].includes(item.lotStatus) || (Array.isArray(item.mixBreakdown) && item.mixBreakdown.some(part => part && part.lotStatus === "waiting_new_lot")))); }
@@ -5932,7 +5973,7 @@
 
       renderTopProductsChart(validOrders.filter(order => !isConsignmentOrder(order)));
 
-      const list = adminOrderTaskFilter === "payment"
+      const rawList = adminOrderTaskFilter === "payment"
         ? baseFiltered.filter(o => {
           const hasDeposit = Number(o.depositAmount || 0) > 0;
           const depositConfirmed = o.depositConfirmed === true || String(o.depositConfirmed || "").toUpperCase() === "TRUE";
@@ -5950,6 +5991,7 @@
         })
         : (orderFilter === "Tất cả" ? baseFiltered : baseFiltered.filter(o => o.status === orderFilter));
 
+      const list = adminOrderTaskFilter ? rawList : rawList.filter(o => isConsignmentOrder(o) === (adminOrderScope === "consign"));
       const box = document.getElementById("ordersList");
       box.querySelectorAll(".order-secondary-details[data-order-id]").forEach(details => {
         const id = String(details.dataset.orderId || "");
@@ -5977,9 +6019,10 @@
         const hasDeposit = Number(o.depositAmount || 0) > 0;
         const depositConfirmed = o.depositConfirmed === true || String(o.depositConfirmed).toUpperCase() === "TRUE";
         const balancePaymentMethod = String(o.balancePaymentMethod || (o.paymentMethod === "COD" ? "COD" : "Chuyển khoản trước"));
-        const awaitingDeposit = hasDeposit && !depositConfirmed;
-        const awaitingBalanceTransfer = hasDeposit && depositConfirmed && !isPaid && balancePaymentMethod === "Chuyển khoản trước";
-        const isPendingTransfer = !isConsignment && (awaitingDeposit || awaitingBalanceTransfer || (!hasDeposit && (o.paymentMethod === "Chuyển khoản trước" || o.paymentMethod === "Khách báo đã CK")));
+        const isDone = !isConsignment && o.status === "Hoàn thành";
+        const awaitingDeposit = !isDone && hasDeposit && !depositConfirmed;
+        const awaitingBalanceTransfer = !isDone && hasDeposit && depositConfirmed && !isPaid && balancePaymentMethod === "Chuyển khoản trước";
+        const isPendingTransfer = !isDone && !isConsignment && (awaitingDeposit || awaitingBalanceTransfer || (!hasDeposit && (o.paymentMethod === "Chuyển khoản trước" || o.paymentMethod === "Khách báo đã CK")));
         const primaryTemplate = getPrimaryOrderTemplate(o.status, o.orderId);
         const discountAmt = Number(o.discountAmount || 0);
         const discountSrcLabel = formatDiscountSourceLabel(o.discountSource, o.voucherCode);
@@ -5991,7 +6034,7 @@
         const qrBankId = String(document.getElementById("bankIdInput")?.value || o.qrBankId || "").trim().toUpperCase();
         const qrAccountNo = String(document.getElementById("bankAccountNoInput")?.value || o.qrAccountNo || "").trim();
         const canMakeQr = /^[A-Z0-9]{2,20}$/.test(qrBankId) && /^\d{4,25}$/.test(qrAccountNo);
-        const canShowOrderQr = !isConsignment && canMakeQr && !isPaid && (awaitingDeposit || awaitingBalanceTransfer || (!hasDeposit && o.paymentMethod !== "COD"));
+        const canShowOrderQr = !isDone && !isConsignment && canMakeQr && !isPaid && (awaitingDeposit || awaitingBalanceTransfer || (!hasDeposit && o.paymentMethod !== "COD"));
         const qrButtonLabel = awaitingDeposit ? "Mở QR tiền cọc" : (hasDeposit ? "Mở QR phần còn lại" : "Mở QR thanh toán");
 
         const normPlatform = normalizePlatformName(o.platform);
@@ -6023,16 +6066,17 @@
                 <div style="font-size:13px; font-weight:700; color:var(--text); margin-top:3px; overflow-wrap:anywhere;">${escapeHtml(o.customerName)}</div>
                 <div style="font-size:13px; font-weight:700; color:var(--primary); margin-top:3px;">${isConsignment ? `Tiền hàng: ${fmtVND(getConsignmentGoodsValue(o))}` : `Tổng: ${fmtVND(o.total)}`}</div>
                 ${isConsignment ? `<div class="order-deposit-summary">Bán ${fmtVND(consignmentTotals.due)} · nhận ${fmtVND(consignmentTotals.received)} · còn ${fmtVND(consignmentTotals.balance)}</div>` : ""}
-                ${hasDeposit ? `<div class="order-deposit-summary">${depositConfirmed ? "Đã cọc" : "Chờ cọc"} <strong>${fmtVND(o.depositAmount)}</strong> · còn <strong>${fmtVND(balanceDue)}</strong> ${balancePaymentMethod === "COD" ? "COD" : "CK"}</div>` : ""}
+                ${hasDeposit && !isDone ? `<div class="order-deposit-summary">${depositConfirmed ? "Đã cọc" : "Chờ cọc"} <strong>${fmtVND(o.depositAmount)}</strong> · còn <strong>${fmtVND(balanceDue)}</strong> ${balancePaymentMethod === "COD" ? "COD" : "CK"}</div>` : ""}
                 <div style="font-size:12px; color:var(--muted);">${escapeHtml(formatOrderCreatedAt(o.createdAt, o.orderId))}</div>
               </div>
               <div style="display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end;">
                 ${lotStatusBadges}${hasPreorder && !lotStatusBadges ? `<span class="badge badge-warn">Đặt làm 2–3 tuần</span>` : ""}
-                ${isConsignment ? `<span class="badge badge-info">Ký gửi</span>` : `<span class="badge ${payBadgeClass}">${payBadgeLabel}</span>`}
+                ${isConsignment ? `<span class="badge badge-info">Ký gửi</span>` : (isDone ? "" : `<span class="badge ${payBadgeClass}">${payBadgeLabel}</span>`)}
                 <span class="badge ${badgeCls}">${escapeHtml(o.status)}</span>
-                ${o.packingStatus ? `<span class="badge ${String(o.packingStatus) === "packed" ? "badge-ok" : "badge-info"}">Đóng gói: ${String(o.packingStatus) === "packed" ? "Đã đóng gói" : "Đang lấy"}</span>` : ""}
+                ${o.packingStatus && !["Đang giao", "Hoàn thành", "Đã hủy"].includes(String(o.status || "")) ? `<span class="badge ${String(o.packingStatus) === "packed" ? "badge-ok" : "badge-info"}">Đóng gói: ${String(o.packingStatus) === "packed" ? "Đã đóng gói" : "Đang lấy"}</span>` : ""}
               </div>
             </div>
+          ${isConsignment ? `<div class="consign-actions"><button type="button" class="btn btn-primary" onclick="openConsignmentLedger('${safeOrderId}','received')">Nhập tiền nhận</button><button type="button" class="btn btn-soft" onclick="openConsignmentLedger('${safeOrderId}','due')">Ghi hàng đã bán</button></div>` : ""}
 
             <details class="order-secondary-details" data-order-id="${escapeHtml(o.orderId)}" ${expandedOrderDetailIds.has(String(o.orderId)) ? "open" : ""}>
               <summary>Chi tiết khách, sản phẩm và giao hàng</summary>
@@ -6092,7 +6136,7 @@
 - Ship khách trả: <strong>${Number(o.shipFee) === 0 ? "Miễn phí" : fmtVND(o.shipFee)}</strong>
                 </div>
                 <div style="margin-top:3px; font-weight:700; color:var(--primary);">
-                  ${isPaid
+                  ${isPaid || isDone
                     ? `Đã thanh toán đủ (Tổng đơn: ${fmtVND(o.total)})`
                     : (hasDeposit
                       ? (awaitingDeposit
@@ -6148,8 +6192,6 @@
                 ${!hasDeposit && isPendingTransfer ? `<button type="button" class="tool-chip" onclick="toggleOrderPayment('${safeOrderId}', this)">✓ Đã CK</button>` : ""}
                 ${canShowOrderQr ? `<button type="button" class="tool-chip" onclick="openOrderPaymentQr('${safeOrderId}')">QR</button>` : ""}
                 ${!isConsignment && o.paymentMethod === "COD" && !isPaid && !["Đã hủy","Hoàn thành"].includes(String(o.status || "")) ? `<button type="button" class="tool-chip" onclick="changeOrderPaymentMethod('${safeOrderId}','Chuyển khoản trước',this)">Đổi sang CK</button>` : ""}
-                ${isConsignment ? `<button type="button" class="tool-chip" onclick="openConsignmentLedger('${safeOrderId}','due')">+ Đã bán</button>` : ""}
-                ${isConsignment ? `<button type="button" class="tool-chip" onclick="openConsignmentLedger('${safeOrderId}','received')">+ Đã nhận</button>` : ""}
                 <span class="tool-gap"></span>
                 <button type="button" class="tool-icon" aria-label="Sửa đơn" title="Sửa đơn" onclick="openEditOrderModal('${safeOrderId}')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4"/></svg></button>
                 <button type="button" class="tool-icon danger" aria-label="Xóa đơn" title="Xóa đơn" ${["Đang giao", "Hoàn thành"].includes(String(o.status || "")) ? "disabled" : ""} onclick="deleteOrderWithConfirm('${safeOrderId}', this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button>
@@ -9938,7 +9980,7 @@
     }
 
     function getAdminEnvelopeProducts() {
-      return allProducts.filter(p => p && normalizeText([p.name, p.category, p.specs, p.baseUnit].join(" ")).match(/bao thu|phong bi|envelope/));
+      return allProducts.filter(p => p && normalizeText([p.name, p.category, p.specs, p.baseUnit].join(" ")).match(/bao thu|phong bi|envelope/) && !normalizeText(p.name || "").includes("goi viet thu"));
     }
 
     function getQuickOrderEnvelopeUnitPrice(product) {
@@ -9962,26 +10004,26 @@
       if (!ids.includes(String(quickOrderEnvelopePairSelection[1])) || quickOrderEnvelopePairSelection[1] === quickOrderEnvelopePairSelection[0]) {
         quickOrderEnvelopePairSelection[1] = ids.find(id => id !== quickOrderEnvelopePairSelection[0]) || "";
       }
-      if (quickOrderEnvelopeKitDraft === null) quickOrderEnvelopeKitDraft = ids.slice();
-      quickOrderEnvelopeKitDraft = quickOrderEnvelopeKitDraft.filter(id => ids.includes(String(id)));
-      const optionHtml = (selectedId, excludedId = "") => products.map(p => {
-        const id = String(p.id);
-        return `<option value="${escapeHtml(id)}" ${id === selectedId ? "selected" : ""} ${id === excludedId ? "disabled" : ""}>${escapeHtml(p.name)} · một mẻ còn ${Math.max(0, getAdminSingleLotAvailable(p) - getQuickOrderDraftUnitsForProduct(id))}</option>`;
-      }).join("");
+      const oldKit = quickOrderEnvelopeKitDraft || [];
+      quickOrderEnvelopeKitDraft = [0, 1, 2].map(i => ids.includes(oldKit[i]) ? oldKit[i] : (ids[i] || ids[0]));
       const pairA = products.find(p => String(p.id) === quickOrderEnvelopePairSelection[0]);
       const pairB = products.find(p => String(p.id) === quickOrderEnvelopePairSelection[1]);
       const pairDefaultPrice = getQuickOrderEnvelopeUnitPrice(pairA) + getQuickOrderEnvelopeUnitPrice(pairB);
       const pairPrice = quickOrderEnvelopePairPriceDraft !== "" ? quickOrderEnvelopePairPriceDraft : (pairDefaultPrice || "");
-      const kitRows = products.map(p => {
-        const id = String(p.id);
-        const checked = quickOrderEnvelopeKitDraft.includes(id);
-        const available = Math.max(0, getAdminSingleLotAvailable(p) - getQuickOrderDraftUnitsForProduct(id));
-        return `<label style="display:flex;align-items:center;justify-content:space-between;gap:7px;padding:4px 1px;border-bottom:1px solid var(--border);font-size:12px;"><span style="display:flex;align-items:center;gap:6px;min-width:0;"><input type="checkbox" value="${escapeHtml(id)}" ${checked ? "checked" : ""} onchange="updateQuickOrderEnvelopeKitSelection()"><span>${escapeHtml(p.name)}</span></span><span style="white-space:nowrap;color:var(--muted);">còn ${available}</span></label>`;
-      }).join("");
+      const kitRows = quickOrderEnvelopeKitDraft.map((chosen, i) => `<label style="display:block;font-size:12px;margin-top:6px;">Bao thư ${i + 1}<select class="select qo-kit-slot" onchange="updateQuickOrderEnvelopeKitSelection()">${products.map(p => `<option value="${escapeHtml(p.id)}" ${String(p.id) === chosen ? "selected" : ""}>${escapeHtml(p.name)} (còn ${Math.max(0, getAdminSingleLotAvailable(p) - getQuickOrderDraftUnitsForProduct(p.id))})</option>`).join("")}</select></label>`).join("");
       const knownKit = allProducts.find(p => normalizeText(p.name || "").includes("goi viet thu"));
       const kitDefaultPrice = Number(knownKit?.unitPrice || 0) || (Number(knownKit?.packPrice || 0) > 0 ? Math.round(Number(knownKit.packPrice) / Math.max(1, Number(knownKit.packSize || 1))) : 0);
       const kitPrice = quickOrderLetterKitPriceDraft !== "" ? quickOrderLetterKitPriceDraft : (kitDefaultPrice || "");
-      root.innerHTML = `<div style="border:1px solid var(--border);border-radius:8px;padding:7px;margin-bottom:7px;">
+      root.innerHTML = `<div style="border:1px solid var(--border);border-radius:8px;padding:7px;">
+        <strong style="font-size:12px;">Gói viết thư · chọn 3 bao thư</strong>
+        <div>${kitRows}</div>
+        <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">
+          <input id="qoLetterKitName" class="input" aria-label="Tên gói viết thư" value="${escapeHtml(quickOrderLetterKitNameDraft)}" oninput="quickOrderLetterKitNameDraft=this.value" style="flex:1;min-width:130px;">
+          <input id="qoLetterKitPrice" type="number" min="1" class="input" aria-label="Giá gói viết thư" placeholder="Giá gói" value="${escapeHtml(kitPrice)}" oninput="quickOrderLetterKitPriceDraft=this.value" style="flex:1;min-width:110px;">
+          <button type="button" class="btn btn-soft btn-sm" onclick="addQuickOrderLetterKit()">+ Thêm gói viết thư</button>
+        </div>
+      </div>
+      <details ${quickOrderPairOpen ? "open" : ""} ontoggle="quickOrderPairOpen=this.open" style="margin-top:7px;"><summary style="cursor:pointer;font-size:12px;">Bán gói 2 bao (không phải gói viết thư)</summary><div>
         <strong style="font-size:12px;">Gói 2 bao khác loại</strong>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:5px;">
           <select id="qoEnvelopePairA" class="select" aria-label="Bao thư loại thứ nhất" onchange="updateQuickOrderEnvelopePairSelection()">${optionHtml(quickOrderEnvelopePairSelection[0])}</select>
@@ -9991,16 +10033,7 @@
           <input id="qoEnvelopePairPrice" type="number" min="1" class="input" aria-label="Giá gói hai bao" placeholder="Giá gói (mặc định cộng giá lẻ)" value="${escapeHtml(pairPrice)}" oninput="quickOrderEnvelopePairPriceDraft=this.value">
           <button type="button" class="btn btn-soft btn-sm" onclick="addQuickOrderEnvelopePair()">+ Thêm gói</button>
         </div>
-      </div>
-      <div style="border:1px solid var(--border);border-radius:8px;padding:7px;">
-        <strong style="font-size:12px;">Gói viết thư · mặc định 1 bao mỗi loại</strong>
-        <div style="max-height:125px;overflow:auto;margin-top:4px;">${kitRows}</div>
-        <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">
-          <input id="qoLetterKitName" class="input" aria-label="Tên gói viết thư" value="${escapeHtml(quickOrderLetterKitNameDraft)}" oninput="quickOrderLetterKitNameDraft=this.value" style="flex:1;min-width:130px;">
-          <input id="qoLetterKitPrice" type="number" min="1" class="input" aria-label="Giá gói viết thư" placeholder="Giá gói" value="${escapeHtml(kitPrice)}" oninput="quickOrderLetterKitPriceDraft=this.value" style="flex:1;min-width:110px;">
-          <button type="button" class="btn btn-soft btn-sm" onclick="addQuickOrderLetterKit()">+ Thêm gói viết thư</button>
-        </div>
-      </div>`;
+      </div></details>`;
     }
 
     function updateQuickOrderEnvelopePairSelection() {
@@ -10011,7 +10044,7 @@
     }
 
     function updateQuickOrderEnvelopeKitSelection() {
-      quickOrderEnvelopeKitDraft = Array.from(document.querySelectorAll("#qoEnvelopeBundleBuilder input[type=checkbox]:checked"), input => String(input.value));
+      quickOrderEnvelopeKitDraft = Array.from(document.querySelectorAll("#qoEnvelopeBundleBuilder .qo-kit-slot"), input => String(input.value));
       renderQuickOrderEnvelopeBundleBuilder();
     }
 
@@ -10029,7 +10062,7 @@
         showToast("Bạn nhập giá bán hợp lệ cho gói nhé.");
         return;
       }
-      quickOrderItems.push({ id: "", name, category: "Bao thư", buyMode: "custom", unitLabel: "gói", qty, price: Math.round(Number(price)), baseUnits: 0, bundleKind: kind, bundleParts: parts.map(part => ({ id: String(part.id), units: 1 })) });
+      quickOrderItems.push({ id: "", name, category: "Bao thư", buyMode: "custom", unitLabel: "gói", qty, price: Math.round(Number(price)), baseUnits: 0, bundleKind: kind, bundleParts: parts.map(part => ({ id: String(part.id), units: Number(part.units || 1) })) });
       renderQuickOrderItems();
       recalcQuickOrderTotals();
     }
@@ -10049,11 +10082,11 @@
 
     function addQuickOrderLetterKit() {
       const ids = Array.isArray(quickOrderEnvelopeKitDraft) ? quickOrderEnvelopeKitDraft : [];
-      const parts = ids.map(id => ({ id: String(id), units: 1 }));
+      const parts = [...new Set(ids)].map(id => ({ id: String(id), units: ids.filter(x => x === id).length }));
       if (!parts.length) { showToast("Chọn ít nhất một loại bao thư cho gói viết thư."); return; }
       const name = String(document.getElementById("qoLetterKitName")?.value || "Gói viết thư").trim() || "Gói viết thư";
       const price = Number(document.getElementById("qoLetterKitPrice")?.value || 0);
-      addAdminEnvelopeBundleToQuickOrder("letter_kit", `${name} (${parts.length} loại bao thư)`, price, parts);
+      addAdminEnvelopeBundleToQuickOrder("letter_kit", `${name} (3 bao: ${parts.map(p => `${getAdminEnvelopeProducts().find(x => String(x.id) === p.id)?.name || p.id} ×${p.units}`).join(", ")})`, price, parts);
       quickOrderLetterKitPriceDraft = "";
     }
 
@@ -11187,6 +11220,21 @@
       }
     });
   })();
+</script>
+<script>
+// Đổi nút chữ thông dụng thành icon (giữ nguyên chữ trong DOM, có chú thích khi giữ/rê chuột).
+(() => {
+  const rules = [["copy", /^(📋\s*)?copy( sđt| đc)?$/i], ["edit", /^(✏️?\s*)?sửa( đơn)?$/i], ["del", /^(🗑️?\s*)?xóa$/i], ["refresh", /^(↻|🔄)?\s*(làm mới|tải lại)$/i], ["close", /^(✕\s*)?đóng$/i], ["qr", /^qr$/i]];
+  const apply = () => document.querySelectorAll("button.btn, button.tool-chip, button.mini-pill-btn").forEach(b => {
+    if (b.querySelector("svg")) return;
+    const text = b.textContent.trim(), hit = rules.find(r => r[1].test(text));
+    if (b.dataset.ico && (!hit || b.dataset.ico !== hit[0])) { b.classList.remove("ico", "ico-" + b.dataset.ico); delete b.dataset.ico; }
+    if (hit && !b.dataset.ico) { b.dataset.ico = hit[0]; b.classList.add("ico", "ico-" + hit[0]); b.title = text; b.setAttribute("aria-label", b.getAttribute("aria-label") || text); }
+  });
+  let queued = false;
+  new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; apply(); }); } }).observe(document.body, { childList:true, subtree:true, characterData:true });
+  apply();
+})();
 </script>
 </body>
 </html>
