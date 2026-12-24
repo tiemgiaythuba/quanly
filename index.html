@@ -192,7 +192,7 @@
     .feedback-image-preview-item img { display:block; width:100%; height:100%; object-fit:cover; }
     .feedback-image-remove { position:absolute; top:4px; right:4px; width:24px; height:24px; display:grid; place-items:center; border:1px solid rgba(255,255,255,.8); border-radius:50%; background:rgba(51,43,36,.78); color:#fff; font-family:inherit; font-size:16px; font-weight:600; line-height:1; cursor:pointer; }
     .feedback-image-remove:hover { background:#8D3547; }
-    .feedback-consent-hint { font-size:11px; line-height:1.45; color:var(--muted); }
+    .feedback-consent-hint { font-size:12px; line-height:1.45; color:var(--muted); }
 
     /* Cards & Lists */
     .card {
@@ -218,15 +218,15 @@
     .admin-sortable-card { transition: opacity .12s ease, box-shadow .12s ease, transform .12s ease; }
     .admin-sortable-card.is-pointer-dragging { opacity:.5; box-shadow:0 0 0 2px var(--accent), var(--shadow); }
     .admin-sortable-card.is-drop-target { box-shadow:0 -3px 0 var(--accent); }
-    .admin-sort-hint { margin:7px 0 9px; color:var(--muted); font-size:11.5px; }
-    .ai-usage-summary { margin-top:9px; padding:9px 10px; border-radius:10px; background:var(--surface); border:1px solid var(--border); color:var(--muted); font-size:11.5px; line-height:1.45; }
+    .admin-sort-hint { margin:7px 0 9px; color:var(--muted); font-size:12px; }
+    .ai-usage-summary { margin-top:9px; padding:9px 10px; border-radius:10px; background:var(--surface); border:1px solid var(--border); color:var(--muted); font-size:12px; line-height:1.45; }
 
     .badge {
       display: inline-flex;
       align-items: center;
       padding: 3px 9px;
       border-radius: 999px;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 600;
       white-space: nowrap;
     }
@@ -258,10 +258,10 @@
     .month-summary-title { color:var(--primary); font-family:'Lora',serif; font-size:14px; font-weight:700; }
     .month-summary-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
     .month-summary-item { min-width:0; padding:8px 10px; border:1px solid rgba(221,214,202,.8); border-radius:10px; background:rgba(255,255,255,.62); }
-    .month-summary-label { display:block; color:var(--muted); font-size:10.8px; line-height:1.3; }
+    .month-summary-label { display:block; color:var(--muted); font-size:12px; line-height:1.3; }
     .month-summary-value { display:block; margin-top:3px; color:var(--primary); font-size:15px; line-height:1.25; font-weight:700; font-variant-numeric:tabular-nums; }
-    .month-summary-foot { margin:8px 1px 0; color:var(--muted); font-size:10.8px; line-height:1.4; }
-    .stats-scope-label { margin:0 2px 6px; color:var(--muted); font-size:11px; }
+    .month-summary-foot { margin:8px 1px 0; color:var(--muted); font-size:12px; line-height:1.4; }
+    .stats-scope-label { margin:0 2px 6px; color:var(--muted); font-size:12px; }
     @media (min-width: 640px) {
       .stats-bar { grid-template-columns: repeat(4, 1fr); }
     }
@@ -272,9 +272,9 @@
       border-radius: 12px;
       padding: 10px 12px;
     }
-    .stat-label { font-size: 11px; color: var(--muted); }
+    .stat-label { font-size: 12px; color: var(--muted); }
     .stat-val { font-size: 14.5px; font-weight: 700; color: var(--primary); margin-top: 2px; font-variant-numeric: tabular-nums; }
-    .stat-sub { font-size: 10.8px; color: var(--muted); margin-top: 3px; line-height: 1.3; }
+    .stat-sub { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.3; }
 
     /* Minimalist Top Selling Products */
     .top-products-card {
@@ -313,14 +313,14 @@
     }
     .top-rank-num {
       font-variant-numeric: tabular-nums;
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 600;
       color: var(--muted);
       min-width: 20px;
       display: inline-block;
     }
     .top-stock-note {
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 500;
       color: var(--muted);
       margin-left: 6px;
@@ -336,7 +336,7 @@
       font-variant-numeric: tabular-nums;
     }
     .top-order-cnt {
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 400;
       color: var(--muted);
     }
@@ -429,7 +429,7 @@
       border-radius: 7px;
       padding: 3px 8px;
       font-family: inherit;
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       text-decoration: none;
@@ -495,22 +495,22 @@
       font-variant-numeric: tabular-nums;
     }
     .order-mix-sub {
-      font-size: 11.5px;
+      font-size: 12px;
       color: var(--muted);
       margin-top: 2px;
       padding-left: 10px;
     }
     .order-lot-control { grid-column:1 / -1; display:grid; gap:5px; width:100%; min-width:0; margin-top:1px; padding:7px 8px; border:1px solid #E8E0D4; border-radius:9px; background:#FBF9F5; }
     .order-lot-control-head { display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0; }
-    .order-lot-control-state { min-width:0; color:var(--primary); font-size:11.5px; font-weight:700; line-height:1.35; overflow-wrap:anywhere; }
+    .order-lot-control-state { min-width:0; color:var(--primary); font-size:12px; font-weight:700; line-height:1.35; overflow-wrap:anywhere; }
     .order-lot-control-actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; min-width:0; }
     .order-lot-control-actions.has-2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
     .order-lot-control.is-waiting { background:#FFF9F0; border-color:#E9D2B3; }
     .order-lot-control.is-waiting .order-lot-control-state { color:#8A541C; }
     .order-lot-control.is-assigned { background:#F4F8F3; border-color:#C8D8C6; }
     .order-lot-control.is-assigned .order-lot-control-state { color:#2E5A36; }
-    .order-lot-control-actions .mini-pill-btn { width:100%; min-width:0; min-height:34px; padding:5px 6px; display:flex; align-items:center; justify-content:center; font-size:11px; line-height:1.25; text-align:center; white-space:normal; overflow-wrap:anywhere; }
-    @media (max-width:520px) { .order-lot-control { padding:7px; } .order-lot-control-actions { gap:5px; } .order-lot-control-actions .mini-pill-btn { min-height:36px; padding:5px 4px; font-size:10.8px; } }
+    .order-lot-control-actions .mini-pill-btn { width:100%; min-width:0; min-height:34px; padding:5px 6px; display:flex; align-items:center; justify-content:center; font-size:12px; line-height:1.25; text-align:center; white-space:normal; overflow-wrap:anywhere; }
+    @media (max-width:520px) { .order-lot-control { padding:7px; } .order-lot-control-actions { gap:5px; } .order-lot-control-actions .mini-pill-btn { min-height:36px; padding:5px 4px; font-size:12px; } }
 
     /* Tracking Input + Auto-Carrier Button */
     .tracking-row {
@@ -888,7 +888,7 @@
     .item-action-grid .btn {
       width: 100%;
       padding: 7px 6px;
-      font-size: 11.8px;
+      font-size: 12px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -928,7 +928,7 @@
       display:flex;
       align-items:center;
       justify-content:center;
-      font-size:11.8px;
+      font-size:12px;
       line-height:1.25;
       text-align:center;
       white-space:normal;
@@ -969,12 +969,12 @@
     /* Product image picker */
     .product-image-toolbar { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:5px; }
     .product-image-picker-btn { min-height:36px; }
-    .product-image-count { color:var(--muted); font-size:11.5px; font-variant-numeric:tabular-nums; }
+    .product-image-count { color:var(--muted); font-size:12px; font-variant-numeric:tabular-nums; }
     .product-image-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(88px,1fr)); gap:8px; margin-top:9px; }
     .product-image-tile { min-width:0; overflow:hidden; border:1px solid var(--border); border-radius:10px; background:var(--surface); }
     .product-image-preview { display:block; width:100%; aspect-ratio:1; object-fit:cover; background:#EAE2D5; }
     .product-image-tile-footer { display:flex; align-items:center; justify-content:space-between; gap:4px; padding:4px 5px; }
-    .product-image-tile-label { min-width:0; color:var(--muted); font-size:10px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .product-image-tile-label { min-width:0; color:var(--muted); font-size:12px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .product-image-remove { flex:0 0 auto; min-width:25px; min-height:25px; padding:2px 6px; border:1px solid #E8CBC5; border-radius:7px; background:#FBECE9; color:var(--danger); font-family:inherit; font-size:13px; font-weight:700; line-height:1; cursor:pointer; }
     .product-image-remove:disabled { opacity:.5; cursor:not-allowed; }
 
@@ -1086,7 +1086,7 @@
 
     @media (max-width: 600px) {
       .grid-2, .grid-3 { grid-template-columns: 1fr; }
-      .tab-btn { font-size: 11px; padding: 8px 2px; }
+      .tab-btn { font-size: 12px; padding: 8px 2px; }
       .topbar { min-height:58px; }
       .tabs { top:58px; gap:4px; padding:6px; margin:0 -2px 12px; background:rgba(251,249,245,.97); border:1px solid var(--border); border-radius:13px; backdrop-filter:blur(10px); }
       .tab-btn { min-height:40px; border-radius:9px; }
@@ -1098,7 +1098,7 @@
       .search-filter-bar > .btn { width:100%; }
       .order-status-row { grid-template-columns:1fr; gap:4px; }
       .cust-info-row { gap:6px; }
-      .mini-pill-btn { padding:5px 7px; font-size:11px; }
+      .mini-pill-btn { padding:5px 7px; font-size:12px; }
     }
 
     /* Restrained editorial admin theme: warm paper, quiet surfaces, clear actions */
@@ -1198,7 +1198,7 @@
     .product-pack-toggle { display:flex; align-items:flex-start; gap:9px; padding:10px 11px; border:1px solid var(--border); border-radius:11px; background:#fff; cursor:pointer; }
     .product-pack-toggle input { width:17px; height:17px; flex:none; margin:2px 0 0; accent-color:var(--primary); }
     .product-pack-toggle strong { display:block; color:var(--primary); font-size:12.5px; }
-    .product-pack-toggle small { display:block; margin-top:2px; color:var(--muted); font-size:11.5px; line-height:1.4; }
+    .product-pack-toggle small { display:block; margin-top:2px; color:var(--muted); font-size:12px; line-height:1.4; }
     .pill {
       background: #fff;
       border-color: var(--border);
@@ -1237,7 +1237,7 @@
     .order-status-row { grid-template-columns:minmax(112px,.82fr) minmax(0,1.18fr); gap:8px; }
     .order-status-row > .select, .order-status-row > .tg-select { min-width:0; }
     .order-main-actions { min-width:0; }
-    .order-main-actions > .btn { min-width:0; min-height:38px; padding:7px 8px; font-size:11.8px; white-space:nowrap; }
+    .order-main-actions > .btn { min-width:0; min-height:38px; padding:7px 8px; font-size:12px; white-space:nowrap; }
     .track-lookup-btn { background:#F7F5F0; color:var(--primary); border:1px solid var(--border); box-shadow:none; }
     .track-lookup-btn:hover:not(:disabled) { background:#F0ECE4; border-color:#D8CFC1; }
     .track-lookup-btn:disabled { background:#F7F5F0; color:var(--muted); border-color:var(--border); }
@@ -1263,7 +1263,7 @@
     .admin-notes-dock { position:fixed; left:max(18px, calc((100vw - 920px)/2 + 18px)); bottom:max(20px, env(safe-area-inset-bottom)); z-index:45; width:58px; height:58px; pointer-events:none; }
     .admin-notes-fab { position:relative; pointer-events:auto; }
     .admin-notes-fab svg { transform:none !important; }
-    .admin-notes-badge { position:absolute; top:-4px; right:-4px; min-width:19px; height:19px; padding:0 4px; display:none; place-items:center; border:2px solid #fff; border-radius:999px; background:var(--danger); color:#fff; font-size:10px; font-weight:700; line-height:1; box-shadow:0 2px 6px rgba(46,41,35,.2); }
+    .admin-notes-badge { position:absolute; top:-4px; right:-4px; min-width:19px; height:19px; padding:0 4px; display:none; place-items:center; border:2px solid #fff; border-radius:999px; background:var(--danger); color:#fff; font-size:12px; font-weight:700; line-height:1; box-shadow:0 2px 6px rgba(46,41,35,.2); }
     .admin-notes-panel { position:absolute; left:0; bottom:calc(100% + 10px); width:min(370px, calc(100vw - 32px)); max-height:min(72vh, 650px); display:flex; flex-direction:column; overflow:hidden; border:1px solid rgba(255,255,255,.95); border-radius:16px; background:rgba(250,249,246,.97); box-shadow:0 12px 32px rgba(46,41,35,.18), inset 0 1px 0 #fff; -webkit-backdrop-filter:blur(18px) saturate(1.2); backdrop-filter:blur(18px) saturate(1.2); opacity:0; visibility:hidden; pointer-events:none; transform:translateY(10px) scale(.98); transform-origin:bottom left; transition:opacity .18s ease, transform .22s ease, visibility .18s; }
     .admin-notes-dock.open .admin-notes-panel { opacity:1; visibility:visible; pointer-events:auto; transform:translateY(0) scale(1); }
     .admin-notes-panel-head { flex:none; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:12px 13px 9px; border-bottom:1px solid var(--border); }
@@ -1281,12 +1281,12 @@
     .admin-note-item.overdue { border-color:#E7B7A8; background:#FFF8F5; }
     .admin-note-item.done { opacity:.72; }
     .admin-note-text { white-space:pre-wrap; overflow-wrap:anywhere; color:var(--text); font-size:12px; line-height:1.45; }
-    .admin-note-meta { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:5px; color:var(--muted); font-size:10.8px; }
+    .admin-note-meta { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:5px; color:var(--muted); font-size:12px; }
     .admin-note-meta .overdue-label { color:var(--danger); font-weight:700; }
     .admin-note-actions { display:flex; flex-wrap:wrap; gap:5px; margin-top:7px; }
-    .admin-note-actions .mini-pill-btn { font-size:10.8px; }
+    .admin-note-actions .mini-pill-btn { font-size:12px; }
     .admin-note-item.sync-pending { border-style:dashed; opacity:.82; }
-    .admin-note-sync-status { margin:9px 12px 0; padding:7px 9px; border:1px solid #E7D7B7; border-radius:9px; background:#FBF6EA; color:var(--primary); font-size:11px; font-weight:600; }
+    .admin-note-sync-status { margin:9px 12px 0; padding:7px 9px; border:1px solid #E7D7B7; border-radius:9px; background:#FBF6EA; color:var(--primary); font-size:12px; font-weight:600; }
     .admin-note-sync-status[hidden] { display:none; }
     .admin-note-error-layer { position:fixed; inset:0; z-index:10000; display:grid; place-items:start center; overflow-y:auto; padding:clamp(14px,5vh,42px) 14px 24px; background:rgba(24,20,17,.52); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px); }
     .admin-note-error-layer[hidden] { display:none; }
@@ -1313,7 +1313,7 @@
       .order-filter-select { min-width:160px; }
       .order-status-row { grid-template-columns:minmax(110px,.8fr) minmax(0,1.2fr); gap:6px; }
       .order-main-actions { grid-template-columns:minmax(0,1fr) 36px; gap:5px; }
-      .order-main-actions > .btn { padding-inline:5px; font-size:10.8px; }
+      .order-main-actions > .btn { padding-inline:5px; font-size:12px; }
       .order-more-btn { min-height:38px; }
       .admin-nav-dock { right:16px; bottom:max(16px, env(safe-area-inset-bottom)); }
       .admin-notes-dock { left:16px; bottom:max(16px, env(safe-area-inset-bottom)); }
@@ -1354,13 +1354,13 @@
       min-height:32px;
       padding:6px 9px;
       border-radius:999px;
-      font-size:11.5px;
+      font-size:12px;
       white-space:nowrap;
     }
     .order-deposit-summary {
       margin-top:2px;
       color:var(--muted);
-      font-size:11.8px;
+      font-size:12px;
       line-height:1.35;
       white-space:normal;
       overflow-wrap:anywhere;
@@ -1370,7 +1370,7 @@
       .card-top > div:first-child { width:auto; }
       .card-top > div:last-child { width:auto; max-width:48%; justify-content:flex-end !important; }
       .order-payment-actions { display:flex; gap:5px; }
-      .order-payment-actions .btn { min-height:32px; padding-inline:8px; font-size:11px; }
+      .order-payment-actions .btn { min-height:32px; padding-inline:8px; font-size:12px; }
       .order-status-row { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:6px; }
       .order-action-grid.has-3 > .btn:first-child { grid-column:1 / -1; }
     }
@@ -1435,7 +1435,7 @@
     .feedback-form { width:100%; min-width:0; }
     .feedback-form label { overflow-wrap:anywhere; }
     .feedback-admin-card.is-hidden { opacity:.72; }
-    .feedback-admin-meta { display:flex; flex-wrap:wrap; gap:5px 10px; color:var(--muted); font-size:11.5px; margin-top:5px; }
+    .feedback-admin-meta { display:flex; flex-wrap:wrap; gap:5px 10px; color:var(--muted); font-size:12px; margin-top:5px; }
     .feedback-admin-actions { display:flex; flex-wrap:wrap; gap:6px; margin-top:9px; }
 
     /* Các phần giao diện bổ sung: tin cậy thiết bị, thống kê gọn, nhắc việc và toast. */
@@ -1443,13 +1443,13 @@
     .admin-trust-option input { width:16px; height:16px; margin:2px 0 0; flex:0 0 16px; accent-color:var(--accent); }
     .admin-trust-option strong,.admin-trust-option small { display:block; }
     .admin-trust-option strong { color:var(--primary); font-size:12px; }
-    .admin-trust-option small { margin-top:2px; color:var(--muted); font-size:10.8px; line-height:1.4; }
-    .admin-notes-todo-badge { position:absolute; top:-4px; left:-4px; min-width:19px; height:19px; padding:0 4px; display:none; place-items:center; border:2px solid #fff; border-radius:999px; background:#527D78; color:#fff; font-size:10px; font-weight:700; line-height:1; box-shadow:0 2px 6px rgba(46,41,35,.2); }
+    .admin-trust-option small { margin-top:2px; color:var(--muted); font-size:12px; line-height:1.4; }
+    .admin-notes-todo-badge { position:absolute; top:-4px; left:-4px; min-width:19px; height:19px; padding:0 4px; display:none; place-items:center; border:2px solid #fff; border-radius:999px; background:#527D78; color:#fff; font-size:12px; font-weight:700; line-height:1; box-shadow:0 2px 6px rgba(46,41,35,.2); }
     .month-summary-heading { display:flex; align-items:baseline; gap:9px; min-width:0; }
     .month-summary-head,.stats-collapse-head { display:flex; align-items:center; justify-content:space-between; gap:10px; }
     .stats-collapse-head { margin:0 0 6px; padding-right:14px; }
     .stats-collapse-head .stats-scope-label { margin:0; min-width:0; }
-    .stats-collapse-toggle { flex:0 0 auto; border:1px solid var(--border); border-radius:999px; background:#fff; color:var(--primary); padding:5px 10px; font-family:inherit; font-size:11px; font-weight:600; line-height:1.25; cursor:pointer; }
+    .stats-collapse-toggle { flex:0 0 auto; border:1px solid var(--border); border-radius:999px; background:#fff; color:var(--primary); padding:5px 10px; font-family:inherit; font-size:12px; font-weight:600; line-height:1.25; cursor:pointer; }
     .stats-collapse-toggle:hover { background:#F0ECE4; }
     .month-summary-card.collapsed .month-summary-grid,.order-stats-section.collapsed #orderStatsContent { display:none; }
     .order-stats-section { margin:0 0 10px; }
@@ -1461,34 +1461,34 @@
     .warehouse-stock-summary-head { margin-bottom:7px; color:var(--primary); font-size:12px; font-weight:700; }
     .warehouse-stock-summary-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
     .warehouse-stock-summary-group { min-width:0; padding:7px 9px; border:1px solid rgba(221,214,202,.8); border-radius:9px; background:rgba(255,255,255,.72); }
-    .warehouse-stock-summary-title { display:block; margin-bottom:3px; color:var(--muted); font-size:10.8px; line-height:1.3; }
+    .warehouse-stock-summary-title { display:block; margin-bottom:3px; color:var(--muted); font-size:12px; line-height:1.3; }
     .warehouse-stock-summary-list { display:grid; }
     .warehouse-stock-summary-item { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; min-width:0; padding:4px 0; border-top:1px dashed #E8E0D4; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
     .warehouse-stock-summary-item:active { cursor:grabbing; }
     .warehouse-stock-summary-item.is-dragging { position:relative; z-index:1; opacity:.55; background:rgba(255,255,255,.85); }
     .warehouse-stock-summary-item.is-drop-target { box-shadow:0 -2px 0 var(--accent); }
-    .warehouse-stock-summary-name { min-width:0; color:var(--text); font-size:11.2px; line-height:1.35; overflow-wrap:anywhere; }
-    .warehouse-stock-summary-name-btn { display:block; width:auto; padding:0; border:0; background:transparent; color:var(--text); font-family:inherit; font-size:11.2px; line-height:1.35; text-align:left; cursor:grab; }
+    .warehouse-stock-summary-name { min-width:0; color:var(--text); font-size:12px; line-height:1.35; overflow-wrap:anywhere; }
+    .warehouse-stock-summary-name-btn { display:block; width:auto; padding:0; border:0; background:transparent; color:var(--text); font-family:inherit; font-size:12px; line-height:1.35; text-align:left; cursor:grab; }
     .warehouse-stock-summary-name-btn:hover { color:var(--primary); text-decoration:underline; text-underline-offset:2px; }
     .warehouse-stock-summary-name-btn:active { cursor:grabbing; }
     .warehouse-stock-summary-qty { flex:none; color:var(--primary); font-size:12px; font-weight:700; line-height:1.35; text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
     .warehouse-stock-summary-qty.is-empty { color:var(--muted); font-weight:500; }
-    .warehouse-stock-summary-empty { padding:4px 0; border-top:1px dashed #E8E0D4; color:var(--muted); font-size:11px; }
+    .warehouse-stock-summary-empty { padding:4px 0; border-top:1px dashed #E8E0D4; color:var(--muted); font-size:12px; }
     @media(max-width:520px) { .warehouse-stock-summary { padding:8px; } .warehouse-stock-summary-grid { grid-template-columns:1fr; gap:5px; } .warehouse-stock-summary-group { padding:6px 8px; } }
     .product-info-heading { display:block; margin-bottom:6px; color:var(--primary); font-size:12px; line-height:1.3; font-weight:700; letter-spacing:.01em; }
     .product-preorder-line { padding:8px 10px; border-color:#EEE7DC; background:#FCFBF8; }
-    .product-preorder-line .product-info-heading { margin-bottom:4px; color:var(--muted); font-size:11.5px; }
+    .product-preorder-line .product-info-heading { margin-bottom:4px; color:var(--muted); font-size:12px; }
     .product-preorder-line > .product-stock-note { margin-top:5px; padding-top:5px; border-top:1px solid #EFEAE2; }
     .product-stock-row,.product-price-row { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; min-width:0; line-height:1.45; }
     .product-stock-row + .product-stock-row,.product-price-row + .product-price-row { margin-top:4px; }
     .product-stock-label,.product-price-label { color:var(--muted); font-size:12.5px; line-height:1.4; }
     .product-stock-value,.product-price-value { min-width:0; color:var(--primary); font-size:13.5px; font-weight:750; text-align:right; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
-    .product-stock-note { display:block; margin-top:4px; color:var(--muted); font-size:11.2px; line-height:1.4; overflow-wrap:anywhere; }
+    .product-stock-note { display:block; margin-top:4px; color:var(--muted); font-size:12px; line-height:1.4; overflow-wrap:anywhere; }
     .product-lot-table { display:grid; grid-template-columns:minmax(80px,1.25fr) repeat(3,minmax(0,1fr)); gap:2px 7px; align-items:center; margin-top:3px; }
     .product-lot-table > span,.product-lot-table > strong { min-width:0; padding:3px 2px; font-size:12.5px; line-height:1.35; }
     .product-lot-table > span { color:var(--muted); }
     .product-lot-table > strong { color:var(--primary); text-align:right; font-size:13.5px; font-weight:750; font-variant-numeric:tabular-nums; }
-    .product-lot-table > .product-lot-table-head { color:var(--muted); font-size:11px; font-weight:700; }
+    .product-lot-table > .product-lot-table-head { color:var(--muted); font-size:12px; font-weight:700; }
     .product-lot-card { min-width:0; padding:7px; border:1px solid rgba(221,214,202,.85); border-radius:9px; background:#fff; }
     .product-lot-name { display:block; margin-bottom:4px; color:var(--primary); font-size:14px; font-weight:750; }
     .product-lot-row { display:flex; justify-content:space-between; align-items:flex-start; gap:5px; min-width:0; line-height:1.35; }
@@ -1497,13 +1497,13 @@
     .product-lot-row strong { color:var(--text); font-size:13.5px; font-weight:700; text-align:right; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
     .product-reserve-note { display:grid; gap:3px; margin-top:8px; padding:8px 9px; border-left:3px solid #B58A58; border-radius:7px; background:#FDF6EC; color:#715334; font-size:12px; line-height:1.4; overflow-wrap:anywhere; }
     .product-reserve-note strong { color:#6D4825; font-size:12.5px; font-weight:700; }
-    .product-reserve-note span { color:#806A52; font-size:11.5px; }
+    .product-reserve-note span { color:#806A52; font-size:12px; }
     .product-preorder-line { min-width:0; line-height:1.4; overflow-wrap:anywhere; }
-    .product-preorder-link { display:inline-flex; align-items:center; max-width:100%; min-height:28px; padding:3px 0; border:0; border-radius:0; background:transparent; color:var(--primary); font-size:11.8px; font-weight:600; line-height:1.35; text-align:left; cursor:pointer; }
+    .product-preorder-link { display:inline-flex; align-items:center; max-width:100%; min-height:28px; padding:3px 0; border:0; border-radius:0; background:transparent; color:var(--primary); font-size:12px; font-weight:600; line-height:1.35; text-align:left; cursor:pointer; }
     .product-preorder-link:hover { color:#8A541C; text-decoration:underline; }
     .product-preorder-order-row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:7px; width:100%; margin:0; padding:5px 0; border-top:1px solid #EFEAE2; }
     .product-preorder-line .product-preorder-order-row:first-of-type { border-top:0; }
-    .product-preorder-check { display:inline-flex; align-items:center; justify-content:center; gap:5px; min-height:26px; padding:3px 8px; border:1px solid #E4DDD1; border-radius:999px; background:#fff; color:var(--muted); font-family:inherit; font-size:10.5px; font-weight:600; line-height:1.2; white-space:nowrap; cursor:pointer; transition:background .15s,border-color .15s,color .15s; }
+    .product-preorder-check { display:inline-flex; align-items:center; justify-content:center; gap:5px; min-height:26px; padding:3px 8px; border:1px solid #E4DDD1; border-radius:999px; background:#fff; color:var(--muted); font-family:inherit; font-size:12px; font-weight:600; line-height:1.2; white-space:nowrap; cursor:pointer; transition:background .15s,border-color .15s,color .15s; }
     .product-preorder-check:hover { border-color:#CFC3B0; background:#F7F4EE; }
     .product-preorder-check.done { border-color:#D5E2D2; background:#F4F8F3; color:#2E5A36; }
     .product-preorder-check.done:hover { border-color:#AFC7AA; background:#EAF2E8; }
@@ -1513,12 +1513,12 @@
     .product-preorder-note-link:hover { color:var(--primary); text-decoration-color:currentColor; }
     .order-deeplink-highlight { outline:3px solid #C58A43; outline-offset:2px; transition:outline-color .3s ease; }
     .product-specs-panel .product-specs-text { color:var(--text); font-size:12.5px; line-height:1.5; white-space:pre-line; overflow-wrap:anywhere; }
-    @media (max-width:380px) { .product-lot-table { grid-template-columns:minmax(65px,1.2fr) repeat(3,minmax(0,1fr)); gap:1px 3px; } .product-lot-table > span,.product-lot-table > strong { font-size:11px; padding:3px 1px; } .product-lot-table > .product-lot-table-head { font-size:9.5px; } }
+    @media (max-width:380px) { .product-lot-table { grid-template-columns:minmax(65px,1.2fr) repeat(3,minmax(0,1fr)); gap:1px 3px; } .product-lot-table > span,.product-lot-table > strong { font-size:12px; padding:3px 1px; } .product-lot-table > .product-lot-table-head { font-size:12px; } }
     .admin-reminders-layer { position:fixed; inset:0; z-index:11000; display:grid; place-items:center; padding:18px; overflow-y:auto; background:rgba(39,33,27,.42); -webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px); }
     .admin-reminders-layer[hidden] { display:none; }
     .admin-reminders-card { width:min(100%,520px); max-height:min(84vh,760px); overflow:auto; padding:20px; border:1px solid rgba(255,255,255,.85); border-radius:20px; background:#FCFBF8; box-shadow:0 22px 64px rgba(35,29,23,.24); outline:none; }
     .admin-reminders-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
-    .admin-reminders-kicker { display:block; margin-bottom:3px; color:var(--accent); font-size:10px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+    .admin-reminders-kicker { display:block; margin-bottom:3px; color:var(--accent); font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
     .admin-reminders-head h2 { color:var(--primary); font:600 20px/1.25 'Lora',serif; }
     .admin-reminders-summary { margin:8px 0 14px; color:var(--muted); font-size:12px; }
     .admin-reminders-list { display:grid; gap:8px; }
@@ -1526,55 +1526,55 @@
     .admin-reminder-item:hover { border-color:#C9BDAE; background:#FAF7F2; }
     .admin-reminder-copy { min-width:0; }
     .admin-reminder-title { display:block; font-size:12.5px; font-weight:650; line-height:1.4; overflow-wrap:anywhere; }
-    .admin-reminder-meta { display:block; margin-top:3px; color:var(--muted); font-size:10.8px; }
-    .admin-reminder-count { flex:0 0 auto; min-width:25px; height:25px; display:grid; place-items:center; border-radius:999px; background:#F5E8D6; color:#8B5B2D; font-size:11px; font-weight:700; }
+    .admin-reminder-meta { display:block; margin-top:3px; color:var(--muted); font-size:12px; }
+    .admin-reminder-count { flex:0 0 auto; min-width:25px; height:25px; display:grid; place-items:center; border-radius:999px; background:#F5E8D6; color:#8B5B2D; font-size:12px; font-weight:700; }
     .admin-reminder-item.note-item .admin-reminder-count { background:#E7EFED; color:#426D67; }
     .admin-reminders-actions { display:flex; justify-content:flex-end; margin-top:15px; }
     .packing-page-head { margin:0 0 12px; }
     .packing-page-head h2 { color:var(--primary); font:600 19px/1.25 'Lora',serif; }
-    .packing-page-head p { margin-top:4px; color:var(--muted); font-size:11.8px; line-height:1.45; }
+    .packing-page-head p { margin-top:4px; color:var(--muted); font-size:12px; line-height:1.45; }
     .packing-panel { padding:12px; border:1px solid var(--border); border-radius:13px; background:var(--card); margin-bottom:10px; }
     .packing-panel-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
     .packing-panel-title { color:var(--primary); font-size:13px; font-weight:700; }
-    .packing-panel-meta { color:var(--muted); font-size:11px; font-variant-numeric:tabular-nums; }
+    .packing-panel-meta { color:var(--muted); font-size:12px; font-variant-numeric:tabular-nums; }
     .packing-order-select-list { display:grid; gap:6px; }
     .packing-select-row { display:grid; grid-template-columns:20px minmax(0,1fr) auto; align-items:center; gap:8px; min-width:0; padding:8px 9px; border:1px solid var(--border); border-radius:10px; background:#FBFAF7; cursor:pointer; }
     .packing-select-row:has(input:checked) { border-color:#AAB79F; background:#F3F6F0; }
     .packing-select-row input,.packing-check-input { width:17px; height:17px; margin:0; accent-color:var(--accent); }
     .packing-select-copy { min-width:0; }
     .packing-select-title { display:block; font-size:12.3px; font-weight:650; line-height:1.35; overflow-wrap:anywhere; }
-    .packing-select-meta { display:block; margin-top:2px; color:var(--muted); font-size:10.8px; line-height:1.35; overflow-wrap:anywhere; }
-    .packing-select-id { color:var(--primary); font-size:11px; font-weight:700; white-space:nowrap; }
+    .packing-select-meta { display:block; margin-top:2px; color:var(--muted); font-size:12px; line-height:1.35; overflow-wrap:anywhere; }
+    .packing-select-id { color:var(--primary); font-size:12px; font-weight:700; white-space:nowrap; }
     .packing-create-row { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:9px; }
-    .packing-muted-note { color:var(--muted); font-size:10.8px; line-height:1.4; }
+    .packing-muted-note { color:var(--muted); font-size:12px; line-height:1.4; }
     .packing-empty { padding:13px 10px; border:1px dashed var(--border); border-radius:10px; color:var(--muted); background:#FBFAF7; font-size:12px; line-height:1.45; text-align:center; }
     .packing-session-bar { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; padding:9px 11px; border:1px solid #D7DFD0; border-radius:11px; background:#F4F7F1; }
     .packing-session-copy { min-width:0; }
     .packing-session-copy strong { display:block; color:var(--primary); font-size:12.5px; }
-    .packing-session-copy span { display:block; margin-top:2px; color:var(--muted); font-size:10.8px; line-height:1.4; }
+    .packing-session-copy span { display:block; margin-top:2px; color:var(--muted); font-size:12px; line-height:1.4; }
     .packing-summary-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:7px; }
     .packing-product-card { min-width:0; padding:9px 10px; border:1px solid var(--border); border-radius:10px; background:#FBFAF7; }
     .packing-product-name { display:block; margin-bottom:5px; color:var(--primary); font-size:12.8px; font-weight:700; line-height:1.35; overflow-wrap:anywhere; }
     .packing-pick-row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:2px 8px; padding:5px 0; border-top:1px solid #EEE8DE; }
-    .packing-pick-label { min-width:0; color:var(--text); font-size:11.8px; font-weight:550; line-height:1.35; }
+    .packing-pick-label { min-width:0; color:var(--text); font-size:12px; font-weight:550; line-height:1.35; }
     .packing-pick-qty { color:var(--primary); font-size:12.5px; font-weight:700; white-space:nowrap; font-variant-numeric:tabular-nums; }
-    .packing-pick-progress { grid-column:1/-1; color:var(--muted); font-size:10.5px; line-height:1.3; font-variant-numeric:tabular-nums; }
-    .packing-equivalent { margin-top:5px; padding-top:5px; border-top:1px dashed var(--border); color:var(--muted); font-size:10.5px; line-height:1.35; }
+    .packing-pick-progress { grid-column:1/-1; color:var(--muted); font-size:12px; line-height:1.3; font-variant-numeric:tabular-nums; }
+    .packing-equivalent { margin-top:5px; padding-top:5px; border-top:1px dashed var(--border); color:var(--muted); font-size:12px; line-height:1.35; }
     .packing-order-list { display:grid; gap:8px; }
     .packing-order-card { min-width:0; padding:11px; border:1px solid var(--border); border-radius:12px; background:var(--card); }
     .packing-order-head { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; margin-bottom:7px; }
     .packing-order-title { min-width:0; }
     .packing-order-title strong { display:block; color:var(--primary); font-size:12.8px; line-height:1.35; overflow-wrap:anywhere; }
-    .packing-order-title span { display:block; margin-top:2px; color:var(--muted); font-size:10.8px; line-height:1.4; overflow-wrap:anywhere; }
+    .packing-order-title span { display:block; margin-top:2px; color:var(--muted); font-size:12px; line-height:1.4; overflow-wrap:anywhere; }
     .packing-status-lines { flex:0 0 auto; display:grid; gap:3px; text-align:right; }
-    .packing-status-lines span { color:var(--muted); font-size:10px; line-height:1.25; white-space:nowrap; }
-    .packing-status-lines strong { color:var(--primary); font-size:10.5px; font-weight:700; }
+    .packing-status-lines span { color:var(--muted); font-size:12px; line-height:1.25; white-space:nowrap; }
+    .packing-status-lines strong { color:var(--primary); font-size:12px; font-weight:700; }
     .packing-check-list { display:grid; gap:5px; }
     .packing-check-row { display:grid; grid-template-columns:18px minmax(0,1fr); align-items:start; gap:8px; padding:7px 8px; border:1px solid #EDE7DD; border-radius:9px; background:#FBFAF7; cursor:pointer; }
     .packing-check-row.checked { background:#F2F6EF; border-color:#D6E0D0; }
-    .packing-check-row span { color:var(--text); font-size:11.8px; line-height:1.4; }
+    .packing-check-row span { color:var(--text); font-size:12px; line-height:1.4; }
     .packing-check-row.checked span { color:#52624A; }
-    .packing-check-row small { display:block; margin-top:2px; color:var(--muted); font-size:10.5px; line-height:1.35; }
+    .packing-check-row small { display:block; margin-top:2px; color:var(--muted); font-size:12px; line-height:1.35; }
     .packing-order-foot { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:8px; padding-top:7px; border-top:1px dashed var(--border); }
     .packing-order-foot .packing-muted-note { min-width:0; }
     .packing-order-foot .btn { flex:0 0 auto; }
@@ -1585,13 +1585,28 @@
       .packing-select-id { grid-column:2; }
       .packing-session-bar { align-items:flex-start; }
       .packing-order-head { gap:6px; }
-      .packing-status-lines span { font-size:9.5px; }
+      .packing-status-lines span { font-size:12px; }
       .packing-order-foot { align-items:flex-start; flex-direction:column; }
       .packing-order-foot .btn { width:100%; }
     }
     .toast { position:fixed; left:50%; bottom:max(18px,env(safe-area-inset-bottom)); z-index:9000; width:max-content; min-width:min(180px,calc(100vw - 28px)); max-width:min(440px,calc(100vw - 28px)); padding:11px 15px; border:1px solid rgba(89,70,56,.16); border-left:4px solid var(--accent); border-radius:13px; background:rgba(252,251,248,.97); color:var(--text); box-shadow:0 10px 30px rgba(45,36,30,.16); font-size:12.5px; font-weight:550; line-height:1.45; text-align:left; white-space:normal; overflow-wrap:anywhere; word-break:normal; opacity:0; visibility:hidden; pointer-events:none; transform:translate(-50%,12px); transition:opacity .2s ease,transform .2s ease,visibility .2s; }
     .toast.show { opacity:1; visibility:visible; transform:translate(-50%,0); }
     @media (max-width:520px) { .admin-reminders-card { padding:16px; border-radius:16px; } .admin-reminders-head h2 { font-size:18px; } .admin-reminders-layer { padding:12px; } .stats-collapse-toggle { padding:5px 8px; } }
+      /* Nút thẻ đơn: mỗi hàng chia đều bề ngang, cùng chiều cao, thẳng hai mép. */
+    .order-controls-wrap .order-payment-actions,
+    .order-controls-wrap .order-action-grid,
+    .order-controls-wrap .order-action-grid.has-3 { display:grid; grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:6px; margin:0; }
+    .order-controls-wrap .order-status-row { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; align-items:stretch; }
+    .order-controls-wrap .btn,
+    .order-controls-wrap .order-action-grid.has-3 > .btn:first-child { grid-column:auto; width:100%; min-width:0; height:100%; min-height:40px; padding:6px 8px; border-radius:10px; font-size:12px; line-height:1.25; white-space:normal; }
+    .order-controls-wrap .select, .order-controls-wrap .tg-select-trigger { width:100%; min-height:40px; }
+    .order-controls-wrap .order-more-btn { height:100%; min-height:40px; }
+    .tracking-row { align-items:stretch; }
+    .tracking-row .input, .tracking-row .track-lookup-btn { min-height:40px; }
+    .consign-box { border-top:1px dashed var(--border); padding-top:6px; font-size:12.5px; }
+    .consign-row { display:flex; justify-content:space-between; gap:10px; padding:2px 0; }
+    .consign-log { color:var(--muted); font-size:12px; }
+
   </style>
 </head>
 <body>
@@ -1687,7 +1702,7 @@
       <!-- TAB 1: ĐƠN HÀNG -->
       <section id="tabOrders">
         <section class="month-summary-card" id="monthlySummaryCard" aria-labelledby="monthlySummaryTitle">
-          <div class="month-summary-head"><div class="month-summary-heading"><strong class="month-summary-title" id="monthlySummaryTitle">Tháng hiện tại</strong><span id="monthlySummaryMonth" style="font-size:11px;color:var(--muted);"></span></div><button type="button" class="stats-collapse-toggle" id="monthlySummaryToggle" aria-expanded="true" onclick="toggleOrderStatsSection('monthlySummaryCard','monthlySummaryStats')">Thu gọn</button></div>
+          <div class="month-summary-head"><div class="month-summary-heading"><strong class="month-summary-title" id="monthlySummaryTitle">Tháng hiện tại</strong><span id="monthlySummaryMonth" style="font-size:12px;color:var(--muted);"></span></div><button type="button" class="stats-collapse-toggle" id="monthlySummaryToggle" aria-expanded="true" onclick="toggleOrderStatsSection('monthlySummaryCard','monthlySummaryStats')">Thu gọn</button></div>
           <div class="month-summary-grid" id="monthlySummaryStats" aria-live="polite"></div>
         </section>
         <section class="order-stats-section" id="orderStatsSection" aria-label="Thống kê đơn hàng">
@@ -1792,7 +1807,7 @@
             </div>
             <div class="feedback-field-stack">
               <div class="form-group"><label for="feedbackCustomerInput">Tên tài khoản / tên hiển thị *</label><input id="feedbackCustomerInput" class="input" required maxlength="120" placeholder="VD: @minhthu" /></div>
-              <div class="form-group"><label for="feedbackPurchaseDateInput">Ngày mua</label><input id="feedbackPurchaseDateInput" class="input" type="date" /><label style="display:flex; align-items:center; gap:6px; margin-top:6px; font-size:11.5px; color:var(--muted);"><input type="checkbox" id="feedbackHideDateInput" /> Ẩn ngày mua khi đăng</label></div>
+              <div class="form-group"><label for="feedbackPurchaseDateInput">Ngày mua</label><input id="feedbackPurchaseDateInput" class="input" type="date" /><label style="display:flex; align-items:center; gap:6px; margin-top:6px; font-size:12px; color:var(--muted);"><input type="checkbox" id="feedbackHideDateInput" /> Ẩn ngày mua khi đăng</label></div>
               <div class="form-group"><label for="feedbackPaperInput">Loại giấy / sản phẩm nhập tay</label><input id="feedbackPaperInput" class="input" maxlength="180" placeholder="Dùng cho đơn ngoài web hoặc bổ sung" /></div>
             </div>
             <div class="form-group"><label>Chọn sản phẩm cần ghi nhận</label><div id="feedbackProductsPicker" style="display:flex; flex-direction:column; gap:6px; padding:9px; border:1px solid var(--border); border-radius:10px; background:var(--surface);"><span style="font-size:12px; color:var(--muted);">Chọn một đơn để xem sản phẩm.</span></div></div>
@@ -1806,10 +1821,10 @@
                 <button type="button" id="feedbackImagePickBtn" class="btn btn-soft btn-sm" onclick="document.getElementById('feedbackImageFile').click()">Chọn ảnh từ thiết bị</button>
                 <button type="button" id="feedbackImageClearBtn" class="btn btn-danger btn-sm" style="display:none;" onclick="clearFeedbackImage()">Xóa ảnh đã chọn</button>
               </div>
-              <span id="feedbackImageCount" style="font-size:11.5px; color:var(--muted);">Chưa chọn ảnh (tối đa 8 ảnh).</span>
+              <span id="feedbackImageCount" style="font-size:12px; color:var(--muted);">Chưa chọn ảnh (tối đa 8 ảnh).</span>
               <div id="feedbackImagePreviewList" class="feedback-image-preview-list" aria-label="Ảnh đánh giá đã chọn"></div>
-              <span id="feedbackImageStatus" style="font-size:11.5px; color:var(--accent);"></span>
-              <span style="font-size:11px; color:var(--muted);">Mỗi ảnh tối đa 8 MB; ảnh sẽ tải lên Google Drive khi chọn.</span>
+              <span id="feedbackImageStatus" style="font-size:12px; color:var(--accent);"></span>
+              <span style="font-size:12px; color:var(--muted);">Mỗi ảnh tối đa 8 MB; ảnh sẽ tải lên Google Drive khi chọn.</span>
             </div>
             <div style="display:flex; flex-direction:column; gap:4px;">
               <label style="display:flex; align-items:center; gap:7px; font-size:12px; color:var(--muted);"><input type="checkbox" id="feedbackConsentInput" /> Khách đồng ý đăng đánh giá</label>
@@ -2092,7 +2107,7 @@
           </div>
           <div id="aiTestResultBox" style="display:none; margin-top:10px; padding:10px; border-radius:10px; background:var(--surface); border:1px solid var(--border); font-size:12.5px;"></div>
           <div id="aiUsageSummary" class="ai-usage-summary" role="status">Đang tải thống kê các lượt chat gần đây…</div>
-          <div style="margin-top:5px;color:var(--muted);font-size:10.5px;line-height:1.4;">Thống kê dựa trên tối đa 500 lượt chat gần nhất; tỷ lệ thành công tính trên các lượt có thử gọi Gemini. Câu trả lời nội bộ và lượt bị chặn được tách riêng. Mặc định: tối đa 20 tin/phút mỗi phiên, 120 tin/phút toàn tiệm, 3.000 tin/ngày; Gemini tối đa 8 lượt/phút mỗi phiên, 60 lượt/phút toàn tiệm và 500 lượt/ngày. Script Properties tương ứng: CHAT_SESSION_PER_MINUTE, CHAT_GLOBAL_PER_MINUTE, CHAT_DAILY_REQUEST_LIMIT, AI_SESSION_PER_MINUTE, AI_GLOBAL_PER_MINUTE, AI_DAILY_CALL_LIMIT.</div>
+          <div style="margin-top:5px;color:var(--muted);font-size:12px;line-height:1.4;">Thống kê dựa trên tối đa 500 lượt chat gần nhất; tỷ lệ thành công tính trên các lượt có thử gọi Gemini. Câu trả lời nội bộ và lượt bị chặn được tách riêng. Mặc định: tối đa 20 tin/phút mỗi phiên, 120 tin/phút toàn tiệm, 3.000 tin/ngày; Gemini tối đa 8 lượt/phút mỗi phiên, 60 lượt/phút toàn tiệm và 500 lượt/ngày. Script Properties tương ứng: CHAT_SESSION_PER_MINUTE, CHAT_GLOBAL_PER_MINUTE, CHAT_DAILY_REQUEST_LIMIT, AI_SESSION_PER_MINUTE, AI_GLOBAL_PER_MINUTE, AI_DAILY_CALL_LIMIT.</div>
         </div>
       </section>
     </div>
@@ -2179,7 +2194,7 @@
             <option value="paper">Giấy / Bao thư (tồn kho theo tờ/bao; bán lẻ, có thể bật thêm bán theo gói)</option>
             <option value="item">Bộ kit / Sổ tay / Dụng cụ (Bán trực tiếp theo từng cái/bộ)</option>
           </select>
-          <div style="margin-top:3px; color:var(--muted); font-size:11.5px; line-height:1.4;">Mặc định là giấy/bao thư; chỉ đổi loại nếu đang thêm bộ kit, sổ tay hoặc dụng cụ.</div>
+          <div style="margin-top:3px; color:var(--muted); font-size:12px; line-height:1.4;">Mặc định là giấy/bao thư; chỉ đổi loại nếu đang thêm bộ kit, sổ tay hoặc dụng cụ.</div>
         </div>
 
         <div class="grid-2">
@@ -2273,9 +2288,9 @@
             <button type="button" class="btn btn-soft btn-sm product-image-picker-btn" id="chooseProductImagesBtn" onclick="document.getElementById('productImageFiles').click()">+ Chọn ảnh</button>
             <span id="productImageCount" class="product-image-count" aria-live="polite">0 / 10 ảnh</span>
           </div>
-          <div id="productImageHelper" style="margin-top:4px; color:var(--muted); font-size:11.5px; line-height:1.4;">Có thể chọn nhiều ảnh cùng lúc. Ảnh đầu tiên sẽ là ảnh chính; hãy chọn theo thứ tự hiển thị mong muốn.</div>
+          <div id="productImageHelper" style="margin-top:4px; color:var(--muted); font-size:12px; line-height:1.4;">Có thể chọn nhiều ảnh cùng lúc. Ảnh đầu tiên sẽ là ảnh chính; hãy chọn theo thứ tự hiển thị mong muốn.</div>
           <div id="productImagePreviews" class="product-image-grid"></div>
-          <span id="uploadStatus" role="status" aria-live="polite" style="display:block; margin-top:6px; font-size:11.5px; color:var(--accent);"></span>
+          <span id="uploadStatus" role="status" aria-live="polite" style="display:block; margin-top:6px; font-size:12px; color:var(--accent);"></span>
         </div>
 
         <button type="submit" class="btn btn-primary" id="saveProdBtn">Lưu sản phẩm</button>
@@ -2348,7 +2363,7 @@
           <div id="editOrderItemsList"></div>
 
           <div style="background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:8px; margin-top:6px;">
-            <div style="font-size:11.5px; font-weight:600; color:var(--muted); margin-bottom:5px;">+ Thêm sản phẩm từ kho vào đơn:</div>
+            <div style="font-size:12px; font-weight:600; color:var(--muted); margin-bottom:5px;">+ Thêm sản phẩm từ kho vào đơn:</div>
             <input type="text" id="editProdSearchInput" aria-label="Tìm nhanh sản phẩm" class="input" style="margin-bottom:6px;" placeholder="Gõ tên mẫu giấy để lọc nhanh..." oninput="filterEditProductSelect()" />
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <select id="editAddProdSelect" aria-label="Chọn sản phẩm từ kho" class="select" style="flex:2; min-width:140px;" onchange="updateEditAddModeOptions()"></select>
@@ -2359,7 +2374,7 @@
           </div>
 
           <div style="background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:8px; margin-top:6px;">
-            <div style="font-size:11.5px; font-weight:600; color:var(--muted); margin-bottom:5px;">+ Thêm mục tùy chỉnh ngoài kho (gói Mix riêng, phụ phí...):</div>
+            <div style="font-size:12px; font-weight:600; color:var(--muted); margin-bottom:5px;">+ Thêm mục tùy chỉnh ngoài kho (gói Mix riêng, phụ phí...):</div>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <input type="text" id="editCustomName" aria-label="Tên mục tùy chỉnh" class="input" style="flex:2; min-width:130px;" placeholder="Tên mục..." />
               <input type="number" id="editCustomPrice" aria-label="Đơn giá mục tùy chỉnh" min="0" class="input" style="flex:1; min-width:95px;" placeholder="Đơn giá" />
@@ -2432,7 +2447,7 @@
               <option value="COD">COD (thu hộ khi giao)</option>
             </select>
           </div>
-          <div id="editDepositSummary" style="font-size:11.5px;color:var(--muted);margin-top:5px;"></div>
+          <div id="editDepositSummary" style="font-size:12px;color:var(--muted);margin-top:5px;"></div>
         </div>
 
         <div class="form-group">
@@ -2571,18 +2586,18 @@
 
           <div style="background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:8px; margin-top:6px;">
             <div style="font-size:12px; font-weight:700; color:var(--primary);">Gói Mix A5 tự chọn · 65.000đ / 10 tờ</div>
-            <div style="font-size:11px; color:var(--muted);">Chọn 10 tờ từ giấy A5 đang có.</div>
+            <div style="font-size:12px; color:var(--muted);">Chọn 10 tờ từ giấy A5 đang có.</div>
             <div id="qoMixBuilder" style="margin-top:6px;"></div>
           </div>
 
           <div style="background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:8px; margin-top:6px;">
             <div style="font-size:12px; font-weight:700; color:var(--primary);">Gói bao thư phối loại (chỉ dùng trong Admin)</div>
-            <div style="font-size:11px; color:var(--muted);">Gói 2 bao: chọn 2 mẫu khác nhau. Gói viết thư: mặc định chọn 1 bao mỗi loại; có thể bỏ chọn loại không dùng.</div>
+            <div style="font-size:12px; color:var(--muted);">Gói 2 bao: chọn 2 mẫu khác nhau. Gói viết thư: mặc định chọn 1 bao mỗi loại; có thể bỏ chọn loại không dùng.</div>
             <div id="qoEnvelopeBundleBuilder" style="margin-top:6px;"></div>
           </div>
 
           <div style="background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:8px; margin-top:6px;">
-            <div style="font-size:11.5px; font-weight:600; color:var(--muted); margin-bottom:5px;">+ Thêm mục tùy chỉnh / phụ phí (không trừ tồn kho):</div>
+            <div style="font-size:12px; font-weight:600; color:var(--muted); margin-bottom:5px;">+ Thêm mục tùy chỉnh / phụ phí (không trừ tồn kho):</div>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <input type="text" id="qoCustomName" aria-label="Tên mục tùy chỉnh" class="input" style="flex:2; min-width:130px;" placeholder="Tên mục..." />
               <input type="number" id="qoCustomPrice" aria-label="Đơn giá" min="0" class="input" style="flex:1; min-width:95px;" placeholder="Đơn giá" />
@@ -2602,7 +2617,7 @@
             <input type="text" id="qoVoucherCodeInput" class="input" style="flex:1; min-width:120px; text-transform:uppercase;" placeholder="Hoặc nhập mã..." oninput="this.value=this.value.toUpperCase().replace(/\s+/g,'')" />
             <button type="button" class="btn btn-soft btn-sm" onclick="applyQuickOrderVoucher()">Áp dụng mã</button>
           </div>
-          <div id="qoVoucherHint" style="font-size:11.5px; color:var(--muted); margin-top:5px;"></div>
+          <div id="qoVoucherHint" style="font-size:12px; color:var(--muted); margin-top:5px;"></div>
         </div>
 
         <div class="grid-3">
@@ -2658,7 +2673,7 @@
             <option value="COD">COD (thu hộ khi giao)</option>
           </select>
         </div>
-        <div id="qoDepositSummary" style="font-size:11.5px;color:var(--muted);margin-top:5px;">Chưa chọn cọc.</div>
+        <div id="qoDepositSummary" style="font-size:12px;color:var(--muted);margin-top:5px;">Chưa chọn cọc.</div>
         </div>
 
         <div class="form-group">
@@ -2711,7 +2726,7 @@
         </div>
         <div id="paperLotsList" style="display:flex;flex-direction:column;gap:9px;max-height:42vh;overflow:auto;"></div>
         <div id="paperLotsPreview" class="paste-helper" aria-live="polite"></div>
-        <div style="font-size:11.5px;color:var(--muted);">Mã mẻ tự sinh khi lưu. Tồn tổng sẵn bán và chờ gia keo sẽ được tính lại từ tổng số lượng các mẻ.</div>
+        <div style="font-size:12px;color:var(--muted);">Mã mẻ tự sinh khi lưu. Tồn tổng sẵn bán và chờ gia keo sẽ được tính lại từ tổng số lượng các mẻ.</div>
         <button type="submit" class="btn btn-primary" id="savePaperLotsBtn">Lưu mẻ & cập nhật tồn tổng</button>
       </form>
     </div>
@@ -3016,7 +3031,11 @@
       input.focus();
     }
     function closeAdminFloatingSearch() {
-      document.getElementById('adminNavDock')?.classList.remove('search-open');
+      const dock = document.getElementById('adminNavDock');
+      if (!dock?.classList.contains('search-open')) return;
+      const input = document.getElementById('adminFloatingSearchInput');
+      if (input) { input.value = ''; handleAdminFloatingQueryInput(''); updateSearchClearButton(input); }
+      dock.classList.remove('search-open');
     }
     function clearAdminFloatingSearch() {
       const input = document.getElementById('adminFloatingSearchInput');
@@ -3172,7 +3191,7 @@
       if (/doanh thu|doanh so/.test(q)) {
         const monthKey = currentVnMonthKey();
         const stats = calculateMonthlyOrderStats(orders, monthKey);
-        return `${formatMonthLabel(monthKey)} · doanh thu ghi nhận ${fmtVND(stats.directRevenue + stats.consignmentDue)}. Trực tiếp ${fmtVND(stats.directRevenue)}; ký gửi sẽ chuyển ${fmtVND(stats.consignmentDue)}; ký gửi đã nhận ${fmtVND(stats.consignmentReceived)}; còn phải thu ${fmtVND(stats.consignmentReceivable)}. Đây là cùng định nghĩa với thẻ thống kê tháng trong admin.`;
+        return `${formatMonthLabel(monthKey)} · doanh thu bán trực tiếp ${fmtVND(stats.directRevenue)}. Ký gửi (tính riêng): đối soát ${fmtVND(stats.consignmentDue)}; ký gửi đã nhận ${fmtVND(stats.consignmentReceived)}; còn phải thu ${fmtVND(stats.consignmentReceivable)}. Đây là cùng định nghĩa với thẻ thống kê tháng trong admin.`;
       }
       if (/thang nay|bao nhieu don|so don|don hang/.test(q) && /don|thang/.test(q)) {
         const monthKey = currentVnMonthKey();
@@ -3233,7 +3252,7 @@
           const visible = adminAssistantVisibleProducts();
           const stats = calculateMonthlyOrderStats(allOrders, currentVnMonthKey());
           const activeVouchers = (Array.isArray(allVouchers) ? allVouchers : []).filter(v => v && (v.active === true || ["true", "1", "yes", "on"].includes(String(v.active).toLowerCase())));
-          return `Tóm tắt snapshot admin: ${visible.length} sản phẩm đang hiển thị (${allProducts.length} sản phẩm tổng); ${allOrders.length} đơn trong dữ liệu; tháng này ${stats.totalOrders} đơn, doanh thu ghi nhận ${fmtVND(stats.directRevenue + stats.consignmentDue)}; ${activeVouchers.length} voucher đang bật; ${allWaitlist.length} khách trong danh sách chờ; ${allFeedbacks.length} phản hồi; ${allFaqs.length} câu hỏi thường gặp.`;
+          return `Tóm tắt snapshot admin: ${visible.length} sản phẩm đang hiển thị (${allProducts.length} sản phẩm tổng); ${allOrders.length} đơn trong dữ liệu; tháng này ${stats.totalOrders} đơn, doanh thu bán trực tiếp ${fmtVND(stats.directRevenue)} (không gồm ký gửi); ${activeVouchers.length} voucher đang bật; ${allWaitlist.length} khách trong danh sách chờ; ${allFeedbacks.length} phản hồi; ${allFaqs.length} câu hỏi thường gặp.`;
         }
         const productAnswer = adminAssistantProductAnswer(q);
         if (productAnswer) return productAnswer;
@@ -3797,7 +3816,11 @@
         try { data = await res.json(); }
         catch (parseErr) { throw new Error(`Máy chủ trả về dữ liệu không hợp lệ (HTTP ${res.status})`); }
         if (!res.ok) throw new Error(data.error || `Yêu cầu thất bại (HTTP ${res.status})`);
-        if (!data.ok) throw new Error(data.error || "Thao tác thất bại");
+        if (!data.ok) {
+          const apiError = new Error(data.error || "Thao tác thất bại");
+          apiError.code = data.code || "";
+          throw apiError;
+        }
         return data;
       } catch (err) {
         if (err && err.name === "AbortError") throw new Error("Yêu cầu quá thời gian chờ. Kiểm tra kết nối rồi thử lại.");
@@ -3807,7 +3830,7 @@
     }
 
     function isAdminSessionError(err) {
-      return /phiên đăng nhập|không hợp lệ|hết hạn/i.test(String(err && err.message || ""));
+      return Boolean(err) && err.code === "SESSION_EXPIRED";
     }
 
     async function callApi(payload) {
@@ -4113,7 +4136,8 @@
       if (groupQrInput) groupQrInput.value = communityConfig.zaloGroupQrUrl || "";
       updateZaloQrPreview(communityConfig.zaloGroupQrUrl || "");
       if (data.telegramConfig) {
-        document.getElementById("telegramTokenInput").value = data.telegramConfig.botToken || "";
+        document.getElementById("telegramTokenInput").value = "";
+        document.getElementById("telegramTokenInput").placeholder = data.telegramConfig.hasToken ? `Đã lưu ${data.telegramConfig.botToken} — để trống để giữ nguyên` : "123456789:ABCdef...";
         document.getElementById("telegramChatIdInput").value = data.telegramConfig.chatId || "";
       }
       lowStockThreshold = Math.max(0, Number(data.lowStockThreshold ?? 5));
@@ -5556,6 +5580,37 @@
       return { entries, due, received, balance: due - received };
     }
 
+    function getConsignmentGoodsValue(order) {
+      return Math.max(0, Number(order?.subtotal || 0) - Number(order?.discountAmount || 0));
+    }
+
+    // monthKey rỗng = toàn thời gian. Hàng gửi tính theo ngày tạo đơn, đối soát/nhận theo ngày ghi sổ; phần còn lại là lũy kế.
+    function summarizeConsignment(orders, monthKey) {
+      const list = orders.filter(o => isConsignmentOrder(o) && String(o.status || "") !== "Đã hủy");
+      const ids = new Set(list.map(o => String(o.orderId)));
+      const entries = allConsignmentEntries.filter(e => ids.has(String(e.orderId)));
+      const sum = (rows, kind) => rows.filter(e => e.kind === kind).reduce((s, e) => s + Number(e.amount || 0), 0);
+      const inMonth = monthKey ? entries.filter(e => getLedgerMonthKey(e.date) === monthKey) : entries;
+      const goodsAll = list.reduce((s, o) => s + getConsignmentGoodsValue(o), 0);
+      return {
+        goods: list.filter(o => !monthKey || extractOrderMonth(o.createdAt, o.orderId) === monthKey).reduce((s, o) => s + getConsignmentGoodsValue(o), 0),
+        due: sum(inMonth, "due"), received: sum(inMonth, "received"),
+        receivable: sum(entries, "due") - sum(entries, "received"),
+        unreconciled: Math.max(0, goodsAll - sum(entries, "due"))
+      };
+    }
+
+    function consignmentBreakdownHtml(order, withHistory) {
+      const t = getConsignmentTotals(order.orderId);
+      const goods = getConsignmentGoodsValue(order);
+      const rows = [["Tiền hàng ký gửi", goods], ["Cửa hàng đã đối soát", t.due], ["Đã nhận", t.received],
+        [t.balance >= 0 ? "Còn phải thu" : "Đã nhận dư", Math.abs(t.balance)], ["Chưa đối soát", Math.max(0, goods - t.due)]];
+      const history = !withHistory ? "" : (t.entries.length
+        ? t.entries.map(e => `<div class="consign-row consign-log"><span>${escapeHtml(e.date || "")} · ${e.kind === "due" ? "Đối soát" : "Nhận tiền"}${e.note ? ` · ${escapeHtml(e.note)}` : ""}</span><span>${fmtVND(e.amount)}</span></div>`).join("")
+        : `<div class="consign-log">Chưa có lần đối soát hoặc nhận tiền.</div>`);
+      return `<div class="consign-box">${rows.map(([label, value]) => `<div class="consign-row"><span>${label}</span><strong>${fmtVND(value)}</strong></div>`).join("")}${history}</div>`;
+    }
+
     function calculateMonthlyOrderStats(orders, monthKey) {
       const matching = (Array.isArray(orders) ? orders : []).filter(o => extractOrderMonth(o.createdAt, o.orderId) === monthKey);
       const canceledOrders = matching.filter(o => String(o.status || "") === "Đã hủy").length;
@@ -5585,7 +5640,8 @@
       if (monthEl) monthEl.textContent = formatMonthLabel(monthKey);
       if (statsEl) statsEl.innerHTML = `
         <div class="month-summary-item"><span class="month-summary-label">Đơn hàng</span><strong class="month-summary-value">${stats.activeOrders}</strong><span class="month-summary-label">${stats.totalOrders} tạo trong tháng · ${stats.completedOrders} hoàn tất trong tháng</span></div>
-        <div class="month-summary-item"><span class="month-summary-label">Doanh thu ghi nhận</span><strong class="month-summary-value">${fmtVND(stats.directRevenue + stats.consignmentDue)}</strong><span class="month-summary-label">Trực tiếp ${fmtVND(stats.directRevenue)} · ký gửi sẽ chuyển ${fmtVND(stats.consignmentDue)}</span><span class="month-summary-label">Ký gửi đã nhận ${fmtVND(stats.consignmentReceived)} · còn thu ${fmtVND(stats.consignmentReceivable)}</span></div>
+        <div class="month-summary-item"><span class="month-summary-label">Doanh thu ghi nhận</span><strong class="month-summary-value">${fmtVND(stats.directRevenue)}</strong><span class="month-summary-label">Bán trực tiếp, không gồm ký gửi</span></div>
+        <div class="month-summary-item"><span class="month-summary-label">Ký gửi · tiền hàng</span><strong class="month-summary-value">${fmtVND(summarizeConsignment(allOrders, monthKey).goods)}</strong><span class="month-summary-label">Đã nhận ${fmtVND(stats.consignmentReceived)} · còn thu (lũy kế) ${fmtVND(stats.consignmentReceivable)}</span></div>
         <div class="month-summary-item"><span class="month-summary-label">Đơn hủy</span><strong class="month-summary-value">${stats.canceledOrders}</strong></div>`;
     }
 
@@ -5610,12 +5666,13 @@
         relevantLedger.filter(entry => entry.kind === "received").reduce((s, entry) => s + Number(entry.amount || 0), 0);
       const customerPaidShip = validOrders.reduce((s, o) => s + Number(o.shipFee || 0), 0);
       const totalCourierShip = validOrders.reduce((s, o) => s + getOrderCourierShip(o), 0);
-      const shopSubsidizedShip = Math.max(0, totalCourierShip - customerPaidShip);
+      const shopSubsidizedShip = validOrders.reduce((s, o) => s + Math.max(0, getOrderCourierShip(o) - Number(o.shipFee || 0)), 0);
       const freeshipCount = validOrders.filter(o => Number(o.shipFee || 0) === 0).length;
       const scope = monthFilter ? formatMonthLabel(monthFilter) : "Tất cả thời gian";
       const scopeEl = document.getElementById("orderStatsScope");
       if (scopeEl) scopeEl.textContent = `Các chỉ số dưới đây: ${scope}${searchQ ? " · đang áp dụng từ khóa tìm kiếm" : ""}`;
 
+      const consign = summarizeConsignment(allOrders.filter(matchesSearch), monthFilter);
       document.getElementById("orderStats").innerHTML = `
         <div class="stat-box">
           <div class="stat-label">Chờ xác nhận</div>
@@ -5624,9 +5681,14 @@
         </div>
         <div class="stat-box">
           <div class="stat-label">Doanh thu ghi nhận</div>
-          <div class="stat-val">${fmtVND(netGoodsRev + consignmentDue)}</div>
-          <div class="stat-sub">Trực tiếp ${fmtVND(netGoodsRev)} · ký gửi sẽ chuyển ${fmtVND(consignmentDue)}</div>
-          <div class="stat-sub">Ký gửi đã nhận ${fmtVND(consignmentReceived)} · còn thu ${fmtVND(receivable)}</div>
+          <div class="stat-val">${fmtVND(netGoodsRev)}</div>
+          <div class="stat-sub">Bán trực tiếp, không gồm ký gửi</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Ký gửi · tiền hàng</div>
+          <div class="stat-val">${fmtVND(consign.goods)}</div>
+          <div class="stat-sub">Đã đối soát ${fmtVND(consign.due)} · đã nhận ${fmtVND(consign.received)}</div>
+          <div class="stat-sub">Lũy kế: còn thu ${fmtVND(consign.receivable)} · chưa đối soát ${fmtVND(consign.unreconciled)}</div>
         </div>
         <div class="stat-box">
           <div class="stat-label">Phí ship tiệm trả</div>
@@ -5647,7 +5709,7 @@
       const waiting = active.filter(o => String(o.status || "") === "Chờ xác nhận").length;
       const preparing = active.filter(o => ["Đã xác nhận", "Đang chuẩn bị"].includes(String(o.status || ""))).length;
       const shipping = active.filter(o => String(o.status || "") === "Đang giao").length;
-      const payments = active.filter(o => ["Chuyển khoản trước", "Khách báo đã CK"].includes(String(o.paymentMethod || "")) && !(Number(o.depositAmount || 0) > 0 && (o.depositConfirmed === true || String(o.depositConfirmed).toUpperCase() === "TRUE"))).length;
+      const payments = active.filter(o => !isConsignmentOrder(o) && ["Chuyển khoản trước", "Khách báo đã CK"].includes(String(o.paymentMethod || "")) && !(Number(o.depositAmount || 0) > 0 && (o.depositConfirmed === true || String(o.depositConfirmed).toUpperCase() === "TRUE"))).length;
       const unassignedLots = active.filter(o => {
         try { return JSON.parse(o.itemsJson || "[]").some(item => item && (["pending", "waiting_new_lot"].includes(item.lotStatus) || (Array.isArray(item.mixBreakdown) && item.mixBreakdown.some(part => part && part.lotStatus === "waiting_new_lot")))); }
         catch (e) { return false; }
@@ -5802,7 +5864,7 @@
       const totals = getConsignmentTotals(activeConsignmentOrderId);
       const balanceText = totals.balance >= 0 ? `Còn phải thu <strong>${fmtVND(totals.balance)}</strong>` : `Đã nhận dư <strong>${fmtVND(Math.abs(totals.balance))}</strong>`;
       const summary = document.getElementById("consignmentLedgerSummary");
-      if (summary) summary.innerHTML = `Đã đối soát <strong>${fmtVND(totals.due)}</strong> · Đã nhận <strong>${fmtVND(totals.received)}</strong> · ${balanceText}`;
+      if (summary) summary.innerHTML = `Tiền hàng ký gửi <strong>${fmtVND(getConsignmentGoodsValue(order))}</strong> · Đã đối soát <strong>${fmtVND(totals.due)}</strong> · Đã nhận <strong>${fmtVND(totals.received)}</strong> · ${balanceText}`;
       const history = document.getElementById("consignmentLedgerHistory");
       if (!history) return;
       history.innerHTML = totals.entries.length
@@ -5820,6 +5882,10 @@
       const note = String(document.getElementById("consignmentLedgerNote").value || "").trim();
       if (!orderId || amount <= 0 || !date) { showToast("Nhập ngày và số tiền lớn hơn 0."); return; }
       btn.disabled = true; btn.textContent = "Đang lưu…";
+      const draft = { entryId: `tmp-${Date.now()}`, orderId, kind, amount, date, note };
+      allConsignmentEntries = [...allConsignmentEntries, draft];
+      renderConsignmentLedger();
+      renderOrders();
       try {
         const result = await callApi({ action: "add_consignment_ledger_entry", entry: { orderId, kind, amount, date, note } });
         if (!Array.isArray(result.consignmentEntries)) throw new Error("Máy chủ chưa trả sổ đối soát. Hãy triển khai Apps Script mới rồi tải lại Admin.");
@@ -5834,13 +5900,24 @@
         renderMonthlyOrderStats();
         showToast(kind === "due" ? "Đã ghi khoản ký gửi đối soát / phải thu." : "Đã ghi nhận tiền ký gửi đã nhận.");
       } catch (error) {
+        allConsignmentEntries = allConsignmentEntries.filter(entry => entry !== draft);
+        renderConsignmentLedger();
+        renderOrders();
         showToast("Không lưu được sổ ký gửi: " + error.message);
       } finally {
         btn.disabled = false; btn.textContent = "Ghi nhận";
       }
     }
 
+    // Thay đổi đang chờ server: áp lại sau mỗi lần vẽ để phản hồi của lệnh khác không ghi đè mất.
+    const pendingOrderPatches = new Map();
+    const pendingOrderDeletes = new Set();
     function renderOrders() {
+      if (pendingOrderDeletes.size) allOrders = allOrders.filter(o => !pendingOrderDeletes.has(String(o.orderId)));
+      pendingOrderPatches.forEach((patch, id) => {
+        const row = allOrders.find(o => String(o.orderId) === id);
+        if (row) Object.assign(row, patch);
+      });
       renderAdminActionList();
       renderMonthlyOrderStats();
       const baseFiltered = getBaseFilteredOrders();
@@ -5854,7 +5931,7 @@
           const depositConfirmed = o.depositConfirmed === true || String(o.depositConfirmed || "").toUpperCase() === "TRUE";
           const balanceMethod = String(o.balancePaymentMethod || (o.paymentMethod === "COD" ? "COD" : "Chuyển khoản trước"));
           const needsTransferAction = hasDeposit ? (!depositConfirmed || (depositConfirmed && balanceMethod === "Chuyển khoản trước" && o.paymentMethod !== "Đã thanh toán CK")) : ["Chuyển khoản trước", "Khách báo đã CK"].includes(String(o.paymentMethod || ""));
-          return !["Đã hủy", "Hoàn thành"].includes(String(o.status || "")) && needsTransferAction;
+          return !isConsignmentOrder(o) && !["Đã hủy", "Hoàn thành"].includes(String(o.status || "")) && needsTransferAction;
         })
         : adminOrderTaskFilter === "preparing"
         ? baseFiltered.filter(o => ["Đã xác nhận", "Đang chuẩn bị"].includes(String(o.status || "")))
@@ -5895,7 +5972,7 @@
         const balancePaymentMethod = String(o.balancePaymentMethod || (o.paymentMethod === "COD" ? "COD" : "Chuyển khoản trước"));
         const awaitingDeposit = hasDeposit && !depositConfirmed;
         const awaitingBalanceTransfer = hasDeposit && depositConfirmed && !isPaid && balancePaymentMethod === "Chuyển khoản trước";
-        const isPendingTransfer = awaitingDeposit || awaitingBalanceTransfer || (!hasDeposit && (o.paymentMethod === "Chuyển khoản trước" || o.paymentMethod === "Khách báo đã CK"));
+        const isPendingTransfer = !isConsignment && (awaitingDeposit || awaitingBalanceTransfer || (!hasDeposit && (o.paymentMethod === "Chuyển khoản trước" || o.paymentMethod === "Khách báo đã CK")));
         const primaryTemplate = getPrimaryOrderTemplate(o.status, o.orderId);
         const discountAmt = Number(o.discountAmount || 0);
         const discountSrcLabel = formatDiscountSourceLabel(o.discountSource, o.voucherCode);
@@ -5907,7 +5984,7 @@
         const qrBankId = String(document.getElementById("bankIdInput")?.value || o.qrBankId || "").trim().toUpperCase();
         const qrAccountNo = String(document.getElementById("bankAccountNoInput")?.value || o.qrAccountNo || "").trim();
         const canMakeQr = /^[A-Z0-9]{2,20}$/.test(qrBankId) && /^\d{4,25}$/.test(qrAccountNo);
-        const canShowOrderQr = canMakeQr && !isPaid && (awaitingDeposit || awaitingBalanceTransfer || (!hasDeposit && o.paymentMethod !== "COD"));
+        const canShowOrderQr = !isConsignment && canMakeQr && !isPaid && (awaitingDeposit || awaitingBalanceTransfer || (!hasDeposit && o.paymentMethod !== "COD"));
         const qrButtonLabel = awaitingDeposit ? "Mở QR tiền cọc" : (hasDeposit ? "Mở QR phần còn lại" : "Mở QR thanh toán");
 
         const normPlatform = normalizePlatformName(o.platform);
@@ -5937,20 +6014,14 @@
               <div>
                 <strong style="display:block; color:var(--primary); font-size:14.5px;">#${escapeHtml(o.orderId)}</strong>
                 <div style="font-size:13px; font-weight:700; color:var(--text); margin-top:3px; overflow-wrap:anywhere;">${escapeHtml(o.customerName)}</div>
-                ${(awaitingDeposit || awaitingBalanceTransfer || (!hasDeposit && isPendingTransfer) || canShowOrderQr) ? `<div class="order-payment-actions">
-                  ${awaitingDeposit ? `<button type="button" class="btn btn-soft btn-sm" onclick="toggleOrderPayment('${safeOrderId}', this)">Đã nhận cọc</button>` : ""}
-                  ${awaitingBalanceTransfer ? `<button type="button" class="btn btn-soft btn-sm" onclick="toggleOrderPayment('${safeOrderId}', this)">Đã nhận đủ</button>` : ""}
-                  ${!hasDeposit && isPendingTransfer ? `<button type="button" class="btn btn-soft btn-sm" onclick="toggleOrderPayment('${safeOrderId}', this)">Đã nhận CK</button>` : ""}
-                  ${canShowOrderQr ? `<button type="button" class="btn btn-soft btn-sm" onclick="openOrderPaymentQr('${safeOrderId}')">${qrButtonLabel}</button>` : ""}
-                </div>` : ""}
-                <div style="font-size:13px; font-weight:700; color:var(--primary); margin-top:3px;">Tổng: ${fmtVND(o.total)}</div>
-                ${isConsignment ? `<div class="order-deposit-summary"><strong>Ký gửi</strong> · Đối soát ${fmtVND(consignmentTotals.due)} · Đã nhận ${fmtVND(consignmentTotals.received)} · ${consignmentTotals.balance >= 0 ? `Còn phải thu ${fmtVND(consignmentTotals.balance)}` : `Đã nhận dư ${fmtVND(Math.abs(consignmentTotals.balance))}`}</div>` : ""}
+                <div style="font-size:13px; font-weight:700; color:var(--primary); margin-top:3px;">${isConsignment ? `Tiền hàng ký gửi: ${fmtVND(getConsignmentGoodsValue(o))}` : `Tổng: ${fmtVND(o.total)}`}</div>
+                ${isConsignment ? `<div class="order-deposit-summary">Đã nhận ${fmtVND(consignmentTotals.received)} · ${consignmentTotals.balance >= 0 ? `còn phải thu ${fmtVND(consignmentTotals.balance)}` : `nhận dư ${fmtVND(-consignmentTotals.balance)}`}</div>` : ""}
                 ${hasDeposit ? `<div class="order-deposit-summary"><strong>${depositConfirmed ? "Cọc đã nhận" : "Chưa nhận cọc"}</strong> · ${depositPercentLabel(o)}: <strong>${fmtVND(o.depositAmount)}</strong> · Còn lại: <strong>${fmtVND(balanceDue)}</strong> (${balancePaymentMethod === "COD" ? "COD" : "chuyển khoản"})</div>` : ""}
                 <div style="font-size:12px; color:var(--muted);">${escapeHtml(formatOrderCreatedAt(o.createdAt, o.orderId))}</div>
               </div>
               <div style="display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end;">
                 ${lotStatusBadges}${hasPreorder && !lotStatusBadges ? `<span class="badge badge-warn">Đặt làm 2–3 tuần</span>` : ""}
-                <span class="badge ${payBadgeClass}">${payBadgeLabel}</span>
+                ${isConsignment ? `<span class="badge badge-info">Ký gửi</span>` : `<span class="badge ${payBadgeClass}">${payBadgeLabel}</span>`}
                 <span class="badge ${badgeCls}">${escapeHtml(o.status)}</span>
                 ${o.packingStatus ? `<span class="badge ${String(o.packingStatus) === "packed" ? "badge-ok" : "badge-info"}">Đóng gói: ${String(o.packingStatus) === "packed" ? "Đã đóng gói" : "Đang lấy"}</span>` : ""}
               </div>
@@ -6005,11 +6076,12 @@
 
               <!-- Khung sản phẩm liệt kê xuống dòng -->
               <div class="order-items-box">
-                <div style="font-size:11.5px; font-weight:700; color:var(--muted); margin-bottom:5px;">Sản phẩm đặt:</div>
+                <div style="font-size:12px; font-weight:700; color:var(--muted); margin-bottom:5px;">Sản phẩm đặt:</div>
                 ${formatOrderItemsListHtml(o)}
+                ${isConsignment ? consignmentBreakdownHtml(o, true) : `
                 <div style="border-top:1px dashed var(--border); padding-top:6px; font-size:12.5px; color:var(--muted);">
                   Tiền hàng: <strong>${fmtVND(o.subtotal)}</strong>
-                  ${discountAmt > 0 ? ` • Giảm giá: <strong style="color:var(--accent);">-${fmtVND(discountAmt)}</strong>${discountSrcLabel ? ` <span style="font-size:11.5px; color:var(--accent);">(${escapeHtml(discountSrcLabel)})</span>` : ""}` : ""}
+                  ${discountAmt > 0 ? ` • Giảm giá: <strong style="color:var(--accent);">-${fmtVND(discountAmt)}</strong>${discountSrcLabel ? ` <span style="font-size:12px; color:var(--accent);">(${escapeHtml(discountSrcLabel)})</span>` : ""}` : ""}
 - Ship khách trả: <strong>${Number(o.shipFee) === 0 ? "Miễn phí" : fmtVND(o.shipFee)}</strong>
                 </div>
                 <div style="margin-top:3px; font-weight:700; color:var(--primary);">
@@ -6022,6 +6094,7 @@
                       : (o.paymentMethod === "COD" ? `Thu hộ COD: ${fmtVND(codToCollect)}` : `Chờ chuyển khoản: ${fmtVND(o.total)}`))
                   }
                 </div>
+                `}
               </div>
               ${o.note ? `<div style="color:var(--warn-text); font-size:12.5px; margin-top:2px;">Ghi chú: ${escapeHtml(o.note)}</div>` : ""}
             </div>
@@ -6038,6 +6111,12 @@
 
             <!-- Khối điều khiển cố định chống xô lệch trên điện thoại -->
             <div class="order-controls-wrap">
+                ${(awaitingDeposit || awaitingBalanceTransfer || (!hasDeposit && isPendingTransfer) || canShowOrderQr) ? `<div class="order-payment-actions">
+                  ${awaitingDeposit ? `<button type="button" class="btn btn-soft btn-sm" onclick="toggleOrderPayment('${safeOrderId}', this)">Đã nhận cọc</button>` : ""}
+                  ${awaitingBalanceTransfer ? `<button type="button" class="btn btn-soft btn-sm" onclick="toggleOrderPayment('${safeOrderId}', this)">Đã nhận đủ</button>` : ""}
+                  ${!hasDeposit && isPendingTransfer ? `<button type="button" class="btn btn-soft btn-sm" onclick="toggleOrderPayment('${safeOrderId}', this)">Đã nhận CK</button>` : ""}
+                  ${canShowOrderQr ? `<button type="button" class="btn btn-soft btn-sm" onclick="openOrderPaymentQr('${safeOrderId}')">${qrButtonLabel}</button>` : ""}
+                </div>` : ""}
               <div class="order-status-row">
                 <select aria-label="Trạng thái đơn hàng ${escapeHtml(o.orderId)}" class="select" ${pendingOrderStatusUpdates.has(String(o.orderId)) ? "disabled" : ""} onchange="changeOrderStatus('${safeOrderId}', this.value, this)">
                   ${(o.status === "Hoàn thành" ? ["Hoàn thành"] : (o.status === "Đang giao" ? ["Đang giao", "Hoàn thành"] : statuses)).map(st => `<option value="${st}" ${st === o.status ? 'selected' : ''}>${st}</option>`).join("")}
@@ -6168,7 +6247,7 @@
         <div class="top-products-card">
           <div class="top-products-header">
             <strong style="font-size:13.5px; color:var(--primary); font-family:'Lora', serif;">Top mẫu đặt nhiều</strong>
-            <span style="font-size:11.5px; color:var(--muted);">${escapeHtml(monthLabel)} • gồm đơn Mix</span>
+            <span style="font-size:12px; color:var(--muted);">${escapeHtml(monthLabel)} • gồm đơn Mix</span>
           </div>
           <div class="top-bar-list">${barsHtml}</div>
         </div>
@@ -6354,8 +6433,22 @@
           shopShipFee: o.shopShipFee !== undefined ? o.shopShipFee : null,
           note: o.note || ""
         };
-        const res = await callApi({ action: "update_order", order: updatedPayload });
-        allOrders = res.orders || [];
+        const patch = { paymentMethod: nextPay, depositConfirmed: updatedPayload.depositConfirmed };
+        const before = { paymentMethod: o.paymentMethod, depositConfirmed: o.depositConfirmed };
+        pendingOrderPatches.set(String(orderId), patch);
+        renderOrders();
+        showToast("Đang lưu thanh toán…");
+        let res;
+        try { res = await callApi({ action: "update_order", order: { ...updatedPayload, lean: true } }); }
+        catch (saveError) {
+          pendingOrderPatches.delete(String(orderId));
+          const row = allOrders.find(item => String(item.orderId) === String(orderId));
+          if (row) Object.assign(row, before);
+          renderOrders();
+          throw saveError;
+        }
+        pendingOrderPatches.delete(String(orderId));
+        allOrders = res.orders || allOrders;
         renderOrders();
         showToast(confirmingDeposit ? `Đã xác nhận nhận cọc ${fmtVND(o.depositAmount)} cho đơn #${orderId}` : (hasDeposit ? `Đã xác nhận thanh toán đủ đơn #${orderId}` : `Đã xác nhận đơn #${orderId} đã thanh toán`));
       } catch (err) {
@@ -6486,11 +6579,14 @@
         return;
       }
 
-      btnEl.disabled = true;
-      btnEl.textContent = "Đang xóa...";
+      const removed = allOrders.find(item => String(item.orderId) === String(orderId));
+      pendingOrderDeletes.add(String(orderId));
+      renderOrders();
+      showToast(`Đang xóa đơn #${orderId}…`);
       try {
         const res = await callApi({ action: "delete_order", orderId });
-        allOrders = res.orders || [];
+        pendingOrderDeletes.delete(String(orderId));
+        allOrders = res.orders || allOrders;
         if (res.products) allProducts = res.products;
         if (Array.isArray(res.vouchers)) {
           allVouchers = res.vouchers;
@@ -6500,9 +6596,10 @@
         renderProducts();
         showToast(`Đã xóa đơn #${orderId} và hoàn kho`);
       } catch (err) {
-        showToast("Lỗi xóa đơn: " + err.message);
-        btnEl.disabled = false;
-        btnEl.textContent = "Xóa đơn";
+        pendingOrderDeletes.delete(String(orderId));
+        if (removed && !allOrders.some(item => String(item.orderId) === String(orderId))) allOrders.unshift(removed);
+        renderOrders();
+        showToast("Chưa xóa được đơn, đã khôi phục: " + err.message);
       }
     }
 
@@ -6620,7 +6717,7 @@
         <div class="edit-line-item">
           <div style="flex:1; min-width:0;">
             <div style="font-weight:600; font-size:13px;">${escapeHtml(it.name)}</div>
-            <div style="font-size:11.5px; color:var(--muted);">${fmtVND(it.price)} / ${escapeHtml(it.unitLabel || "phần")}</div>
+            <div style="font-size:12px; color:var(--muted);">${fmtVND(it.price)} / ${escapeHtml(it.unitLabel || "phần")}</div>
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
             <button type="button" class="btn btn-soft btn-sm" style="padding:3px 8px;" onclick="changeEditLineQty(${idx}, -1)">−</button>
@@ -7449,7 +7546,7 @@
               <div style="display:flex; gap:8px; align-items:flex-start; flex:1; min-width:0;">
                 ${imgs[0] ? `<img src="${escapeHtml(imgs[0])}" width="54" height="54" loading="lazy" style="width:54px; height:54px; border-radius:10px; object-fit:cover; border:1px solid var(--border); flex-shrink:0;" onerror="this.style.display='none'" />` : ""}
                 <div style="min-width:0;">
-                  <div style="font-weight:700; color:var(--primary); font-size:14.5px;">${escapeHtml(p.name)} <span style="font-size:11.5px; font-weight:400; color:var(--muted);">(${escapeHtml(p.id)})</span></div>
+                  <div style="font-weight:700; color:var(--primary); font-size:14.5px;">${escapeHtml(p.name)} <span style="font-size:12px; font-weight:400; color:var(--muted);">(${escapeHtml(p.id)})</span></div>
                   <div style="font-size:12px; color:var(--muted);">${escapeHtml(p.category)} • ${isItem ? "Dụng cụ / Bộ kit" : "Giấy / Bao thư"}</div>
                 </div>
               </div>
@@ -7655,6 +7752,7 @@
       if (messages.length) showToast(messages[0]);
     }
 
+    let productFormBaseStock = {};
     function openProductModal(prodId = "") {
       const p = prodId ? allProducts.find(item => item.id === prodId) : null;
       document.getElementById("prodModalTitle").textContent = p ? `Chỉnh sửa: ${p.name}` : "Thêm sản phẩm mới";
@@ -7665,6 +7763,7 @@
       document.getElementById("prodBaseUnit").value = p ? p.baseUnit : "tờ";
       document.getElementById("prodStock").value = p ? Number(p.stock || 0) : 0;
       document.getElementById("prodUnsizedStock").value = p ? Number(p.unsizedStock || 0) : 0;
+      productFormBaseStock = p ? { baseStock: Number(p.stock || 0), baseUnsizedStock: Number(p.unsizedStock || 0) } : {};
       document.getElementById("prodPackUnit").value = p ? (p.packUnit || "gói") : "gói";
       document.getElementById("prodPackSize").value = p ? Number(p.packSize || 10) : 10;
       document.getElementById("prodPackPrice").value = p ? Number(p.packPrice || 0) : 0;
@@ -7735,7 +7834,8 @@
         visible: document.getElementById("prodVisible").value === "true",
         mixEligible: document.getElementById("prodMixEligible").checked,
         specs: document.getElementById("prodSpecs").value.trim(),
-        imageUrl: cleanImgs.join("\n")
+        imageUrl: cleanImgs.join("\n"),
+        ...productFormBaseStock
       };
 
       const priorProduct = productPayload.id ? allProducts.find(item => String(item.id) === String(productPayload.id)) : null;
@@ -8062,7 +8162,7 @@
             <div class="card-top">
               <div>
                 <strong style="color:var(--primary); font-size:14px;">${headerTitle}</strong>
-                <div style="font-size:11.5px; color:var(--muted);">
+                <div style="font-size:12px; color:var(--muted);">
                   ${escapeHtml(s.latestTime)}
                   ${s.phone ? ` • 📞 ${escapeHtml(s.phone)}` : ""}
                   ${s.socialHandle ? ` • 💬 ${escapeHtml(s.socialHandle)}` : ""}
@@ -8824,7 +8924,7 @@
             <div style="font-size:12.5px; color:var(--text); display:flex; flex-direction:column; gap:2px;">
               <div>🎁 <strong>${escapeHtml(discountDesc)}</strong> • ${escapeHtml(minOrderDesc)}</div>
               <div>📊 Đã dùng: <strong>${v.usedCount}/${v.maxUses} lượt</strong> • Hạn dùng: <strong>${escapeHtml(expDesc)}</strong></div>
-              ${v.usedOrderIds ? `<div style="font-size:11.5px; color:var(--muted);">Đơn đã áp dụng: ${escapeHtml(v.usedOrderIds)}</div>` : ""}
+              ${v.usedOrderIds ? `<div style="font-size:12px; color:var(--muted);">Đơn đã áp dụng: ${escapeHtml(v.usedOrderIds)}</div>` : ""}
             </div>
 
             <div class="item-action-grid" style="margin-top:8px; padding-top:8px;">
@@ -8946,7 +9046,8 @@
       if (!v || btn?.disabled) return;
       const oldLabel = btn?.textContent || "Đổi trạng thái";
       const currentAct = v.active === true || String(v.active).toUpperCase() === "TRUE";
-      if (btn) { btn.disabled = true; btn.setAttribute("aria-busy", "true"); btn.textContent = "Đang cập nhật..."; }
+      v.active = !currentAct;
+      renderVouchers();
       try {
         const res = await callApi({
           action: "save_voucher",
@@ -8959,6 +9060,8 @@
         renderVouchers();
         showToast(!currentAct ? `Đã kích hoạt mã ${v.code}` : `Đã tạm khóa mã ${v.code}`);
       } catch (err) {
+        v.active = currentAct;
+        renderVouchers();
         showToast("Lỗi cập nhật trạng thái mã: " + err.message);
         if (btn) { btn.disabled = false; btn.removeAttribute("aria-busy"); btn.textContent = oldLabel; }
       }
@@ -9360,7 +9463,8 @@
         if (isText && /^[\s\uFEFF]*[=+\-@]/u.test(text)) text = "'" + text;
         return `"${text.replace(/"/g, '""')}"`;
       };
-      const csvRows = [];
+      const csvRows = [], consignRows = [];
+      let totalConsign = 0;
       let totalRevenue = 0, totalShip = 0, rowNumber = 0;
       directOrders.forEach(order => {
         const subtotal = Math.max(0, Number(order.subtotal || 0));
@@ -9378,9 +9482,9 @@
         const order = allOrders.find(item => String(item.orderId) === String(entry.orderId));
         const revenue = Math.max(0, Number(entry.amount || 0));
         const totals = getConsignmentTotals(entry.orderId);
-        totalRevenue += revenue; rowNumber++;
+        totalConsign += revenue; rowNumber++;
         const receivable = totals.balance >= 0 ? `Còn phải thu ${fmtVND(totals.balance)}` : `Đã nhận dư ${fmtVND(Math.abs(totals.balance))}`;
-        csvRows.push([
+        consignRows.push([
           rowNumber, entry.date, "Ký gửi đã đối soát", entry.orderId, order?.customerName || "",
           "Ký gửi", entry.note || "Khoản cửa hàng sẽ chuyển", revenue, 0, revenue,
           "Phải thu ký gửi", receivable
@@ -9389,6 +9493,11 @@
       csvRows.sort((a, b) => String(a[1]).localeCompare(String(b[1])));
       const rows = csvRows.map(row => row.map((value, col) => escCsv(value, [1,2,3,4,5,6,10,11].includes(col))).join(","));
       rows.push(["", "", "", "", "", "", "TỔNG CỘNG", totalRevenue, totalShip, totalRevenue + totalShip, "", ""].map((value, col) => escCsv(value, [6].includes(col))).join(","));
+      if (consignRows.length) {
+        rows.push("", escCsv("KÝ GỬI (không cộng vào tổng doanh thu ở trên)"));
+        consignRows.forEach(row => rows.push(row.map((value, col) => escCsv(value, [1,2,3,4,5,6,10,11].includes(col))).join(",")));
+        rows.push(["", "", "", "", "", "", "TỔNG KÝ GỬI ĐÃ ĐỐI SOÁT", totalConsign].map(value => escCsv(value)).join(","));
+      }
       const csvContent = "\uFEFF" + [headers.map(value => escCsv(value, true)).join(","), ...rows].join("\r\n");
       const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
@@ -9837,7 +9946,7 @@
       if (!root) return;
       const products = getAdminEnvelopeProducts();
       if (!products.length) {
-        root.innerHTML = `<div style="font-size:11px;color:var(--muted);">Chưa tìm thấy sản phẩm có tên/nhóm Bao thư trong kho.</div>`;
+        root.innerHTML = `<div style="font-size:12px;color:var(--muted);">Chưa tìm thấy sản phẩm có tên/nhóm Bao thư trong kho.</div>`;
         return;
       }
       const ids = products.map(p => String(p.id));
@@ -9859,13 +9968,13 @@
         const id = String(p.id);
         const checked = quickOrderEnvelopeKitDraft.includes(id);
         const available = Math.max(0, getAdminSingleLotAvailable(p) - getQuickOrderDraftUnitsForProduct(id));
-        return `<label style="display:flex;align-items:center;justify-content:space-between;gap:7px;padding:4px 1px;border-bottom:1px solid var(--border);font-size:11px;"><span style="display:flex;align-items:center;gap:6px;min-width:0;"><input type="checkbox" value="${escapeHtml(id)}" ${checked ? "checked" : ""} onchange="updateQuickOrderEnvelopeKitSelection()"><span>${escapeHtml(p.name)}</span></span><span style="white-space:nowrap;color:var(--muted);">còn ${available}</span></label>`;
+        return `<label style="display:flex;align-items:center;justify-content:space-between;gap:7px;padding:4px 1px;border-bottom:1px solid var(--border);font-size:12px;"><span style="display:flex;align-items:center;gap:6px;min-width:0;"><input type="checkbox" value="${escapeHtml(id)}" ${checked ? "checked" : ""} onchange="updateQuickOrderEnvelopeKitSelection()"><span>${escapeHtml(p.name)}</span></span><span style="white-space:nowrap;color:var(--muted);">còn ${available}</span></label>`;
       }).join("");
       const knownKit = allProducts.find(p => normalizeText(p.name || "").includes("goi viet thu"));
       const kitDefaultPrice = Number(knownKit?.unitPrice || 0) || (Number(knownKit?.packPrice || 0) > 0 ? Math.round(Number(knownKit.packPrice) / Math.max(1, Number(knownKit.packSize || 1))) : 0);
       const kitPrice = quickOrderLetterKitPriceDraft !== "" ? quickOrderLetterKitPriceDraft : (kitDefaultPrice || "");
       root.innerHTML = `<div style="border:1px solid var(--border);border-radius:8px;padding:7px;margin-bottom:7px;">
-        <strong style="font-size:11px;">Gói 2 bao khác loại</strong>
+        <strong style="font-size:12px;">Gói 2 bao khác loại</strong>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:5px;">
           <select id="qoEnvelopePairA" class="select" aria-label="Bao thư loại thứ nhất" onchange="updateQuickOrderEnvelopePairSelection()">${optionHtml(quickOrderEnvelopePairSelection[0])}</select>
           <select id="qoEnvelopePairB" class="select" aria-label="Bao thư loại thứ hai" onchange="updateQuickOrderEnvelopePairSelection()">${optionHtml(quickOrderEnvelopePairSelection[1], quickOrderEnvelopePairSelection[0])}</select>
@@ -9876,7 +9985,7 @@
         </div>
       </div>
       <div style="border:1px solid var(--border);border-radius:8px;padding:7px;">
-        <strong style="font-size:11px;">Gói viết thư · mặc định 1 bao mỗi loại</strong>
+        <strong style="font-size:12px;">Gói viết thư · mặc định 1 bao mỗi loại</strong>
         <div style="max-height:125px;overflow:auto;margin-top:4px;">${kitRows}</div>
         <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">
           <input id="qoLetterKitName" class="input" aria-label="Tên gói viết thư" value="${escapeHtml(quickOrderLetterKitNameDraft)}" oninput="quickOrderLetterKitNameDraft=this.value" style="flex:1;min-width:130px;">
@@ -9969,7 +10078,7 @@
       const totalPicked = products.reduce((sum, p) => sum + Number(quickOrderMixDraft[p.id] || 0), 0);
       const remain = 10 - totalPicked;
       if (products.length < 2) {
-        box.innerHTML = `<div style="font-size:11px; color:var(--muted); padding:5px 0;">Cần ít nhất 2 mẫu giấy A5 đủ điều kiện đang có sẵn trong kho để tạo gói Mix.</div>`;
+        box.innerHTML = `<div style="font-size:12px; color:var(--muted); padding:5px 0;">Cần ít nhất 2 mẫu giấy A5 đủ điều kiện đang có sẵn trong kho để tạo gói Mix.</div>`;
         return;
       }
       const rows = products.map(p => {
@@ -9977,13 +10086,13 @@
         const available = Math.max(0, getAdminSingleLotAvailable(p) - getQuickOrderDraftUnitsForProduct(p.id));
         const safeId = escapeAttrJs(p.id);
         return `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:5px 2px; border-bottom:1px solid var(--border);">
-          <div style="min-width:0; flex:1;"><div style="font-size:11.5px; font-weight:600;">${escapeHtml(p.name)}</div><div style="font-size:10.5px; color:var(--muted);">Còn trong kho: ${available} ${escapeHtml(p.baseUnit || "tờ")}</div></div>
+          <div style="min-width:0; flex:1;"><div style="font-size:12px; font-weight:600;">${escapeHtml(p.name)}</div><div style="font-size:12px; color:var(--muted);">Còn trong kho: ${available} ${escapeHtml(p.baseUnit || "tờ")}</div></div>
           <div style="display:flex; align-items:center; gap:5px; flex:none;"><button type="button" class="btn btn-soft btn-sm" aria-label="Giảm ${escapeHtml(p.name)}" onclick="changeQuickOrderMixQty('${safeId}', -1)" ${picked <= 0 ? "disabled" : ""}>−</button><strong style="min-width:18px; text-align:center;">${picked}</strong><button type="button" class="btn btn-soft btn-sm" aria-label="Tăng ${escapeHtml(p.name)}" onclick="changeQuickOrderMixQty('${safeId}', 1)" ${remain <= 0 || picked >= available ? "disabled" : ""}>+</button></div>
         </div>`;
       }).join("");
       box.innerHTML = `<div style="max-height:210px; overflow:auto; border:1px solid var(--border); border-radius:8px; padding:2px 8px; background:var(--bg);">${rows}</div>
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:7px; flex-wrap:wrap;">
-          <span style="font-size:11.5px; font-weight:600; color:${remain === 0 ? "var(--accent)" : "var(--warn-text)"};">Đã chọn ${totalPicked}/10 tờ ${remain > 0 ? `(còn ${remain} tờ)` : "✓ Đủ 1 gói"}</span>
+          <span style="font-size:12px; font-weight:600; color:${remain === 0 ? "var(--accent)" : "var(--warn-text)"};">Đã chọn ${totalPicked}/10 tờ ${remain > 0 ? `(còn ${remain} tờ)` : "✓ Đủ 1 gói"}</span>
           <button type="button" class="btn btn-accent btn-sm" onclick="addQuickOrderMixToOrder()" ${remain !== 0 ? "disabled" : ""}>+ Thêm gói Mix · 65.000đ</button>
         </div>`;
     }
@@ -10043,7 +10152,7 @@
         <div class="edit-line-item">
           <div style="flex:1; min-width:0;">
             <div style="font-weight:600; font-size:13px;">${escapeHtml(it.name)}</div>
-            <div style="font-size:11.5px; color:var(--muted);">${fmtVND(it.price)} / ${escapeHtml(it.unitLabel || "phần")}</div>
+            <div style="font-size:12px; color:var(--muted);">${fmtVND(it.price)} / ${escapeHtml(it.unitLabel || "phần")}</div>
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
             <button type="button" class="btn btn-soft btn-sm" style="padding:3px 8px;" onclick="changeQuickOrderLineQty(${idx}, -1)">−</button>
@@ -11043,5 +11152,33 @@
       setTimeout(() => document.getElementById("faqAnswer").focus(), 100);
     }
   </script>
+<script>
+  // Hộp thoại: khai báo vai trò, đóng bằng Esc, giữ phím Tab bên trong.
+  (() => {
+    const layers = () => Array.from(document.querySelectorAll(".modal-backdrop, .drawer-backdrop"))
+      .filter(el => getComputedStyle(el).display !== "none" && getComputedStyle(el).visibility !== "hidden");
+    document.querySelectorAll(".modal-backdrop > :first-child, .drawer-backdrop > :first-child").forEach(panel => {
+      panel.setAttribute("role", "dialog");
+      panel.setAttribute("aria-modal", "true");
+    });
+    window.addEventListener("keydown", event => {
+      if (event.defaultPrevented) return;
+      const top = layers().pop();
+      if (!top) return;
+      if (event.key === "Escape") {
+        const close = Array.from(top.querySelectorAll("button")).find(btn => btn.matches(".close-btn, [aria-label^='Đóng']") || btn.textContent.trim() === "Đóng");
+        if (close && !close.disabled) close.click();
+      } else if (event.key === "Tab") {
+        const items = Array.from(top.querySelectorAll("button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])"))
+          .filter(el => !el.disabled && el.offsetParent !== null);
+        if (!items.length) return;
+        const first = items[0], last = items[items.length - 1];
+        if (!top.contains(document.activeElement)) { event.preventDefault(); first.focus(); }
+        else if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      }
+    });
+  })();
+</script>
 </body>
 </html>
