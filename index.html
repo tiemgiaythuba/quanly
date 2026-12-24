@@ -1607,7 +1607,33 @@
     .consign-row { display:flex; justify-content:space-between; gap:10px; padding:2px 0; }
     .consign-log { color:var(--muted); font-size:12px; }
 
-  </style>
+  
+  /* ===== Giao diện đồng bộ trang khách ===== */
+  :root { --bg:#F7F5F0; --surface:#F7F5F0; --card:#FFFFFF; --border:#DED7CB; --primary:#6B4A35; --primary-hover:#543A29; --accent:#3F5E4A; --accent-soft:#E7EEE8; --text:#2B2420; --muted:#665B52; --shadow:0 8px 24px rgba(43,36,32,.12); }
+  .card, .order-card, .stat-box, .month-summary-card { border-radius:14px; box-shadow:none; }
+  .btn, .input, .select { border-radius:10px; }
+  .quick-order-fab, .quick-order-fab:hover, .admin-nav-dock.open .quick-order-fab { background:#B5482F; }
+  .stat-box.consign-stat { grid-column:1 / -1; }
+  .consign-stat table { width:100%; border-collapse:collapse; font-size:13px; }
+  .consign-stat caption { text-align:left; font-weight:700; color:var(--primary); padding-bottom:4px; }
+  .consign-stat th { text-align:left; font-weight:500; color:var(--muted); }
+  .consign-stat td, .consign-stat tr:first-child th { text-align:right; padding:3px 0; }
+  .order-controls-wrap .order-main-actions { grid-template-columns:minmax(0,1fr) 40px; }
+  .order-tools { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+  .tool-gap { flex:1; }
+  .tool-chip, .tool-icon { height:36px; border-radius:10px; border:1px solid var(--border); background:#fff; color:var(--accent); font:600 13px inherit; font-family:inherit; cursor:pointer; transition:transform .12s; }
+  .tool-chip { padding:0 12px; }
+  .tool-icon { min-width:36px; display:grid; place-items:center; color:var(--primary); padding:0 6px; }
+  .tool-icon svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .tool-icon.danger { color:#A64E46; }
+  .tool-icon.confirming { background:var(--danger); color:#fff; }
+  .tool-icon:disabled { opacity:.35; cursor:default; }
+  .tool-chip:active, .tool-icon:active:not(:disabled) { transform:scale(.95); }
+  #tabOrders { padding-bottom:96px; }
+  @keyframes mg-up { from { transform:translateY(32px); opacity:0; } }
+  .modal-backdrop.open > :first-child { animation:mg-up .3s cubic-bezier(.2,.8,.2,1); }
+  @media (prefers-reduced-motion:reduce) { .modal-backdrop.open > :first-child, .tool-chip, .tool-icon { animation:none; transition:none; } }
+</style>
 </head>
 <body>
   <div class="api-activity" id="apiActivity" role="status" aria-live="polite" aria-hidden="true">Đang xử lý yêu cầu...<span class="api-activity-bar" aria-hidden="true"></span></div>
@@ -1637,7 +1663,7 @@
       <form onsubmit="handleLogin(event)" style="display:flex; flex-direction:column; gap:10px;">
         <input type="text" id="adminActor" aria-label="Tên người thực hiện" class="input" placeholder="Tên người thực hiện (ví dụ: Bao)" maxlength="60" />
         <input type="password" id="adminPass" aria-label="Mật khẩu" class="input" placeholder="Mật khẩu quản lý..." required />
-        <label class="admin-trust-option" for="trustAdminDevice"><input type="checkbox" id="trustAdminDevice" checked /><span><strong>Tin cậy trình duyệt này</strong><small>Tự đăng nhập lại trong 30 ngày. Bỏ chọn trên thiết bị dùng chung.</small></span></label>
+        <label class="admin-trust-option" for="trustAdminDevice"><input type="checkbox" id="trustAdminDevice" checked /><span><strong>Tin cậy trình duyệt này</strong><small>Nhớ 30 ngày. Tắt nếu dùng chung máy.</small></span></label>
         <button type="submit" class="btn btn-primary" id="loginBtn">Đăng nhập</button>
       </form>
       <div id="loginError" style="color:var(--danger); font-size:12.5px; margin-top:10px; display:none;"></div>
@@ -1706,7 +1732,7 @@
           <div class="month-summary-grid" id="monthlySummaryStats" aria-live="polite"></div>
         </section>
         <section class="order-stats-section" id="orderStatsSection" aria-label="Thống kê đơn hàng">
-          <div class="stats-collapse-head"><div class="stats-scope-label" id="orderStatsScope">Các chỉ số dưới đây theo bộ lọc danh sách đơn</div><button type="button" class="stats-collapse-toggle" id="orderStatsToggle" aria-expanded="true" onclick="toggleOrderStatsSection('orderStatsSection','orderStatsContent')">Thu gọn</button></div>
+          <div class="stats-collapse-head"><div class="stats-scope-label" id="orderStatsScope">Theo bộ lọc</div><button type="button" class="stats-collapse-toggle" id="orderStatsToggle" aria-expanded="true" onclick="toggleOrderStatsSection('orderStatsSection','orderStatsContent')">Thu gọn</button></div>
           <div id="orderStatsContent"><div class="stats-bar" id="orderStats"></div></div>
         </section>
         <section id="adminActionCard" class="admin-action-card" aria-labelledby="adminActionTitle">
@@ -1743,7 +1769,7 @@
       <section id="tabPackaging" style="display:none;">
         <div class="packing-page-head">
           <h2>Đóng gói</h2>
-          <p>Chọn các đơn đã xác nhận để lập danh sách lấy hàng. Trạng thái đóng gói độc lập với trạng thái giao hàng và không tự trừ kho.</p>
+          <p>Chọn đơn để gom hàng. Không tự trừ kho.</p>
         </div>
         <div id="packingWorkspace" aria-live="polite"></div>
       </section>
@@ -1762,7 +1788,7 @@
           <button type="button" class="pill" onclick="setProductFilter('preorder', this)">Có đặt trước</button>
         </div>
         <div id="productStockSummary" class="warehouse-stock-summary" aria-label="Tóm tắt số lượng tồn kho"></div>
-        <div id="productSortHint" class="admin-sort-hint" role="status">Trong tổng quan tồn kho: kéo tên để đổi vị trí trong nhóm, bấm tên để tới thẻ sản phẩm. “Dụng cụ & bộ kit” luôn nằm sau “Giấy”.</div>
+        <div id="productSortHint" class="admin-sort-hint" role="status">Kéo tên để sắp xếp, bấm để mở.</div>
         <div id="productsList"></div>
       </section>
 
@@ -1798,7 +1824,7 @@
             <strong style="font-size:14.5px; color:var(--primary);">Đánh giá khách hàng</strong>
             <span id="feedbackAdminCountBadge" class="badge badge-info">0 đã đăng</span>
           </div>
-          <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">Liên kết đơn để tự điền sản phẩm, ngày mua và tài khoản khách. Chỉ đăng khi khách đồng ý; nếu chưa, nội dung được lưu ở bản nháp. Đánh giá đã ẩn vẫn giữ trạng thái khi chỉ sửa nội dung. Kéo ⋮⋮ để sắp xếp; thứ tự này cũng áp dụng trên trang khách.</p>
+          <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">Chỉ đăng khi khách đồng ý. Kéo ⋮⋮ để sắp xếp.</p>
           <form id="feedbackForm" class="feedback-form" onsubmit="saveFeedback(event)" style="display:flex; flex-direction:column; gap:9px; margin-bottom:12px;">
             <input type="hidden" id="feedbackEditId" />
             <div class="feedback-field-stack">
@@ -1824,11 +1850,11 @@
               <span id="feedbackImageCount" style="font-size:12px; color:var(--muted);">Chưa chọn ảnh (tối đa 8 ảnh).</span>
               <div id="feedbackImagePreviewList" class="feedback-image-preview-list" aria-label="Ảnh đánh giá đã chọn"></div>
               <span id="feedbackImageStatus" style="font-size:12px; color:var(--accent);"></span>
-              <span style="font-size:12px; color:var(--muted);">Mỗi ảnh tối đa 8 MB; ảnh sẽ tải lên Google Drive khi chọn.</span>
+              <span style="font-size:12px; color:var(--muted);">Tối đa 8 MB/ảnh.</span>
             </div>
             <div style="display:flex; flex-direction:column; gap:4px;">
               <label style="display:flex; align-items:center; gap:7px; font-size:12px; color:var(--muted);"><input type="checkbox" id="feedbackConsentInput" /> Khách đồng ý đăng đánh giá</label>
-              <span class="feedback-consent-hint">Chỉ đăng khi khách đồng ý; nếu chưa xác nhận, đánh giá được lưu ở bản nháp.</span>
+              <span class="feedback-consent-hint">Chưa đồng ý thì lưu nháp.</span>
             </div>
             <div style="display:flex; gap:7px; flex-wrap:wrap;"><button type="submit" id="saveFeedbackBtn" class="btn btn-primary btn-sm">Lưu đánh giá</button><button type="button" id="cancelFeedbackBtn" class="btn btn-soft btn-sm" onclick="resetFeedbackForm()" style="display:none;">Hủy</button></div>
           </form>
@@ -1978,7 +2004,7 @@
         <!-- Cài đặt cộng đồng Zalo -->
         <div class="card">
           <div class="card-top"><strong style="font-size:14.5px; color:var(--primary);">Nhóm Zalo cộng đồng của tiệm</strong></div>
-          <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">Lời mời nhóm và đường dẫn ảnh QR sẽ được thêm vào mẫu tin nhắn “Copy gửi bưu cục”. Dán link mời nhóm và URL ảnh QR công khai (ví dụ ảnh đã tải lên Drive/website).</p>
+          <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">Thêm vào tin “Copy gửi bưu cục”.</p>
           <div class="grid-2" style="margin-bottom:10px;">
             <div class="form-group"><label for="zaloGroupLinkInput">Link mời tham gia nhóm Zalo</label><input type="url" id="zaloGroupLinkInput" class="input" placeholder="https://zalo.me/g/..." /></div>
             <div class="form-group"><label for="zaloGroupQrInput">URL ảnh mã QR nhóm</label><input type="url" id="zaloGroupQrInput" class="input" placeholder="https://.../zalo-group-qr.png" /></div>
@@ -2015,7 +2041,7 @@
           </div>
           <div style="border-top:1px dashed var(--border); margin-top:12px; padding-top:11px;">
             <strong style="display:block; color:var(--primary); font-size:13px; margin-bottom:5px;">Cảnh báo tồn kho thấp qua Telegram</strong>
-            <p style="font-size:12px; color:var(--muted); margin-bottom:9px;">Gửi một cảnh báo khi tồn của sản phẩm đang hiển thị chạm ngưỡng; không gửi lặp cho đến khi nhập thêm vượt ngưỡng rồi tồn lại giảm xuống. Mặc định 5 đơn vị. Nhập 0 để tắt.</p>
+            <p style="font-size:12px; color:var(--muted); margin-bottom:9px;">Báo khi tồn chạm ngưỡng. 0 = tắt.</p>
             <div style="display:flex; align-items:flex-end; gap:8px; flex-wrap:wrap;">
               <div class="form-group" style="width:min(220px,100%);"><label for="lowStockThresholdInput">Ngưỡng tồn thấp (đơn vị cơ bản)</label><input type="number" id="lowStockThresholdInput" class="input" min="0" max="100000" step="1" value="5" /></div>
               <button type="button" id="saveLowStockThresholdBtn" class="btn btn-primary btn-sm" onclick="saveLowStockThreshold()">Lưu ngưỡng cảnh báo</button>
@@ -2107,7 +2133,7 @@
           </div>
           <div id="aiTestResultBox" style="display:none; margin-top:10px; padding:10px; border-radius:10px; background:var(--surface); border:1px solid var(--border); font-size:12.5px;"></div>
           <div id="aiUsageSummary" class="ai-usage-summary" role="status">Đang tải thống kê các lượt chat gần đây…</div>
-          <div style="margin-top:5px;color:var(--muted);font-size:12px;line-height:1.4;">Thống kê dựa trên tối đa 500 lượt chat gần nhất; tỷ lệ thành công tính trên các lượt có thử gọi Gemini. Câu trả lời nội bộ và lượt bị chặn được tách riêng. Mặc định: tối đa 20 tin/phút mỗi phiên, 120 tin/phút toàn tiệm, 3.000 tin/ngày; Gemini tối đa 8 lượt/phút mỗi phiên, 60 lượt/phút toàn tiệm và 500 lượt/ngày. Script Properties tương ứng: CHAT_SESSION_PER_MINUTE, CHAT_GLOBAL_PER_MINUTE, CHAT_DAILY_REQUEST_LIMIT, AI_SESSION_PER_MINUTE, AI_GLOBAL_PER_MINUTE, AI_DAILY_CALL_LIMIT.</div>
+          <div style="margin-top:5px;color:var(--muted);font-size:12px;line-height:1.4;">Tính trên 500 lượt chat gần nhất.</div>
         </div>
       </section>
     </div>
@@ -2194,7 +2220,7 @@
             <option value="paper">Giấy / Bao thư (tồn kho theo tờ/bao; bán lẻ, có thể bật thêm bán theo gói)</option>
             <option value="item">Bộ kit / Sổ tay / Dụng cụ (Bán trực tiếp theo từng cái/bộ)</option>
           </select>
-          <div style="margin-top:3px; color:var(--muted); font-size:12px; line-height:1.4;">Mặc định là giấy/bao thư; chỉ đổi loại nếu đang thêm bộ kit, sổ tay hoặc dụng cụ.</div>
+          <div style="margin-top:3px; color:var(--muted); font-size:12px; line-height:1.4;">Chỉ đổi khi thêm kit, sổ, dụng cụ.</div>
         </div>
 
         <div class="grid-2">
@@ -2226,12 +2252,12 @@
         <div id="paperStockManagedNote" class="paste-helper" style="display:none;">
           <strong>Tồn giấy được quản lý tại một nơi</strong>
           <div id="paperStockManagedSummary" style="margin-top:3px;"></div>
-          <div id="paperStockManagedHint" style="margin-top:3px;">Sau khi tạo sản phẩm, hãy dùng “Tồn kho” trên thẻ sản phẩm để cập nhật số lượng.</div>
+          <div id="paperStockManagedHint" style="margin-top:3px;">Nhập số lượng ở “Tồn kho” sau khi tạo.</div>
         </div>
 
         <label class="product-pack-toggle" id="paperPackToggleGroup" for="prodHasPack">
           <input type="checkbox" id="prodHasPack" onchange="toggleProductTypeFields()" />
-          <span><strong>Sản phẩm này có bán theo gói</strong><small>Mặc định chỉ bán theo đơn vị tính bên dưới. Tích chọn nếu cần thêm quy cách và giá gói.</small></span>
+          <span><strong>Sản phẩm này có bán theo gói</strong><small>Tích để thêm giá theo gói.</small></span>
         </label>
 
         <div id="paperPackSection" style="background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:10px; display:none; flex-direction:column; gap:8px;">
@@ -2268,12 +2294,12 @@
         <div class="form-group product-sale-form-group">
           <label for="prodSalePercent">Giảm giá riêng cho sản phẩm (%)</label>
           <input type="number" id="prodSalePercent" min="0" max="90" step="1" class="input" value="0" inputmode="numeric" />
-          <small class="product-sale-help">0 = không giảm. Tỷ lệ áp dụng cho cả giá lẻ và giá gói; giá gốc vẫn được giữ để đối chiếu.</small>
+          <small class="product-sale-help">0 = không giảm.</small>
         </div>
 
         <label class="product-pack-toggle" id="prodMixEligibleGroup" for="prodMixEligible">
           <input type="checkbox" id="prodMixEligible" />
-          <span><strong>Cho phép dùng sản phẩm này trong gói Mix A5</strong><small>Bỏ chọn nếu không muốn ghép mẫu giấy này vào gói Mix 10 tờ. Sản phẩm vẫn được bán riêng như bình thường.</small></span>
+          <span><strong>Cho phép dùng sản phẩm này trong gói Mix A5</strong><small>Bỏ chọn để không ghép vào Mix 10 tờ.</small></span>
         </label>
 
         <div class="form-group">
@@ -2288,7 +2314,7 @@
             <button type="button" class="btn btn-soft btn-sm product-image-picker-btn" id="chooseProductImagesBtn" onclick="document.getElementById('productImageFiles').click()">+ Chọn ảnh</button>
             <span id="productImageCount" class="product-image-count" aria-live="polite">0 / 10 ảnh</span>
           </div>
-          <div id="productImageHelper" style="margin-top:4px; color:var(--muted); font-size:12px; line-height:1.4;">Có thể chọn nhiều ảnh cùng lúc. Ảnh đầu tiên sẽ là ảnh chính; hãy chọn theo thứ tự hiển thị mong muốn.</div>
+          <div id="productImageHelper" style="margin-top:4px; color:var(--muted); font-size:12px; line-height:1.4;">Ảnh đầu là ảnh chính.</div>
           <div id="productImagePreviews" class="product-image-grid"></div>
           <span id="uploadStatus" role="status" aria-live="polite" style="display:block; margin-top:6px; font-size:12px; color:var(--accent);"></span>
         </div>
@@ -2698,7 +2724,7 @@
       </div>
       <div id="adminQrMeta" style="font-size:13px;color:var(--muted);"></div>
       <img id="adminQrImage" class="admin-qr-image" alt="Mã QR VietQR để thanh toán" />
-      <div id="adminQrHint" class="paste-helper" style="margin-bottom:10px;">Bạn có thể mở lại QR từ thẻ đơn hàng nếu chưa lưu hoặc copy.</div>
+      <div id="adminQrHint" class="paste-helper" style="margin-bottom:10px;">Mở lại QR từ thẻ đơn.</div>
       <div class="admin-qr-actions">
         <button type="button" id="adminQrCopyBtn" class="btn btn-primary" onclick="copyActiveQrImage()">Copy ảnh QR</button>
         <button type="button" id="adminQrSaveBtn" class="btn btn-soft" onclick="saveActiveQrImage()">Lưu ảnh PNG</button>
@@ -2726,7 +2752,7 @@
         </div>
         <div id="paperLotsList" style="display:flex;flex-direction:column;gap:9px;max-height:42vh;overflow:auto;"></div>
         <div id="paperLotsPreview" class="paste-helper" aria-live="polite"></div>
-        <div style="font-size:12px;color:var(--muted);">Mã mẻ tự sinh khi lưu. Tồn tổng sẵn bán và chờ gia keo sẽ được tính lại từ tổng số lượng các mẻ.</div>
+        <div style="font-size:12px;color:var(--muted);">Mã mẻ và tồn tổng tự tính.</div>
         <button type="submit" class="btn btn-primary" id="savePaperLotsBtn">Lưu mẻ & cập nhật tồn tổng</button>
       </form>
     </div>
@@ -2767,17 +2793,17 @@
       <form id="consignmentLedgerForm" onsubmit="saveConsignmentLedgerEntry(event)" style="display:flex;flex-direction:column;gap:9px;">
         <input type="hidden" id="consignmentLedgerOrderId" />
         <div class="form-group">
-          <label for="consignmentLedgerKind">Loại ghi nhận</label>
+          <label for="consignmentLedgerKind">Loại</label>
           <select id="consignmentLedgerKind" class="select" onchange="updateConsignmentLedgerFormLabel()">
-            <option value="due">Đã đối soát · cửa hàng sẽ chuyển</option>
-            <option value="received">Đã nhận tiền</option>
+            <option value="due">Đã bán (doanh thu)</option>
+            <option value="received">Đã nhận</option>
           </select>
         </div>
         <div class="grid-2">
-          <div class="form-group"><label for="consignmentLedgerDate">Ngày ghi nhận</label><input id="consignmentLedgerDate" class="input" type="date" required /></div>
-          <div class="form-group"><label id="consignmentLedgerAmountLabel" for="consignmentLedgerAmount">Số tiền sẽ chuyển (đ)</label><input id="consignmentLedgerAmount" class="input" type="number" min="1" step="1" inputmode="numeric" placeholder="Ví dụ: 300000" required /></div>
+          <div class="form-group"><label for="consignmentLedgerDate">Ngày</label><input id="consignmentLedgerDate" class="input" type="date" required /></div>
+          <div class="form-group"><label id="consignmentLedgerAmountLabel" for="consignmentLedgerAmount">Số tiền (đ)</label><input id="consignmentLedgerAmount" class="input" type="number" min="1" step="1" inputmode="numeric" placeholder="Ví dụ: 300000" required /></div>
         </div>
-        <div class="form-group"><label for="consignmentLedgerNote">Kỳ đối soát / ghi chú</label><input id="consignmentLedgerNote" class="input" type="text" maxlength="500" placeholder="Ví dụ: Đối soát tháng 12" /></div>
+        <div class="form-group"><label for="consignmentLedgerNote">Ghi chú</label><input id="consignmentLedgerNote" class="input" type="text" maxlength="500" placeholder="Ví dụ: Đối soát tháng 12" /></div>
         <button type="submit" class="btn btn-primary" id="saveConsignmentLedgerBtn">Ghi nhận</button>
       </form>
       <div id="consignmentLedgerHistory" style="margin-top:12px;"></div>
@@ -5198,7 +5224,7 @@
     function getPrimaryOrderTemplate(status, orderId) {
       if (status === "Chờ xác nhận") return { type: "confirm", label: "Xác nhận đơn" };
       if (["Đã xác nhận", "Đang giao"].includes(status)) {
-        return { type: "shipped", label: "Thông tin vận chuyển" };
+        return { type: "shipped", label: "Tin vận chuyển" };
       }
       if (status === "Hoàn thành") {
         return getLoyaltyVoucherForOrder(orderId)
@@ -5350,7 +5376,7 @@
       if (!btn) return;
       const info = detectTrackingCarrier(codeVal);
       btn.disabled = !info.hasCode;
-      btn.textContent = info.hasCode ? `Tra ${info.carrier} ↗` : "Tra vận đơn";
+      btn.textContent = info.hasCode ? `Tra ${info.carrier} ↗` : "Tra";
     }
 
     function openTrackingLookup(orderId) {
@@ -5603,11 +5629,11 @@
     function consignmentBreakdownHtml(order, withHistory) {
       const t = getConsignmentTotals(order.orderId);
       const goods = getConsignmentGoodsValue(order);
-      const rows = [["Tiền hàng ký gửi", goods], ["Cửa hàng đã đối soát", t.due], ["Đã nhận", t.received],
-        [t.balance >= 0 ? "Còn phải thu" : "Đã nhận dư", Math.abs(t.balance)], ["Chưa đối soát", Math.max(0, goods - t.due)]];
+      const rows = [["Tiền hàng", goods], ["Đã bán", t.due], ["Đã nhận", t.received],
+        [t.balance >= 0 ? "Còn thu" : "Nhận dư", Math.abs(t.balance)]];
       const history = !withHistory ? "" : (t.entries.length
-        ? t.entries.map(e => `<div class="consign-row consign-log"><span>${escapeHtml(e.date || "")} · ${e.kind === "due" ? "Đối soát" : "Nhận tiền"}${e.note ? ` · ${escapeHtml(e.note)}` : ""}</span><span>${fmtVND(e.amount)}</span></div>`).join("")
-        : `<div class="consign-log">Chưa có lần đối soát hoặc nhận tiền.</div>`);
+        ? t.entries.map(e => `<div class="consign-row consign-log"><span>${escapeHtml(e.date || "")} · ${e.kind === "due" ? "Đã bán" : "Đã nhận"}${e.note ? ` · ${escapeHtml(e.note)}` : ""}</span><span>${fmtVND(e.amount)}</span></div>`).join("")
+        : `<div class="consign-log">Chưa có ghi nhận.</div>`);
       return `<div class="consign-box">${rows.map(([label, value]) => `<div class="consign-row"><span>${label}</span><strong>${fmtVND(value)}</strong></div>`).join("")}${history}</div>`;
     }
 
@@ -5639,10 +5665,7 @@
       const statsEl = document.getElementById("monthlySummaryStats");
       if (monthEl) monthEl.textContent = formatMonthLabel(monthKey);
       if (statsEl) statsEl.innerHTML = `
-        <div class="month-summary-item"><span class="month-summary-label">Đơn hàng</span><strong class="month-summary-value">${stats.activeOrders}</strong><span class="month-summary-label">${stats.totalOrders} tạo trong tháng · ${stats.completedOrders} hoàn tất trong tháng</span></div>
-        <div class="month-summary-item"><span class="month-summary-label">Doanh thu ghi nhận</span><strong class="month-summary-value">${fmtVND(stats.directRevenue)}</strong><span class="month-summary-label">Bán trực tiếp, không gồm ký gửi</span></div>
-        <div class="month-summary-item"><span class="month-summary-label">Ký gửi · tiền hàng</span><strong class="month-summary-value">${fmtVND(summarizeConsignment(allOrders, monthKey).goods)}</strong><span class="month-summary-label">Đã nhận ${fmtVND(stats.consignmentReceived)} · còn thu (lũy kế) ${fmtVND(stats.consignmentReceivable)}</span></div>
-        <div class="month-summary-item"><span class="month-summary-label">Đơn hủy</span><strong class="month-summary-value">${stats.canceledOrders}</strong></div>`;
+        <div class="month-summary-item"><span class="month-summary-label">Đơn</span><strong class="month-summary-value">${stats.activeOrders}</strong></div><div class="month-summary-item"><span class="month-summary-label">Doanh thu</span><strong class="month-summary-value">${fmtVND(stats.directRevenue)}</strong></div><div class="month-summary-item"><span class="month-summary-label">Ký gửi đã bán</span><strong class="month-summary-value">${fmtVND(stats.consignmentDue)}</strong></div><div class="month-summary-item"><span class="month-summary-label">Đơn hủy</span><strong class="month-summary-value">${stats.canceledOrders}</strong></div>`;
     }
 
     function renderOrderStats() {
@@ -5670,35 +5693,20 @@
       const freeshipCount = validOrders.filter(o => Number(o.shipFee || 0) === 0).length;
       const scope = monthFilter ? formatMonthLabel(monthFilter) : "Tất cả thời gian";
       const scopeEl = document.getElementById("orderStatsScope");
-      if (scopeEl) scopeEl.textContent = `Các chỉ số dưới đây: ${scope}${searchQ ? " · đang áp dụng từ khóa tìm kiếm" : ""}`;
+      if (scopeEl) scopeEl.textContent = `${scope}${searchQ ? " · đang tìm" : ""}`;
 
-      const consign = summarizeConsignment(allOrders.filter(matchesSearch), monthFilter);
+      const scoped = allOrders.filter(matchesSearch);
+      const cMonth = monthFilter || currentVnMonthKey();
+      const m = summarizeConsignment(scoped, cMonth), all = summarizeConsignment(scoped, "");
+      const cRows = [["Tiền hàng", "goods"], ["Đã bán", "due"], ["Đã nhận", "received"]];
       document.getElementById("orderStats").innerHTML = `
-        <div class="stat-box">
-          <div class="stat-label">Chờ xác nhận</div>
-          <div class="stat-val">${pendingCount} đơn</div>
-          <div class="stat-sub">Tổng ${validOrders.length} đơn hợp lệ</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">Doanh thu ghi nhận</div>
-          <div class="stat-val">${fmtVND(netGoodsRev)}</div>
-          <div class="stat-sub">Bán trực tiếp, không gồm ký gửi</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">Ký gửi · tiền hàng</div>
-          <div class="stat-val">${fmtVND(consign.goods)}</div>
-          <div class="stat-sub">Đã đối soát ${fmtVND(consign.due)} · đã nhận ${fmtVND(consign.received)}</div>
-          <div class="stat-sub">Lũy kế: còn thu ${fmtVND(consign.receivable)} · chưa đối soát ${fmtVND(consign.unreconciled)}</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">Phí ship tiệm trả</div>
-          <div class="stat-val">${fmtVND(shopSubsidizedShip)}</div>
-          <div class="stat-sub">${freeshipCount} đơn freeship • Hãng thu ${fmtVND(totalCourierShip)}</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">Tổng ship</div>
-          <div class="stat-val">${fmtVND(totalCourierShip)}</div>
-          <div class="stat-sub">Khách trả ${fmtVND(customerPaidShip)} • Tiệm bù ${fmtVND(shopSubsidizedShip)}</div>
+        <div class="stat-box"><div class="stat-label">Chờ xác nhận</div><div class="stat-val">${pendingCount}</div><div class="stat-sub">/ ${validOrders.length} đơn</div></div>
+        <div class="stat-box"><div class="stat-label">Doanh thu</div><div class="stat-val">${fmtVND(netGoodsRev)}</div></div>
+        <div class="stat-box"><div class="stat-label">Ship tiệm bù</div><div class="stat-val">${fmtVND(shopSubsidizedShip)}</div><div class="stat-sub">Hãng ${fmtVND(totalCourierShip)} · ${freeshipCount} freeship</div></div>
+        <div class="stat-box consign-stat">
+          <table><caption>Ký gửi</caption><tr><th></th><th>${escapeHtml(formatMonthLabel(cMonth))}</th><th>Tất cả</th></tr>
+          ${cRows.map(([label, key]) => `<tr><th>${label}</th><td>${fmtVND(m[key])}</td><td>${fmtVND(all[key])}</td></tr>`).join("")}
+          <tr><th>Còn thu</th><td></td><td><strong>${fmtVND(all.receivable)}</strong></td></tr></table>
         </div>
       `;
       return validOrders;
@@ -5734,7 +5742,7 @@
       const total = tasks.reduce((sum, task) => sum + task.count, 0);
       const totalEl = document.getElementById("adminActionTotal");
       if (totalEl) { totalEl.textContent = `${total} việc`; totalEl.className = `badge ${total ? "badge-warn" : "badge-ok"}`; }
-      box.innerHTML = tasks.map(task => `<button type="button" class="admin-action-item" onclick="openAdminTask('${task.key}')"><span class="admin-action-label">${escapeHtml(task.label)}</span><span class="admin-action-count ${task.count ? "" : "zero"}">${task.count}</span></button>`).join("");
+      box.innerHTML = tasks.filter(task => task.count > 0).map(task => `<button type="button" class="admin-action-item" onclick="openAdminTask('${task.key}')"><span class="admin-action-label">${escapeHtml(task.label)}</span><span class="admin-action-count ${task.count ? "" : "zero"}">${task.count}</span></button>`).join("");
     }
 
     function renderAdminReminders() {
@@ -5830,7 +5838,7 @@
       return percent > 0 ? `Cọc ${percent}%` : "Tiền cọc";
     }
 
-    function openConsignmentLedger(orderId) {
+    function openConsignmentLedger(orderId, kind = "due") {
       const order = allOrders.find(item => String(item.orderId) === String(orderId));
       if (!order || !isConsignmentOrder(order)) { showToast("Chỉ mở sổ cho đơn Ký gửi."); return; }
       activeConsignmentOrderId = String(order.orderId);
@@ -5839,7 +5847,7 @@
       document.getElementById("consignmentLedgerDate").value = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
       document.getElementById("consignmentLedgerAmount").value = "";
       document.getElementById("consignmentLedgerNote").value = "";
-      document.getElementById("consignmentLedgerKind").value = "due";
+      document.getElementById("consignmentLedgerKind").value = kind;
       updateConsignmentLedgerFormLabel();
       renderConsignmentLedger();
       document.getElementById("consignmentLedgerModal").classList.add("open");
@@ -5854,7 +5862,7 @@
       const isReceipt = document.getElementById("consignmentLedgerKind")?.value === "received";
       const label = document.getElementById("consignmentLedgerAmountLabel");
       const input = document.getElementById("consignmentLedgerAmount");
-      if (label) label.textContent = isReceipt ? "Số tiền đã nhận (đ)" : "Số tiền cửa hàng sẽ chuyển (đ)";
+      if (label) label.textContent = isReceipt ? "Tiền đã nhận (đ)" : "Doanh thu hàng đã bán (đ)";
       if (input) input.placeholder = isReceipt ? "Ví dụ: 150000" : "Ví dụ: 300000";
     }
 
@@ -5862,14 +5870,13 @@
       const order = allOrders.find(item => String(item.orderId) === String(activeConsignmentOrderId));
       if (!order) return;
       const totals = getConsignmentTotals(activeConsignmentOrderId);
-      const balanceText = totals.balance >= 0 ? `Còn phải thu <strong>${fmtVND(totals.balance)}</strong>` : `Đã nhận dư <strong>${fmtVND(Math.abs(totals.balance))}</strong>`;
       const summary = document.getElementById("consignmentLedgerSummary");
-      if (summary) summary.innerHTML = `Tiền hàng ký gửi <strong>${fmtVND(getConsignmentGoodsValue(order))}</strong> · Đã đối soát <strong>${fmtVND(totals.due)}</strong> · Đã nhận <strong>${fmtVND(totals.received)}</strong> · ${balanceText}`;
+      if (summary) summary.innerHTML = consignmentBreakdownHtml(order, false);
       const history = document.getElementById("consignmentLedgerHistory");
       if (!history) return;
       history.innerHTML = totals.entries.length
-        ? `<strong style="display:block;margin-bottom:6px;color:var(--primary);font-size:12.5px;">Lịch sử ghi nhận</strong><div style="display:grid;gap:6px;">${totals.entries.map(entry => `<div style="display:flex;justify-content:space-between;gap:8px;padding:7px 8px;border:1px solid var(--border);border-radius:8px;font-size:12px;"><span><strong>${entry.kind === "due" ? "Đã đối soát · sẽ chuyển" : "Đã nhận tiền"}</strong><br><span style="color:var(--muted);">${escapeHtml(entry.date || "")}${entry.note ? ` · ${escapeHtml(entry.note)}` : ""}</span></span><strong style="white-space:nowrap;">${fmtVND(entry.amount)}</strong></div>`).join("")}</div>`
-        : `<div style="padding:8px 0;color:var(--muted);font-size:12px;">Chưa có lần đối soát hoặc nhận tiền.</div>`;
+        ? `<strong style="display:block;margin-bottom:6px;color:var(--primary);font-size:12.5px;">Lịch sử ghi nhận</strong><div style="display:grid;gap:6px;">${totals.entries.map(entry => `<div style="display:flex;justify-content:space-between;gap:8px;padding:7px 8px;border:1px solid var(--border);border-radius:8px;font-size:12px;"><span><strong>${entry.kind === "due" ? "Đã bán" : "Đã nhận"}</strong><br><span style="color:var(--muted);">${escapeHtml(entry.date || "")}${entry.note ? ` · ${escapeHtml(entry.note)}` : ""}</span></span><strong style="white-space:nowrap;">${fmtVND(entry.amount)}</strong></div>`).join("")}</div>`
+        : `<div style="padding:8px 0;color:var(--muted);font-size:12px;">Chưa có ghi nhận.</div>`;
     }
 
     async function saveConsignmentLedgerEntry(event) {
@@ -5898,7 +5905,7 @@
         renderConsignmentLedger();
         renderOrders();
         renderMonthlyOrderStats();
-        showToast(kind === "due" ? "Đã ghi khoản ký gửi đối soát / phải thu." : "Đã ghi nhận tiền ký gửi đã nhận.");
+        showToast(kind === "due" ? "Đã ghi doanh thu ký gửi." : "Đã ghi tiền nhận.");
       } catch (error) {
         allConsignmentEntries = allConsignmentEntries.filter(entry => entry !== draft);
         renderConsignmentLedger();
@@ -6001,11 +6008,11 @@
 
         const payBadgeClass = isPaid ? "badge-ok" : (hasDeposit ? "badge-warn" : (isPendingTransfer ? "badge-warn" : "badge-info"));
         const payBadgeLabel = isPaid
-          ? "Đã thanh toán đủ"
+          ? "Đã trả đủ"
           : (awaitingDeposit
-            ? `Chờ xác nhận cọc ${fmtVND(o.depositAmount)}`
+            ? "Chờ cọc"
             : (hasDeposit && depositConfirmed
-              ? (balancePaymentMethod === "COD" ? `Đã nhận cọc · còn COD ${fmtVND(balanceDue)}` : `Đã nhận cọc · chờ CK ${fmtVND(balanceDue)}`)
+              ? "Đã cọc"
               : (o.paymentMethod === "Khách báo đã CK" ? "Khách báo đã CK" : (isPendingTransfer ? "Chờ xác nhận CK" : "COD"))));
 
         return `
@@ -6014,9 +6021,9 @@
               <div>
                 <strong style="display:block; color:var(--primary); font-size:14.5px;">#${escapeHtml(o.orderId)}</strong>
                 <div style="font-size:13px; font-weight:700; color:var(--text); margin-top:3px; overflow-wrap:anywhere;">${escapeHtml(o.customerName)}</div>
-                <div style="font-size:13px; font-weight:700; color:var(--primary); margin-top:3px;">${isConsignment ? `Tiền hàng ký gửi: ${fmtVND(getConsignmentGoodsValue(o))}` : `Tổng: ${fmtVND(o.total)}`}</div>
-                ${isConsignment ? `<div class="order-deposit-summary">Đã nhận ${fmtVND(consignmentTotals.received)} · ${consignmentTotals.balance >= 0 ? `còn phải thu ${fmtVND(consignmentTotals.balance)}` : `nhận dư ${fmtVND(-consignmentTotals.balance)}`}</div>` : ""}
-                ${hasDeposit ? `<div class="order-deposit-summary"><strong>${depositConfirmed ? "Cọc đã nhận" : "Chưa nhận cọc"}</strong> · ${depositPercentLabel(o)}: <strong>${fmtVND(o.depositAmount)}</strong> · Còn lại: <strong>${fmtVND(balanceDue)}</strong> (${balancePaymentMethod === "COD" ? "COD" : "chuyển khoản"})</div>` : ""}
+                <div style="font-size:13px; font-weight:700; color:var(--primary); margin-top:3px;">${isConsignment ? `Tiền hàng: ${fmtVND(getConsignmentGoodsValue(o))}` : `Tổng: ${fmtVND(o.total)}`}</div>
+                ${isConsignment ? `<div class="order-deposit-summary">Bán ${fmtVND(consignmentTotals.due)} · nhận ${fmtVND(consignmentTotals.received)} · còn ${fmtVND(consignmentTotals.balance)}</div>` : ""}
+                ${hasDeposit ? `<div class="order-deposit-summary">${depositConfirmed ? "Đã cọc" : "Chờ cọc"} <strong>${fmtVND(o.depositAmount)}</strong> · còn <strong>${fmtVND(balanceDue)}</strong> ${balancePaymentMethod === "COD" ? "COD" : "CK"}</div>` : ""}
                 <div style="font-size:12px; color:var(--muted);">${escapeHtml(formatOrderCreatedAt(o.createdAt, o.orderId))}</div>
               </div>
               <div style="display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end;">
@@ -6102,21 +6109,15 @@
 
             <!-- Ô nhập nhanh mã vận đơn + Nút tự động nhận diện tra cứu -->
             <div class="tracking-row">
-              <input type="text" id="trackInp_${escapeHtml(o.orderId)}" aria-label="Mã vận đơn đơn ${escapeHtml(o.orderId)}" class="input" value="${escapeHtml(o.trackingCode || "")}" placeholder="Nhập vận đơn (SPX / GHN / GHTK...)" oninput="updateTrackingBtnUi('${safeOrderId}', this.value); queueSaveOrderQuickFields('${safeOrderId}')" />
+              <input type="text" id="trackInp_${escapeHtml(o.orderId)}" aria-label="Mã vận đơn đơn ${escapeHtml(o.orderId)}" class="input" value="${escapeHtml(o.trackingCode || "")}" placeholder="Mã vận đơn" oninput="updateTrackingBtnUi('${safeOrderId}', this.value); queueSaveOrderQuickFields('${safeOrderId}')" />
               <button type="button" id="trackBtn_${escapeHtml(o.orderId)}" class="track-lookup-btn" ${trackInfo.hasCode ? "" : "disabled"} onclick="openTrackingLookup('${safeOrderId}')">
-                ${trackInfo.hasCode ? `Tra ${escapeHtml(trackInfo.carrier)} ↗` : "Tra vận đơn"}
+                ${trackInfo.hasCode ? `Tra ${escapeHtml(trackInfo.carrier)} ↗` : "Tra"}
               </button>
               <input type="number" id="shopShipInp_${escapeHtml(o.orderId)}" aria-label="Phí vận chuyển ${escapeHtml(o.orderId)}" class="input" style="max-width:115px;" min="0" step="1000" value="${o.shopShipFee !== null && o.shopShipFee !== undefined ? escapeHtml(o.shopShipFee) : ""}" placeholder="Phí ship" oninput="queueSaveOrderQuickFields('${safeOrderId}')" />
             </div>
 
             <!-- Khối điều khiển cố định chống xô lệch trên điện thoại -->
             <div class="order-controls-wrap">
-                ${(awaitingDeposit || awaitingBalanceTransfer || (!hasDeposit && isPendingTransfer) || canShowOrderQr) ? `<div class="order-payment-actions">
-                  ${awaitingDeposit ? `<button type="button" class="btn btn-soft btn-sm" onclick="toggleOrderPayment('${safeOrderId}', this)">Đã nhận cọc</button>` : ""}
-                  ${awaitingBalanceTransfer ? `<button type="button" class="btn btn-soft btn-sm" onclick="toggleOrderPayment('${safeOrderId}', this)">Đã nhận đủ</button>` : ""}
-                  ${!hasDeposit && isPendingTransfer ? `<button type="button" class="btn btn-soft btn-sm" onclick="toggleOrderPayment('${safeOrderId}', this)">Đã nhận CK</button>` : ""}
-                  ${canShowOrderQr ? `<button type="button" class="btn btn-soft btn-sm" onclick="openOrderPaymentQr('${safeOrderId}')">${qrButtonLabel}</button>` : ""}
-                </div>` : ""}
               <div class="order-status-row">
                 <select aria-label="Trạng thái đơn hàng ${escapeHtml(o.orderId)}" class="select" ${pendingOrderStatusUpdates.has(String(o.orderId)) ? "disabled" : ""} onchange="changeOrderStatus('${safeOrderId}', this.value, this)">
                   ${(o.status === "Hoàn thành" ? ["Hoàn thành"] : (o.status === "Đang giao" ? ["Đang giao", "Hoàn thành"] : statuses)).map(st => `<option value="${st}" ${st === o.status ? 'selected' : ''}>${st}</option>`).join("")}
@@ -6141,11 +6142,17 @@
                   </div>
                 </div>
               </div>
-              <div class="order-action-grid ${(o.paymentMethod === "COD" && !isPaid) || isConsignment ? 'has-3' : ''}">
-                ${!isConsignment && o.paymentMethod === "COD" && !isPaid && !["Đã hủy","Hoàn thành"].includes(String(o.status || "")) ? `<button type="button" class="btn btn-soft btn-sm" onclick="changeOrderPaymentMethod('${safeOrderId}','Chuyển khoản trước',this)">Đổi sang CK · Tạo QR</button>` : ""}
-                ${isConsignment ? `<button type="button" class="btn btn-accent btn-sm" onclick="openConsignmentLedger('${safeOrderId}')">Đối soát ký gửi</button>` : ""}
-                <button type="button" class="btn btn-soft btn-sm" onclick="openEditOrderModal('${safeOrderId}')">Sửa đơn</button>
-                ${!["Đang giao", "Hoàn thành"].includes(String(o.status || "")) ? `<button type="button" class="btn btn-danger btn-sm" onclick="deleteOrderWithConfirm('${safeOrderId}', this)">Xóa đơn</button>` : `<button type="button" class="btn btn-danger btn-sm" disabled title="Không thể xóa đơn đang giao hoặc đã hoàn thành">Xóa đơn</button>`}
+              <div class="order-tools">
+                ${awaitingDeposit ? `<button type="button" class="tool-chip" onclick="toggleOrderPayment('${safeOrderId}', this)">✓ Cọc</button>` : ""}
+                ${awaitingBalanceTransfer ? `<button type="button" class="tool-chip" onclick="toggleOrderPayment('${safeOrderId}', this)">✓ Đủ tiền</button>` : ""}
+                ${!hasDeposit && isPendingTransfer ? `<button type="button" class="tool-chip" onclick="toggleOrderPayment('${safeOrderId}', this)">✓ Đã CK</button>` : ""}
+                ${canShowOrderQr ? `<button type="button" class="tool-chip" onclick="openOrderPaymentQr('${safeOrderId}')">QR</button>` : ""}
+                ${!isConsignment && o.paymentMethod === "COD" && !isPaid && !["Đã hủy","Hoàn thành"].includes(String(o.status || "")) ? `<button type="button" class="tool-chip" onclick="changeOrderPaymentMethod('${safeOrderId}','Chuyển khoản trước',this)">Đổi sang CK</button>` : ""}
+                ${isConsignment ? `<button type="button" class="tool-chip" onclick="openConsignmentLedger('${safeOrderId}','due')">+ Đã bán</button>` : ""}
+                ${isConsignment ? `<button type="button" class="tool-chip" onclick="openConsignmentLedger('${safeOrderId}','received')">+ Đã nhận</button>` : ""}
+                <span class="tool-gap"></span>
+                <button type="button" class="tool-icon" aria-label="Sửa đơn" title="Sửa đơn" onclick="openEditOrderModal('${safeOrderId}')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4"/></svg></button>
+                <button type="button" class="tool-icon danger" aria-label="Xóa đơn" title="Xóa đơn" ${["Đang giao", "Hoàn thành"].includes(String(o.status || "")) ? "disabled" : ""} onclick="deleteOrderWithConfirm('${safeOrderId}', this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button>
               </div>
             </div>
             ${auditHtml}
@@ -6565,15 +6572,16 @@
     async function deleteOrderWithConfirm(orderId, btnEl) {
       if (btnEl.dataset.confirming !== "1") {
         btnEl.dataset.confirming = "1";
-        btnEl.textContent = "Bấm lại để xóa";
-        btnEl.classList.remove("btn-danger");
-        btnEl.classList.add("btn-danger-confirm");
+        const icon = btnEl.innerHTML;
+        btnEl.textContent = "Xóa?";
+        
+        btnEl.classList.add("confirming");
         setTimeout(() => {
           if (btnEl && btnEl.dataset.confirming === "1") {
             btnEl.dataset.confirming = "0";
-            btnEl.textContent = "Xóa đơn";
-            btnEl.classList.remove("btn-danger-confirm");
-            btnEl.classList.add("btn-danger");
+            btnEl.innerHTML = icon;
+            btnEl.classList.remove("confirming");
+            
           }
         }, 3500);
         return;
@@ -9485,7 +9493,7 @@
         totalConsign += revenue; rowNumber++;
         const receivable = totals.balance >= 0 ? `Còn phải thu ${fmtVND(totals.balance)}` : `Đã nhận dư ${fmtVND(Math.abs(totals.balance))}`;
         consignRows.push([
-          rowNumber, entry.date, "Ký gửi đã đối soát", entry.orderId, order?.customerName || "",
+          rowNumber, entry.date, "Ký gửi đã bán", entry.orderId, order?.customerName || "",
           "Ký gửi", entry.note || "Khoản cửa hàng sẽ chuyển", revenue, 0, revenue,
           "Phải thu ký gửi", receivable
         ]);
@@ -9496,7 +9504,7 @@
       if (consignRows.length) {
         rows.push("", escCsv("KÝ GỬI (không cộng vào tổng doanh thu ở trên)"));
         consignRows.forEach(row => rows.push(row.map((value, col) => escCsv(value, [1,2,3,4,5,6,10,11].includes(col))).join(",")));
-        rows.push(["", "", "", "", "", "", "TỔNG KÝ GỬI ĐÃ ĐỐI SOÁT", totalConsign].map(value => escCsv(value)).join(","));
+        rows.push(["", "", "", "", "", "", "TỔNG KÝ GỬI ĐÃ BÁN", totalConsign].map(value => escCsv(value)).join(","));
       }
       const csvContent = "\uFEFF" + [headers.map(value => escCsv(value, true)).join(","), ...rows].join("\r\n");
       const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
