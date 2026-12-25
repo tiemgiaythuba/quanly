@@ -1676,6 +1676,27 @@
   .ico-qr { --i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%204h6v6H4zM14%204h6v6h-6zM4%2014h6v6H4zM14%2014h2v2h-2zM18%2018h2v2h-2z%27/%3E%3C/svg%3E"); }
   .topbar, .order-card { -webkit-backdrop-filter:none; backdrop-filter:none; }
 </style>
+<style id="theme-actions">
+  :root { --primary:#574236; --primary-hover:#3F2F27; }
+  .tab-btn.active, .pill.active, .admin-nav-item.active { background:var(--son); border-color:var(--son); color:#fff; }
+  .card-actions { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:10px; padding-top:10px; border-top:1px dashed var(--border); }
+  .card-actions .tool-chip { height:40px; }
+  .card-note { font-size:12.5px; color:var(--muted); }
+  .tool-chip.with-ico { display:inline-flex; align-items:center; gap:7px; }
+  .tool-chip.with-ico::before { content:""; width:17px; height:17px; background:currentColor; -webkit-mask:var(--i) center/contain no-repeat; mask:var(--i) center/contain no-repeat; }
+  .tool-icon.danger:not(.confirming):not(.btn-danger-confirm) { color:#94564C; }
+  .tool-icon.ico.btn-danger-confirm { width:auto; border-radius:999px; padding:0 14px; font-size:12.5px !important; background:var(--son-d); border-color:var(--son-d); color:#fff; }
+  .tool-icon.ico.btn-danger-confirm::before { display:none; }
+  .ico-eye { --i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M2%2012s3.5-6%2010-6%2010%206%2010%206-3.5%206-10%206S2%2012%202%2012zM12%209.5a2.5%202.5%200%201%200%200%205%202.5%202.5%200%200%200%200-5%27/%3E%3C/svg%3E"); }
+  .ico-eyeoff { --i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3%203l18%2018M10%206.2A10%2010%200%200%201%2012%206c6.5%200%2010%206%2010%206a17%2017%200%200%201-3%203.6M6.5%207.6C3.6%209.4%202%2012%202%2012s3.5%206%2010%206a10%2010%200%200%200%204-.8%27/%3E%3C/svg%3E"); }
+  .ico-stock { --i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%203l9%205-9%205-9-5zM3%2012l9%205%209-5M3%2016l9%205%209-5%27/%3E%3C/svg%3E"); }
+  .ico-link { --i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M10%2014a4%204%200%200%200%206%20.4l3-3a4%204%200%200%200-5.7-5.7l-1.5%201.5M14%2010a4%204%200%200%200-6-.4l-3%203a4%204%200%200%200%205.7%205.7l1.5-1.5%27/%3E%3C/svg%3E"); }
+  .ico-send { --i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M21%203L10%2014M21%203l-7%2018-4-7-7-4z%27/%3E%3C/svg%3E"); }
+  .ico-lock { --i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M6%2011h12v10H6zM8%2011V7a4%204%200%200%201%208%200v4%27/%3E%3C/svg%3E"); }
+  .ico-unlock { --i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M6%2011h12v10H6zM8%2011V7a4%204%200%200%201%207.5-2%27/%3E%3C/svg%3E"); }
+  .ico-check { --i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M5%2012l5%205%209-10%27/%3E%3C/svg%3E"); }
+  .ico-undo { --i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M9%207L4%2012l5%205M4%2012h10a6%206%200%200%201%206%206%27/%3E%3C/svg%3E"); }
+</style>
 </head>
 <body>
   <div class="api-activity" id="apiActivity" role="status" aria-live="polite" aria-hidden="true">Đang xử lý yêu cầu...<span class="api-activity-bar" aria-hidden="true"></span></div>
@@ -4672,9 +4693,9 @@
           <div class="admin-note-text">${escapeHtml(note.text)}</div>
           <div class="admin-note-meta"><span class="${isOverdue ? "overdue-label" : ""}">${isOverdue ? "Quá hạn · " : "Hạn · "}${escapeHtml(dueText)}</span><span>${pending ? "Đang đồng bộ…" : escapeHtml(note.createdBy || "")}</span></div>
           <div class="admin-note-actions">
-            <button type="button" class="mini-pill-btn" ${disabled} onclick="toggleAdminNoteDone('${safeId}',${note.isDone ? "false" : "true"})">${note.isDone ? "Mở lại" : "Hoàn tất"}</button>
-            <button type="button" class="mini-pill-btn" ${disabled} onclick="editAdminNote('${safeId}')">Sửa</button>
-            <button type="button" class="mini-pill-btn" ${disabled} onclick="deleteAdminNote('${safeId}')">Xóa</button>
+            <button type="button" class="tool-icon ico ${note.isDone ? "ico-undo" : "ico-check"}" aria-label="${note.isDone ? "Mở lại" : "Hoàn tất"}" title="${note.isDone ? "Mở lại" : "Hoàn tất"}" ${disabled} onclick="toggleAdminNoteDone('${safeId}',${note.isDone ? "false" : "true"})">${note.isDone ? "Mở lại" : "Hoàn tất"}</button>
+            <button type="button" class="tool-icon ico ico-edit" aria-label="Sửa ghi chú" title="Sửa" ${disabled} onclick="editAdminNote('${safeId}')">Sửa</button>
+            <button type="button" class="tool-icon ico ico-del danger" aria-label="Xóa ghi chú" title="Xóa" ${disabled} onclick="deleteAdminNote('${safeId}')">Xóa</button>
           </div>
         </article>`;
       }).join("");
@@ -7631,11 +7652,12 @@
               ${p.specs ? `<div class="product-specs-panel"><span class="product-info-heading">Chi tiết sản phẩm</span><div class="product-specs-text">${escapeHtml(p.specs)}</div></div>` : ""}
             </div>
 
-            <div class="item-action-grid product-action-grid actions-${actionCount}">
-              ${isLotTracked ? `<button type="button" class="btn btn-soft btn-sm" onclick="openPaperLotsModal('${safeId}')">Tồn kho mẻ</button>` : ""}
-              <button type="button" class="btn btn-soft btn-sm" onclick="openProductModal('${safeId}')">Sửa</button>
-              <button type="button" class="btn btn-soft btn-sm" onclick="toggleProdVis('${safeId}', ${!p.visible}, this)">${p.visible ? "Ẩn menu" : "Hiện menu"}</button>
-              <button type="button" class="btn btn-danger btn-sm" onclick="deleteProductWithConfirm('${safeId}', this)">Xóa mẫu</button>
+            <div class="card-actions">
+              ${isLotTracked ? `<button type="button" class="tool-chip with-ico ico-stock" onclick="openPaperLotsModal('${safeId}')">Tồn kho mẻ</button>` : `<span class="card-note">${p.visible ? "Đang hiện trên menu" : "Đang ẩn khỏi menu"}</span>`}
+              <span class="tool-gap"></span>
+              <button type="button" class="tool-icon ico ${p.visible ? "ico-eye" : "ico-eyeoff"}" aria-label="${p.visible ? "Ẩn khỏi menu" : "Hiện trên menu"}" title="${p.visible ? "Ẩn khỏi menu" : "Hiện trên menu"}" onclick="toggleProdVis('${safeId}', ${!p.visible}, this)"></button>
+              <button type="button" class="tool-icon ico ico-edit" aria-label="Sửa sản phẩm" title="Sửa sản phẩm" onclick="openProductModal('${safeId}')"></button>
+              <button type="button" class="tool-icon ico ico-del danger btn-danger" aria-label="Xóa mẫu" title="Xóa mẫu" onclick="deleteProductWithConfirm('${safeId}', this)"></button>
             </div>
           </div>
         `;
@@ -8034,9 +8056,11 @@
               <span class="badge ${f.active ? 'badge-ok' : 'badge-hidden'}">${f.active ? "Đang bật" : "Đang tắt"}</span>
             </div>
             <div style="font-size:13px; color:var(--text); margin-bottom:8px;">Đáp: ${escapeHtml(f.answer)}</div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; padding-top:8px; border-top:1px dashed var(--border);">
-              <button type="button" class="btn btn-soft btn-sm" onclick="openFaqModal('${safeId}')">Sửa</button>
-              <button type="button" class="btn btn-danger btn-sm" onclick="deleteFaqWithConfirm('${safeId}', this)">Xóa</button>
+            <div class="card-actions">
+              <span class="card-note">${f.active ? "Trợ lý đang dùng câu này" : "Trợ lý không dùng câu này"}</span>
+              <span class="tool-gap"></span>
+              <button type="button" class="tool-icon ico ico-edit" aria-label="Sửa câu hỏi" title="Sửa câu hỏi" onclick="openFaqModal('${safeId}')"></button>
+              <button type="button" class="tool-icon ico ico-del danger btn-danger" aria-label="Xóa câu hỏi" title="Xóa câu hỏi" onclick="deleteFaqWithConfirm('${safeId}', this)"></button>
             </div>
           </div>
         `;
@@ -8255,9 +8279,11 @@
               `).join("")}
             </div>
 
-            <div class="chat-session-actions">
-              <button type="button" class="btn btn-soft btn-sm" onclick="openLinkChatModal('${safeSid}', '${escapeAttrJs(s.orderId)}')">🔗 Gắn đơn hàng</button>
-              <button type="button" class="btn btn-danger btn-sm" onclick="deleteChatSessionConfirm('${safeSid}', this)">Xóa phiên chat</button>
+            <div class="card-actions">
+              <button type="button" class="tool-chip with-ico ico-link" onclick="openLinkChatModal('${safeSid}', '${escapeAttrJs(s.orderId)}')">${s.orderId ? "Đổi đơn" : "Gắn đơn"}</button>
+              <span class="card-note">${s.turns.length} lượt hỏi</span>
+              <span class="tool-gap"></span>
+              <button type="button" class="tool-icon ico ico-del danger btn-danger" aria-label="Xóa phiên chat" title="Xóa phiên chat" onclick="deleteChatSessionConfirm('${safeSid}', this)"></button>
             </div>
           </div>
         `;
@@ -8621,7 +8647,7 @@
           <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;"><div style="display:flex;align-items:flex-start;gap:8px;min-width:0;"><button type="button" class="admin-sort-handle" data-sort-handle="feedback" aria-label="Kéo để sắp xếp đánh giá của ${escapeHtml(item.customerHandle || "Khách hàng")}" title="Kéo để sắp xếp đánh giá">⋮⋮</button><strong style="font-size:13px;">${escapeHtml(item.customerHandle || "Khách hàng")}</strong></div><span style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;"><span class="badge ${statusClass}">${statusLabel}</span><span class="badge badge-info" title="Tổng lượt thích công khai">♥ ${Math.max(0, Number(item.likes || 0))}</span></span></div>
           <div style="font-size:12.5px; line-height:1.5; margin-top:5px; white-space:pre-line;">${escapeHtml(item.content || "")}</div>
           <div class="feedback-admin-meta"><span>${escapeHtml(item.paperType || "Chưa ghi loại giấy")}</span>${item.purchaseDate ? `<span>Mua ${escapeHtml(feedbackDateDisplay(item.purchaseDate))}</span>` : ""}${item.orderId ? `<span>Đơn #${escapeHtml(item.orderId)}</span>` : ""}${item.consent ? `<span>Đã có đồng ý</span>` : `<span style="color:var(--warn-text);">Chưa xác nhận đồng ý</span>`}</div>
-          <div class="feedback-admin-actions"><button type="button" class="btn btn-soft btn-sm" ${feedbackActionBusy.has(String(item.id)) ? "disabled" : ""} onclick="editFeedback('${escapeAttrJs(item.id)}')">Sửa</button><button type="button" class="btn btn-soft btn-sm" ${feedbackActionBusy.has(String(item.id)) ? "disabled" : ""} onclick="toggleFeedbackStatus('${escapeAttrJs(item.id)}', this)">${feedbackActionBusy.has(String(item.id)) ? "Đang cập nhật..." : (item.status === "published" ? "Ẩn" : "Đăng")}</button><button type="button" class="btn ${feedbackDeleteConfirmTimers.has(String(item.id)) ? "btn-danger-confirm" : "btn-danger"} btn-sm" ${feedbackActionBusy.has(String(item.id)) ? "disabled" : ""} onclick="deleteFeedback('${escapeAttrJs(item.id)}', this)">${feedbackActionBusy.has(String(item.id)) ? "Đang xóa..." : (feedbackDeleteConfirmTimers.has(String(item.id)) ? "Bấm lại để xóa" : "Xóa")}</button></div>
+          <div class="card-actions"><span class="card-note">${item.status === "published" ? "Đang đăng" : "Đang ẩn"}</span><span class="tool-gap"></span><button type="button" class="tool-icon ico ico-edit" aria-label="Sửa" title="Sửa" ${feedbackActionBusy.has(String(item.id)) ? "disabled" : ""} onclick="editFeedback('${escapeAttrJs(item.id)}')">Sửa</button><button type="button" class="tool-icon ico ${item.status === "published" ? "ico-eye" : "ico-eyeoff"}" aria-label="${item.status === "published" ? "Ẩn đánh giá" : "Đăng đánh giá"}" title="${item.status === "published" ? "Ẩn đánh giá" : "Đăng đánh giá"}" ${feedbackActionBusy.has(String(item.id)) ? "disabled" : ""} onclick="toggleFeedbackStatus('${escapeAttrJs(item.id)}', this)">${feedbackActionBusy.has(String(item.id)) ? "Đang cập nhật..." : (item.status === "published" ? "Ẩn" : "Đăng")}</button><button type="button" class="tool-icon ico ico-del danger ${feedbackDeleteConfirmTimers.has(String(item.id)) ? "btn-danger-confirm" : "btn-danger"}" aria-label="Xóa đánh giá" title="Xóa đánh giá" ${feedbackActionBusy.has(String(item.id)) ? "disabled" : ""} onclick="deleteFeedback('${escapeAttrJs(item.id)}', this)">${feedbackActionBusy.has(String(item.id)) ? "Đang xóa..." : (feedbackDeleteConfirmTimers.has(String(item.id)) ? "Bấm lại để xóa" : "Xóa")}</button></div>
         </div>`;
       }).join("");
     }
@@ -8977,8 +9003,8 @@
               <div>
                 <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                   <strong style="font-size:14px; color:var(--primary); letter-spacing:0.3px;">${escapeHtml(v.code)}</strong>
-                  <button type="button" class="mini-pill-btn" onclick="copyTextToClipboard('${safeCode}', 'Đã copy mã ${safeCode}')">Copy mã</button>
-                  <button type="button" class="mini-pill-btn msg-btn" onclick="copyVoucherGiftMessage('${safeId}')">Copy tin gửi khách</button>
+                  
+                  
                 </div>
                 <div style="font-size:12px; color:var(--muted); margin-top:2px;">
                   ${v.customerName ? `👤 <strong>${escapeHtml(v.customerName)}</strong>` : "Mã dùng chung / khách lẻ"}
@@ -8995,10 +9021,13 @@
               ${v.usedOrderIds ? `<div style="font-size:12px; color:var(--muted);">Đơn đã áp dụng: ${escapeHtml(v.usedOrderIds)}</div>` : ""}
             </div>
 
-            <div class="item-action-grid" style="margin-top:8px; padding-top:8px;">
-              <button type="button" class="btn btn-soft btn-sm" onclick="openVoucherModal('${safeId}')">Sửa mã</button>
-              <button type="button" class="btn btn-soft btn-sm" onclick="toggleVoucherActive('${safeId}', this)">${v.isActive ? "Khóa mã" : "Mở khóa"}</button>
-              <button type="button" class="btn btn-danger btn-sm" onclick="deleteVoucherWithConfirm('${safeId}', this)">Xóa mã</button>
+            <div class="card-actions">
+              <button type="button" class="tool-chip with-ico ico-send" onclick="copyVoucherGiftMessage('${safeId}')">Tin gửi khách</button>
+              <span class="tool-gap"></span>
+              <button type="button" class="tool-icon ico ico-copy" aria-label="Copy mã" title="Copy mã" onclick="copyTextToClipboard('${safeCode}', 'Đã copy mã ${safeCode}')"></button>
+              <button type="button" class="tool-icon ico ${v.isActive ? "ico-lock" : "ico-unlock"}" aria-label="${v.isActive ? "Khóa mã" : "Mở khóa mã"}" title="${v.isActive ? "Khóa mã" : "Mở khóa mã"}" onclick="toggleVoucherActive('${safeId}', this)"></button>
+              <button type="button" class="tool-icon ico ico-edit" aria-label="Sửa mã" title="Sửa mã" onclick="openVoucherModal('${safeId}')"></button>
+              <button type="button" class="tool-icon ico ico-del danger btn-danger" aria-label="Xóa mã" title="Xóa mã" onclick="deleteVoucherWithConfirm('${safeId}', this)"></button>
             </div>
           </div>
         `;
