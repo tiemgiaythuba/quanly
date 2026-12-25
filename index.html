@@ -7363,7 +7363,7 @@
       const locked = ["Đã hủy", "Đang giao", "Hoàn thành"].includes(String(order?.status || ""));
       const ids = editingOrderItems[idx]._envDraft || info.ids;
       const unchosen = Array.from({ length: info.slots }, (_, i) => ids[i]).some(v => !v);
-      const selects = Array.from({ length: info.slots }, (_, i) => `<label style="flex:1;min-width:130px;font-size:13px;">Bao thư ${i + 1}<select class="select" ${locked ? "disabled" : ""} onchange="changeEditEnvelope(${idx}, ${i}, this.value)">${ids[i] ? "" : `<option value="" selected>Chưa chọn</option>`}${types.map(t => `<option value="${escapeHtml(t.id)}" ${String(t.id) === ids[i] ? "selected" : ""}>${escapeHtml(t.name)} (còn ${getEditOrderAvailable(t.id)})</option>`).join("")}</select></label>`).join("");
+      const selects = Array.from({ length: info.slots }, (_, i) => `<label style="flex:1 1 100%;min-width:0;font-size:13px;">Bao thư ${i + 1}<select class="select" ${locked ? "disabled" : ""} onchange="changeEditEnvelope(${idx}, ${i}, this.value)">${ids[i] ? "" : `<option value="" selected>Chưa chọn</option>`}${types.map(t => `<option value="${escapeHtml(t.id)}" ${String(t.id) === ids[i] ? "selected" : ""}>${escapeHtml(t.name)} (còn ${getEditOrderAvailable(t.id)})</option>`).join("")}</select></label>`).join("");
       const note = locked
         ? "Đơn đã gửi, hoàn thành hoặc hủy nên không đổi được bao thư."
         : (unchosen ? "Chưa chọn đủ bao thư nên kho bao thư chưa được trừ." : "");
