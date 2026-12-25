@@ -1751,6 +1751,46 @@
   .admin-reminders-kicker { text-transform:none; letter-spacing:0; font-weight:500; color:var(--muted); }
   .admin-note-text { font-size:13px; line-height:1.6; }
 </style>
+<style id="theme-autohide">
+  .modal-backdrop > :first-child, .admin-reminders-card, .admin-note-error-card, .admin-notes-panel { background:rgba(255,252,247,.52); }
+  .admin-reminders-card .admin-reminder-item { background:rgba(255,255,255,.5); border-color:#fff; }
+  @media (max-width:768px) {
+    .topbar { transition:transform .25s ease; }
+    .topbar.is-away { transform:translateY(-105%); }
+  }
+</style>
+<style id="theme-admin-surfaces">
+  /* Mọi nền trắng đặc đổi thành lớp kính; đổi ở biến màu nên khung viết kiểu inline cũng theo */
+  :root { --card:rgba(255,255,255,.55); --surface:rgba(255,255,255,.4); --border:rgba(120,90,70,.14); --lift:0 4px 16px rgba(107,60,45,.08); }
+  .login-box, .admin-note-item, .admin-note-form, .warehouse-stock-summary, .top-products-card, .voucher-item-card, .feedback-admin-card, .chat-session-card, .packing-panel, .packing-product-card, .packing-order-card, .product-lot-card, .admin-reminder-item, .edit-line-item, .order-items-box, .ai-usage-summary, .admin-action-card, .month-summary-card, .order-card, .card, .stat-box {
+    background:var(--card); border:1px solid #fff; box-shadow:var(--lift); }
+  .warehouse-stock-summary-group, .product-inventory-panel, .product-lot-panel, .product-price-panel, .product-specs-panel, .product-preorder-line, .product-reserve-note, .product-preorder-check, .product-pack-toggle, .packing-check-row, .packing-select-row, .packing-empty, .order-lot-control, .admin-trust-option, .admin-action-item, .admin-note-error-facts {
+    background:var(--surface); border:1px solid #fff; border-radius:14px; }
+  .login-box, .warehouse-stock-summary, .admin-note-item, .voucher-item-card, .feedback-admin-card, .packing-panel, .packing-product-card, .packing-order-card { border-radius:20px; }
+  .admin-note-item.overdue { background:rgba(255,238,232,.7); border-color:#E7B7A8; }
+  .order-lot-control.is-waiting { background:var(--warn-bg); }
+  main [style*="background:var(--surface)"], .modal-card [style*="background:var(--surface)"], .modal-card [style*="background:var(--bg)"], [style*="background:#fff; border"] { background:var(--surface) !important; border-color:#fff !important; border-radius:16px !important; }
+  /* Ô nhập, ô chọn, bộ lọc: cùng bo tròn */
+  .input, .select, .textarea, .tg-select-trigger, .order-filter-select { background:rgba(255,255,255,.55); border:1px solid var(--border); box-shadow:inset 0 1px 2px rgba(72,45,32,.05); }
+  input.input, .select, .tg-select-trigger { border-radius:999px; }
+  textarea.input, textarea.textarea { border-radius:18px; }
+  .input:focus, .select:focus, .textarea:focus { border-color:var(--son); background:#fff; }
+  /* Nút phụ: viên kính */
+  .pill:not(.active), .track-lookup-btn, .order-more-btn, .stats-collapse-toggle, .btn-soft {
+    background:linear-gradient(rgba(255,253,250,.55),rgba(255,253,250,.55)) padding-box,var(--edge) border-box; border:1px solid transparent; box-shadow:var(--halo); color:var(--ink); }
+  .pill, .track-lookup-btn, .stats-collapse-toggle, .order-action-grid .btn, .order-controls-wrap .btn { border-radius:999px; }
+  .order-controls-wrap .order-more-btn { border-radius:50%; width:40px; }
+  .track-lookup-btn:disabled, .order-more-btn:disabled, .order-controls-wrap .btn:disabled { box-shadow:none; opacity:.45; }
+  .order-controls-wrap .order-tools { padding:0 3px; }
+  .admin-note-actions { justify-content:flex-end; }
+  .admin-note-actions .tool-icon.ico { width:34px; height:34px; min-width:34px; min-height:34px; }
+  .admin-trust-option { display:flex; align-items:flex-start; gap:10px; text-align:left; }
+  .admin-trust-option > input { flex:none; margin-top:3px; }
+  .admin-trust-option > span { flex:1; text-align:left; }
+</style>
+<style id="theme-logo">
+  .brand-logo, .topbar .brand img { background:transparent; border:0; border-radius:0; object-fit:contain; box-shadow:none; }
+</style>
 </head>
 <body>
   <div class="api-activity" id="apiActivity" role="status" aria-live="polite" aria-hidden="true">Đang xử lý yêu cầu...<span class="api-activity-bar" aria-hidden="true"></span></div>
@@ -7707,7 +7747,7 @@
             </div>
 
             <div class="card-actions">
-              ${isLotTracked ? `<button type="button" class="tool-chip with-ico ico-stock" onclick="openPaperLotsModal('${safeId}')">Tồn kho mẻ</button>` : `<span class="card-note">${p.visible ? "Đang hiện trên menu" : "Đang ẩn khỏi menu"}</span>`}
+              ${isLotTracked ? `<button type="button" class="tool-chip with-ico ico-stock" onclick="openPaperLotsModal('${safeId}')">Tồn kho</button>` : `<span class="card-note">${p.visible ? "Đang hiện trên menu" : "Đang ẩn khỏi menu"}</span>`}
               <span class="tool-gap"></span>
               <button type="button" class="tool-icon ico ${p.visible ? "ico-eye" : "ico-eyeoff"}" aria-label="${p.visible ? "Ẩn khỏi menu" : "Hiện trên menu"}" title="${p.visible ? "Ẩn khỏi menu" : "Hiện trên menu"}" onclick="toggleProdVis('${safeId}', ${!p.visible}, this)"></button>
               <button type="button" class="tool-icon ico ico-edit" aria-label="Sửa sản phẩm" title="Sửa sản phẩm" onclick="openProductModal('${safeId}')"></button>
@@ -11335,6 +11375,20 @@
   let queued = false;
   new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; apply(); }); } }).observe(document.body, { childList:true, subtree:true, characterData:true });
   apply();
+})();
+</script>
+<script>
+// Điện thoại: lướt xuống thì ẩn thanh đầu trang, lướt lên thì hiện.
+(() => {
+  const head = document.querySelector(".topbar"), phone = matchMedia("(max-width:768px)");
+  if (!head) return;
+  let last = 0;
+  addEventListener("scroll", () => {
+    const y = Math.max(0, scrollY), dy = y - last;
+    if (Math.abs(dy) < 8 && y > 10) return;
+    last = y;
+    head.classList.toggle("is-away", phone.matches && dy > 0 && y > 80);
+  }, { passive:true });
 })();
 </script>
 </body>
