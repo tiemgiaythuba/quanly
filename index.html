@@ -1742,6 +1742,15 @@
   .modal-backdrop > :first-child, .admin-reminders-card, .admin-note-error-card, .admin-notes-panel { background:rgba(255,252,247,.6); -webkit-backdrop-filter:blur(10px) saturate(1.8); backdrop-filter:blur(10px) saturate(1.8); }
   .admin-reminders-card, .admin-notes-panel { border:var(--rim); }
 </style>
+<style id="theme-type">
+  button, input, select, textarea { font-family:inherit; }
+  .admin-reminder-title { font-size:13px; font-weight:600; line-height:1.5; }
+  .admin-reminder-item.note-item .admin-reminder-title { font-weight:400; line-height:1.6; white-space:pre-line; }
+  .admin-reminder-meta { font-size:12px; font-weight:400; margin-top:4px; }
+  .admin-reminders-summary { font-size:13px; line-height:1.55; }
+  .admin-reminders-kicker { text-transform:none; letter-spacing:0; font-weight:500; color:var(--muted); }
+  .admin-note-text { font-size:13px; line-height:1.6; }
+</style>
 </head>
 <body>
   <div class="api-activity" id="apiActivity" role="status" aria-live="polite" aria-hidden="true">Đang xử lý yêu cầu...<span class="api-activity-bar" aria-hidden="true"></span></div>
