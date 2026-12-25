@@ -7255,14 +7255,131 @@
       modeSel.innerHTML = opts;
     }
 
+    // ---- Bao thư trong form sửa đơn ----
+    // Số dòng thành phần (bao thư, gói) đi ngay sau một dòng gói.
+    function getEditComponentCount(idx) {
+      if (!editingOrderItems[idx]?.bundleKind) return 0;
+      let n = 0;
+      while (editingOrderItems[idx + 1 + n]?.isBundleComponent) n++;
+      return n;
+    }
+
+    function getEditEnvelopeInfo(idx) {
+      const line = editingOrderItems[idx];
+      if (!line || line.isBundleComponent) return null;
+      const byId = id => allProducts.find(p => String(p.id) === String(id));
+      const types = getAdminEnvelopeProducts();
+      if (line.bundleKind) {
+        const comps = editingOrderItems.slice(idx + 1, idx + 1 + getEditComponentCount(idx));
+        const source = byId(line.bundleSourceId)
+          || comps.map(c => byId(c.id)).find(p => p && (isAdminKitProduct(p) || ENVELOPE_COMBO_RE.test(normalizeText(p.name))))
+          || allProducts.find(p => String(line.name || "").startsWith(`${p.name} (`));
+        if (!source) return null;
+        const mode = line.bundleSourceMode || (types.includes(source) && Number(source.packSize) === 2 ? "pack" : "unit");
+        const ids = (line.bundleParts || []).flatMap(part => Array(Number(part.units || 1)).fill(String(part.id)));
+        return { source, mode, kind: line.bundleKind, slots: line.bundleKind === "letter_kit" ? 3 : 2, ids };
+      }
+      if (!line.id || line.buyMode === "custom" || line.buyMode === "mix") return null;
+      const source = byId(line.id);
+      if (!source) return null;
+      const mode = line.buyMode;
+      if (isAdminKitProduct(source)) return { source, mode, kind: "letter_kit", slots: 3, ids: [] };
+      if (mode === "pack" && Number(source.packSize) === 2 && types.includes(source)) return { source, mode, kind: "envelope_pair", slots: 2, ids: [String(source.id), String(source.id)] };
+      if (mode !== "pack" && ENVELOPE_COMBO_RE.test(normalizeText(source.name || ""))) return { source, mode, kind: "envelope_pair", slots: 2, ids: [] };
+      return null;
+    }
+
+    // Tồn có thể dùng = tồn kho + số đơn này đang giữ.
+    function getEditOrderAvailable(productId) {
+      const order = allOrders.find(o => String(o.orderId) === String(document.getElementById("editOrderId").value));
+      let held = 0;
+      try {
+        JSON.parse(order?.itemsJson || "[]").forEach(it => {
+          if (!it || String(it.id) !== String(productId)) return;
+          held += Number(it.deductedReadyUnits ?? (Number(it.baseUnits || 0) - Number(it.preorderUnits || 0))) || 0;
+        });
+      } catch (e) {}
+      return Number(allProducts.find(p => String(p.id) === String(productId))?.stock || 0) + held;
+    }
+
+    function getEditOrderDemand(productId) {
+      return editingOrderItems.reduce((sum, it) => {
+        if (String(it.id) !== String(productId)) return sum;
+        const size = it.buyMode === "pack" ? Math.max(1, Number(allProducts.find(p => String(p.id) === String(productId))?.packSize || 1)) : 1;
+        return sum + Number(it.qty || 1) * size;
+      }, 0);
+    }
+
+    function buildEditComponents(parent, source) {
+      const qty = Number(parent.qty || 1);
+      const line = (id, name, category, unitLabel, units) => ({ id, name, category, buyMode: "unit", unitLabel, qty: units, price: 0, baseUnits: units, isBundleComponent: true, bundleParentName: parent.name });
+      const comps = parent.bundleParts.map(part => line(part.id, `${part.name} (trong ${parent.name})`, part.category || "", part.unit || "bao", qty * part.units));
+      if (!(parent.bundleSourceMode === "pack" && getAdminEnvelopeProducts().includes(source))) {
+        const units = qty * (parent.bundleSourceMode === "pack" ? Math.max(1, Number(source.packSize || 1)) : 1);
+        comps.push(line(source.id, `${source.name} (kèm bao thư đã chọn)`, source.category || "", source.baseUnit || "gói", units));
+      }
+      return comps;
+    }
+
+    function changeEditEnvelope(idx, slot, id) {
+      const info = getEditEnvelopeInfo(idx);
+      if (!info) return;
+      const line = editingOrderItems[idx];
+      const ids = line._envDraft || Array.from({ length: info.slots }, (_, i) => info.ids[i] || "");
+      ids[slot] = id;
+      line._envDraft = ids;
+      if (ids.some(v => !v)) return renderEditingOrderItems();
+
+      const { source, mode, kind } = info;
+      const oldCount = getEditComponentCount(idx);
+      const before = editingOrderItems.slice(idx, idx + 1 + oldCount);
+      let next;
+      if (mode === "pack" && getAdminEnvelopeProducts().includes(source) && ids.every(v => v === String(source.id))) {
+        next = [{ id: source.id, name: source.name, buyMode: "pack", unitLabel: line.unitLabel, qty: line.qty, price: line.price, baseUnits: line.qty * Number(source.packSize) }];
+      } else {
+        const parts = [...new Set(ids)].map(partId => {
+          const type = allProducts.find(p => String(p.id) === partId);
+          return { id: partId, name: type.name, units: ids.filter(v => v === partId).length, category: type.category || "", unit: type.baseUnit || "bao" };
+        });
+        const parent = { id: "", name: `${source.name} (${parts.map(p => `${p.name} ×${p.units}`).join(", ")})`, category: source.category || "", buyMode: "custom", unitLabel: line.unitLabel || "gói", qty: line.qty, price: line.price, baseUnits: 0, bundleKind: kind, bundleSourceId: source.id, bundleSourceMode: mode, bundleParts: parts };
+        next = [parent, ...buildEditComponents(parent, source)];
+      }
+      editingOrderItems.splice(idx, before.length, ...next);
+      const short = [...new Set(ids)].find(partId => getEditOrderDemand(partId) > getEditOrderAvailable(partId));
+      if (short) {
+        editingOrderItems.splice(idx, next.length, ...before);
+        showToast(`${allProducts.find(p => String(p.id) === short).name} không đủ tồn cho gói này.`);
+      }
+      renderEditingOrderItems();
+      recalcEditOrderTotals();
+    }
+
+    function renderEditEnvelopePicker(idx) {
+      const info = getEditEnvelopeInfo(idx);
+      if (!info) return "";
+      const types = getAdminEnvelopeProducts();
+      if (!types.length) return "";
+      const order = allOrders.find(o => String(o.orderId) === String(document.getElementById("editOrderId").value));
+      const locked = ["Đã hủy", "Đang giao", "Hoàn thành"].includes(String(order?.status || ""));
+      const ids = editingOrderItems[idx]._envDraft || info.ids;
+      const unchosen = Array.from({ length: info.slots }, (_, i) => ids[i]).some(v => !v);
+      const selects = Array.from({ length: info.slots }, (_, i) => `<label style="flex:1;min-width:130px;font-size:13px;">Bao thư ${i + 1}<select class="select" ${locked ? "disabled" : ""} onchange="changeEditEnvelope(${idx}, ${i}, this.value)">${ids[i] ? "" : `<option value="" selected>Chưa chọn</option>`}${types.map(t => `<option value="${escapeHtml(t.id)}" ${String(t.id) === ids[i] ? "selected" : ""}>${escapeHtml(t.name)} (còn ${getEditOrderAvailable(t.id)})</option>`).join("")}</select></label>`).join("");
+      const note = locked
+        ? "Đơn đã gửi, hoàn thành hoặc hủy nên không đổi được bao thư."
+        : (unchosen ? "Chưa chọn đủ bao thư nên kho bao thư chưa được trừ." : "");
+      return `<div style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;">${selects}</div>${note ? `<div style="flex-basis:100%;font-size:13px;color:var(--accent);">${note}</div>` : ""}`;
+    }
+
     function renderEditingOrderItems() {
       const box = document.getElementById("editOrderItemsList");
       if (!editingOrderItems.length) {
         box.innerHTML = `<div style="font-size:13px; color:var(--muted); padding:6px;">Chưa có sản phẩm nào trong đơn.</div>`;
         return;
       }
-      box.innerHTML = editingOrderItems.map((it, idx) => `
-        <div class="edit-line-item">
+      const hidden = new Set();
+      editingOrderItems.forEach((_, idx) => { for (let n = 1; n <= getEditComponentCount(idx); n++) hidden.add(idx + n); });
+      box.innerHTML = editingOrderItems.map((it, idx) => hidden.has(idx) ? "" : `
+        <div class="edit-line-item" style="flex-wrap:wrap;">
           <div style="flex:1; min-width:0;">
             <div style="font-weight:600; font-size:13px;">${escapeHtml(it.name)}</div>
             <div style="font-size:13px; color:var(--muted);">${fmtVND(it.price)} / ${escapeHtml(it.unitLabel || "phần")}</div>
@@ -7273,6 +7390,7 @@
             <button type="button" class="btn btn-soft btn-sm" style="padding:3px 8px;" onclick="changeEditLineQty(${idx}, 1)">+</button>
             <button type="button" class="btn btn-danger btn-sm" style="padding:3px 8px;" onclick="removeEditLineItem(${idx})">×</button>
           </div>
+          ${renderEditEnvelopePicker(idx)}
         </div>
       `).join("");
     }
@@ -7285,9 +7403,11 @@
         : 1;
       const nextQty = Number(it.qty || 1) + delta;
       if (nextQty <= 0) {
-        editingOrderItems.splice(idx, 1);
+        editingOrderItems.splice(idx, 1 + getEditComponentCount(idx));
       } else {
+        const info = it.bundleKind ? getEditEnvelopeInfo(idx) : null;
         it.qty = nextQty;
+        if (info) editingOrderItems.splice(idx + 1, getEditComponentCount(idx), ...buildEditComponents(it, info.source));
         if (it.buyMode !== "custom" && it.buyMode !== "mix") {
           it.baseUnits = nextQty * perQty;
         }
@@ -7297,7 +7417,7 @@
     }
 
     function removeEditLineItem(idx) {
-      editingOrderItems.splice(idx, 1);
+      editingOrderItems.splice(idx, 1 + getEditComponentCount(idx));
       renderEditingOrderItems();
       recalcEditOrderTotals();
     }
@@ -7314,7 +7434,7 @@
       const price = getAdminProductPrice(p, isPack ? "pack" : "unit").sale;
       const unitLabel = isPack ? `${p.packUnit || "gói"} (${p.packSize} ${p.baseUnit})` : p.baseUnit;
 
-      const existing = editingOrderItems.find(it => it.id === p.id && it.buyMode === mode);
+      const existing = editingOrderItems.find(it => !it.isBundleComponent && it.id === p.id && it.buyMode === mode);
       if (existing) {
         existing.qty += qty;
         existing.baseUnits = existing.qty * perQty;
@@ -7430,6 +7550,13 @@
         showToast("Đơn hàng cần có ít nhất 1 sản phẩm");
         return;
       }
+
+      const partial = editingOrderItems.find((it, i) => it._envDraft && it._envDraft.some(v => !v));
+      if (partial) {
+        showToast(`Chọn đủ bao thư cho ${partial.name} rồi lưu nhé`);
+        return;
+      }
+      editingOrderItems.forEach(it => delete it._envDraft);
 
       const btn = document.getElementById("saveEditOrderBtn");
       btn.disabled = true;
