@@ -1190,12 +1190,12 @@ html .tg-select-menu { scrollbar-width:thin; scrollbar-color:rgba(87,66,54,.28) 
       <section id="tabSettings" style="display:none;">
         <div class="card">
           <div class="card" id="fxBox">
-          <h3>Hiệu ứng dịp lễ trên trang khách</h3>
-          <p class="account-hint">Giờ Việt Nam. Nếu trùng thời gian, dòng nằm trên được ưu tiên.</p>
+          <div class="card-top"><strong style="font-size:14px; color:var(--primary);">Hiệu ứng dịp lễ trên trang khách</strong></div>
+          <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">Giờ Việt Nam. Nếu trùng thời gian, dòng nằm trên được ưu tiên.</p>
           <div id="fxRows"></div>
           <div class="fx-actions">
-            <button type="button" class="btn btn-soft" onclick="fxAddRow()">+ Thêm dịp</button>
-            <button type="button" class="btn btn-primary" id="fxSaveBtn" onclick="fxSave()" disabled>Lưu hiệu ứng</button>
+            <button type="button" class="btn btn-soft btn-sm" onclick="fxAddRow()">+ Thêm dịp</button>
+            <button type="button" class="btn btn-primary btn-sm" id="fxSaveBtn" onclick="fxSave()" disabled>Lưu hiệu ứng</button>
           </div>
         </div>
         
@@ -3251,14 +3251,16 @@ html .tg-select-menu { scrollbar-width:thin; scrollbar-color:rgba(87,66,54,.28) 
     }
     function buildAccountBox() {
       const box = document.createElement("div"); box.id = "accountBox"; box.className = "card";
-      box.innerHTML = `<h3>Tài khoản quản trị viên</h3>
-        <p class="account-hint">Quản trị viên xem được doanh thu và thống kê tháng, tạo và xử lý đơn; không xóa, không hủy đơn, không sửa giá, kho hay cài đặt.</p>
+      box.innerHTML = `<div class="card-top"><strong style="font-size:14px; color:var(--primary);">Tài khoản quản trị viên</strong></div>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">Quản trị viên xem được doanh thu và thống kê tháng, tạo và xử lý đơn; không xóa, không hủy đơn, không sửa giá, kho hay cài đặt.</p>
         <div id="accountList"></div>
         <form id="accountForm">
-          <input class="input" name="name" placeholder="Tên hiển thị (VD: Lan)" maxlength="60" required />
-          <input class="input" name="user" placeholder="Tên đăng nhập (VD: lan)" autocapitalize="none" autocomplete="off" maxlength="30" required />
-          <input class="input" name="password" type="password" placeholder="Mật khẩu, từ 8 ký tự" autocomplete="new-password" />
-          <button class="btn btn-primary" type="submit">Lưu tài khoản</button>
+          <div class="grid-3" style="margin-bottom:10px;">
+            <div class="form-group"><label for="accName">Tên hiển thị</label><input id="accName" class="input" name="name" placeholder="VD: Lan" maxlength="60" required /></div>
+            <div class="form-group"><label for="accUser">Tên đăng nhập</label><input id="accUser" class="input" name="user" placeholder="VD: lan" autocapitalize="none" autocomplete="off" maxlength="30" required /></div>
+            <div class="form-group"><label for="accPass">Mật khẩu</label><input id="accPass" class="input" name="password" type="password" placeholder="Từ 8 ký tự" autocomplete="new-password" /></div>
+          </div>
+          <button class="btn btn-primary btn-sm" type="submit">Lưu tài khoản</button>
         </form>`;
       document.getElementById("tabSettings").prepend(box);
       const list = box.querySelector("#accountList"), form = box.querySelector("#accountForm");
@@ -11410,22 +11412,14 @@ function renderCustList() {
   body.is-staff #navSettings, body.is-staff #tabSettings, body.is-staff #qoDiscountType, body.is-staff #qoDiscountValue,
   body.is-staff [onclick*="changeOrderPaymentMethod("], body.is-staff [id^="shopShipInp_"], body.is-staff #feedbackForm, body.is-staff #qoCustomName, body.is-staff #qoCustomPrice, body.is-staff #qoCustomQty, body.is-staff #qoUnusedBundle { display:none !important; }
   #adminMeChip { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; font-size:13px; }
-  #accountBox, #fxBox { padding:14px; margin-bottom:12px; }
-  .account-row, .fx-row { font-size:14px; }
-  .fx-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:12px 0; border-bottom:1px solid var(--border); }
-  .fx-row .fx-wide { grid-column:1 / -1; min-width:0; }
-  .fx-row .fx-head, .fx-row .fx-foot { display:flex; align-items:center; gap:10px; }
-  .fx-head > :first-child { flex:1; min-width:0; }
-  .fx-row label { display:flex; align-items:center; gap:6px; }
-  .fx-row label.fx-date { flex-direction:column; align-items:stretch; gap:4px; min-width:0; font-size:13px; color:var(--muted); }
-  .fx-foot label { margin-right:auto; }
-  .fx-actions { display:flex; gap:8px; margin-top:12px; }
-  .fx-actions .btn { flex:1; }
-  @media (max-width:480px){ .fx-row label.fx-date { grid-column:1 / -1; } }
   .account-hint { font-size:13px; color:var(--muted); }
+  .account-row, .fx-row { font-size:13px; }
+  .fx-row { padding-bottom:10px; margin-bottom:10px; border-bottom:1px solid var(--border); }
+  .fx-row .grid-3 { margin-bottom:10px; }
+  .fx-foot, .fx-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
   .account-row { display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:8px 0; border-bottom:1px solid var(--border); }
   .account-row span { flex:1; min-width:140px; }
-  #accountForm { display:flex; flex-direction:column; gap:8px; margin-top:12px; }
+  #accountForm { margin-top:10px; }
 </style>
 <script>
   (function () {
@@ -11447,20 +11441,24 @@ const FX_NAMES={noel:'Giáng sinh',taytay:'Tết Tây',tet:'Tết Nguyên Đán'
 function fxAddRow(e){
   e=e||{fx:'noel'};
   const row=document.createElement('div');row.className='fx-row';
-  row.innerHTML=`<div class="fx-wide fx-head"><div><select class="select" data-k="fx">${Object.entries(FX_NAMES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div>
-      <label><input type="checkbox" data-k="on"> Bật</label></div>
-    <input class="input fx-wide" data-k="msg" maxlength="80" placeholder="Lời chúc (để trống dùng mặc định)">
-    <label class="fx-date">Từ<input type="datetime-local" class="input" data-k="from"></label>
-    <label class="fx-date">Đến<input type="datetime-local" class="input" data-k="to"></label>
-    <div class="fx-wide fx-foot"><label><input type="checkbox" data-k="strong"> Dày hơn</label>
-      <button type="button" class="btn btn-soft btn-sm">Xem thử</button><button type="button" class="btn btn-danger btn-sm">Xóa</button></div>`;
-  row.querySelectorAll('[data-k]').forEach(el=>{const v=e[el.dataset.k];if(el.type==='checkbox')el.checked=!!v;else if(v)el.value=v;});
+  row.innerHTML=`<div class="grid-3">
+      <div class="form-group"><label>Dịp lễ</label><select class="select" data-k="fx">${Object.entries(FX_NAMES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div>
+      <div class="form-group"><label>Trạng thái</label><select class="select" data-k="on"><option value="false">Đang tắt</option><option value="true">Đang bật</option></select></div>
+      <div class="form-group"><label>Lời chúc</label><input class="input" data-k="msg" maxlength="80" placeholder="Trống = dùng mặc định"></div>
+    </div>
+    <div class="grid-3">
+      <div class="form-group"><label>Bắt đầu (+07:00)</label><input type="datetime-local" class="input" data-k="from"></div>
+      <div class="form-group"><label>Kết thúc (+07:00)</label><input type="datetime-local" class="input" data-k="to"></div>
+      <div class="form-group"><label>Mật độ hiệu ứng</label><select class="select" data-k="strong"><option value="false">Bình thường</option><option value="true">Dày hơn</option></select></div>
+    </div>
+    <div class="fx-foot"><button type="button" class="btn btn-soft btn-sm">Xem thử</button><button type="button" class="btn btn-danger btn-sm">Xóa</button></div>`;
+  row.querySelectorAll('[data-k]').forEach(el=>{const v=e[el.dataset.k];if(el.dataset.k==='on'||el.dataset.k==='strong')el.value=String(!!v);else if(v)el.value=v;});
   const [view,del]=row.querySelectorAll('button');
   view.onclick=()=>{const d=fxRead(row);window.open('index.html?'+new URLSearchParams({fx:d.fx,msg:d.msg,strong:d.strong?'1':'0'}),'_blank');};
   del.onclick=()=>row.remove();
   document.getElementById('fxRows').appendChild(row);
 }
-function fxRead(row){const d={};row.querySelectorAll('[data-k]').forEach(el=>d[el.dataset.k]=el.type==='checkbox'?el.checked:el.value);return d;}
+function fxRead(row){const d={};row.querySelectorAll('[data-k]').forEach(el=>d[el.dataset.k]=el.dataset.k==='on'||el.dataset.k==='strong'?el.value==='true':el.value);return d;}
 function fxLoad(list){
   if(!Array.isArray(list))return;
   document.getElementById('fxRows').innerHTML='';list.forEach(fxAddRow);
