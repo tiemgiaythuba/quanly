@@ -1860,19 +1860,21 @@
   .admin-nav-menu .admin-nav-item.active { color:var(--son); }
   .admin-nav-menu .admin-nav-item.active svg { stroke-width:2.4; }
 </style>
-<style id="theme-thu-kho-giay">
-  /* Bản thử, chỉ áp cho tab Kho giấy. Xóa cả khối này để bỏ. */
-  html body:has(#tabProducts:not([style*="none"]):not(.hidden):not([hidden])) {
-    background:radial-gradient(38% 30% at 8% 18%,rgba(214,112,82,.38),transparent 70%),radial-gradient(42% 32% at 96% 42%,rgba(222,174,82,.36),transparent 70%),radial-gradient(45% 34% at 12% 78%,rgba(105,142,112,.30),transparent 70%),radial-gradient(40% 30% at 85% 96%,rgba(214,112,82,.28),transparent 70%),#F5EFE6;
-    background-attachment:fixed; }
-  #tabProducts .card, #tabProducts .warehouse-stock-summary {
-    background:linear-gradient(135deg,rgba(255,255,255,.52),rgba(255,255,255,.24) 45%,rgba(255,255,255,.36)) !important;
-    border:1px solid rgba(255,255,255,.95) !important; border-radius:22px !important;
-    box-shadow:inset 0 1px 0 #fff,0 12px 32px rgba(107,60,45,.14);
-    -webkit-backdrop-filter:blur(14px) saturate(1.8); backdrop-filter:blur(14px) saturate(1.8); }
-  /* Bỏ khung con: chỉ ngăn bằng đường kẻ mảnh và khoảng trống */
-  #tabProducts :is(.product-inventory-panel,.product-lot-panel,.product-price-panel,.product-specs-panel,.product-preorder-line,.warehouse-stock-summary-group) {
-    background:transparent !important; border:0 !important; border-top:1px solid rgba(107,74,53,.16) !important; border-radius:0 !important; box-shadow:none; padding:10px 2px !important; }
+<style id="theme-kinh-moi-tab">
+  /* Kính mờ cho mọi tab */
+  html body { background:radial-gradient(38% 30% at 8% 18%,rgba(214,112,82,.38),transparent 70%),radial-gradient(42% 32% at 96% 42%,rgba(222,174,82,.36),transparent 70%),radial-gradient(45% 34% at 12% 78%,rgba(105,142,112,.30),transparent 70%),radial-gradient(40% 30% at 85% 96%,rgba(214,112,82,.28),transparent 70%),#F5EFE6; background-attachment:fixed; }
+  :is(#tabOrders,#tabPackaging,#tabProducts,#tabFaqs,#tabChats,#tabFeedback,#tabSettings) :is(.card,.order-card,.stat-box,.month-summary-card,.admin-action-card,.warehouse-stock-summary,.top-products-card,.chat-session-card,.voucher-item-card,.feedback-admin-card,.packing-panel) { position:relative; isolation:isolate; background:linear-gradient(135deg,rgba(255,255,255,.52),rgba(255,255,255,.24) 45%,rgba(255,255,255,.36)) !important; border:1px solid rgba(255,255,255,.95) !important; border-radius:22px !important; box-shadow:inset 0 1px 0 #fff,0 12px 32px rgba(107,60,45,.14); -webkit-backdrop-filter:none; backdrop-filter:none; }
+  /* Lớp mờ nằm ở ::before để menu xổ trong thẻ vẫn mờ được */
+  :is(#tabOrders,#tabPackaging,#tabProducts,#tabFaqs,#tabChats,#tabFeedback,#tabSettings) :is(.card,.order-card,.stat-box,.month-summary-card,.admin-action-card,.warehouse-stock-summary,.top-products-card,.chat-session-card,.voucher-item-card,.feedback-admin-card,.packing-panel)::before { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; -webkit-backdrop-filter:blur(14px) saturate(1.6); backdrop-filter:blur(14px) saturate(1.6); border-radius:inherit; }
+  :is(#tabOrders,#tabPackaging,#tabProducts,#tabFaqs,#tabChats,#tabFeedback,#tabSettings) :is(.order-items-box,.product-inventory-panel,.product-lot-panel,.product-price-panel,.product-specs-panel,.product-preorder-line,.warehouse-stock-summary-group) { background:transparent !important; border:0 !important; border-top:1px solid rgba(107,74,53,.16) !important; border-radius:0 !important; box-shadow:none; padding:10px 2px !important; }
+  /* Cửa sổ popup: cả màn hình mờ, tấm form trong để thấy lớp mờ phía sau */
+  .modal-backdrop > :first-child, .admin-notes-panel, .admin-reminders-card, .admin-note-error-card { background:linear-gradient(135deg,rgba(255,252,247,.66),rgba(255,252,247,.46) 45%,rgba(255,252,247,.56)) !important; }
+  .modal-card * { scrollbar-width:thin; scrollbar-color:rgba(87,66,54,.28) transparent; }
+  /* Chỉ vùng nằm dưới khung mới mờ; phần còn lại của màn hình giữ nét */
+  .modal-backdrop::before { content:none !important; }
+  .modal-backdrop > :first-child, .admin-reminders-card, .admin-note-error-card { -webkit-backdrop-filter:blur(14px) saturate(1.8) !important; backdrop-filter:blur(14px) saturate(1.8) !important; }
+  /* Menu xổ trong form không mờ được lần hai, nên để gần đặc cho dễ đọc */
+  .modal-card :is(.tg-select-menu,.order-more-menu,.cat-menu) { background:rgba(255,251,247,.97) !important; }
 </style>
 </head>
 <body>
