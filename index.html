@@ -8067,7 +8067,7 @@
         const oldReadyHold = Math.min(heldReadyUnits, rawOldReady);
         const oldReadyFree = Math.max(0, rawOldReady - oldReadyHold);
         const newReadyFree = Math.max(0, rawNewReady - Math.max(0, heldReadyUnits - rawOldReady));
-        const packsAvail = hasPack ? (p.lotsV2Active === true
+        const packsAvail = hasPack ? (!isLotTracked ? Math.floor(Math.max(0, Number(p.stock) || 0) / p.packSize) : p.lotsV2Active === true
           ? Math.max(0, ...(p.lots || []).filter(lot => lot.status !== "closed").map(lot => Math.floor(Number(lot.availableReady || 0) / p.packSize)))
           : Math.floor(Math.max(oldReadyFree, newReadyFree) / p.packSize)) : 0;
         const actionCount = isLotTracked ? 4 : 3;
@@ -8135,7 +8135,7 @@
         document.getElementById("prodBaseUnit")?.value || "",
         document.getElementById("prodSpecs")?.value || ""
       ].join(" "));
-      const isLotTracked = !isItem && (currentProduct ? currentProduct.lotTracked === true : !/(bao thu|phong bi|envelope)/.test(formSearchable));
+      const isLotTracked = !isItem && (currentProduct ? currentProduct.lotTracked === true : !/(bao thu|phong bi|envelope)|(goi|bo|set)( giay)? viet thu/.test(formSearchable));
       const isExistingPaper = isLotTracked && Boolean(productId);
       const packToggleGroup = document.getElementById("paperPackToggleGroup");
       const packToggle = document.getElementById("prodHasPack");
@@ -10450,7 +10450,7 @@
     // UI dùng cùng nguyên tắc để tránh cho chọn quá số lượng của một lotId.
     function getAdminSingleLotAvailable(product) {
       if (!product) return 0;
-      if (product.lotsV2Active === true && Array.isArray(product.lots)) {
+      if (product.lotTracked === true && product.lotsV2Active === true && Array.isArray(product.lots)) {
         return Math.max(0, ...product.lots
           .filter(lot => lot.status !== "closed" && lot.status !== "deleted")
           .map(lot => Math.floor(Number(lot.availableReady ?? lot.readyStock ?? 0)) + Math.floor(Number(lot.availableUnsized ?? lot.unsizedStock ?? 0))));
@@ -10469,7 +10469,7 @@
       });
 
       prodSel.innerHTML = filtered.length
-        ? filtered.map(p => { const oneLot = getAdminSingleLotAvailable(p); return `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (${oneLot > 0 ? `Một mẻ tối đa ${oneLot} ${escapeHtml(p.baseUnit)}` : "Hết mẻ đủ hàng • Đặt làm 1–3 tuần"})</option>`; }).join("")
+        ? filtered.map(p => { const oneLot = getAdminSingleLotAvailable(p); return `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (${p.lotTracked === true ? (oneLot > 0 ? `Một mẻ tối đa ${oneLot} ${escapeHtml(p.baseUnit)}` : "Hết mẻ đủ hàng • Đặt làm 1–3 tuần") : (oneLot > 0 ? `Còn ${oneLot} ${escapeHtml(p.baseUnit)}` : "Hết hàng • Đặt trước")})</option>`; }).join("")
         : `<option value="">-- Không tìm thấy mẫu phù hợp --</option>`;
 
       updateQuickOrderModeOptions();
@@ -10500,14 +10500,14 @@
     function getQuickOrderMixableProducts() {
       return allProducts.filter(p => {
         const mixOff = p && (p.mixEligible === false || ["false", "0", "no", "off"].includes(String(p.mixEligible).trim().toLowerCase()));
-        if (!p || mixOff || p.visible === false || p.productType === "item" || getAdminSingleLotAvailable(p) <= 0) return false;
+        if (!p || mixOff || p.visible === false || p.productType === "item" || isAdminKitProduct(p) || getAdminSingleLotAvailable(p) <= 0) return false;
         const searchable = normalizeText([p.category, p.productType, p.name, p.specs].join(" "));
         return /giay|paper/.test(searchable) && /(^|[^a-z0-9])a5([^a-z0-9]|$)/.test(searchable) && !/bao thu|phong bi|envelope/.test(searchable);
       });
     }
 
     const ENVELOPE_COMBO_RE = /(goi|set|combo|cap) ?2 ?bao|2 bao thu/;
-    function isAdminKitProduct(p) { return normalizeText(p?.name || "").includes("goi viet thu"); }
+    function isAdminKitProduct(p) { return /(goi|bo|set)( giay)? viet thu/.test(normalizeText(p?.name || "")); }
     function getAdminEnvelopeProducts() {
       return allProducts.filter(p => p && /bao thu|phong bi|envelope/.test(normalizeText([p.name, p.category, p.specs, p.baseUnit].join(" "))) && !isAdminKitProduct(p) && !ENVELOPE_COMBO_RE.test(normalizeText(p.name || "")));
     }
