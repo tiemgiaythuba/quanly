@@ -1824,6 +1824,16 @@
   .topbar.is-away { transform:translateY(-105%); }
   .topbar:focus-within { transform:none; }
 </style>
+<style id="theme-kinh-mo">
+  /* Menu xổ: cùng mặt kính với .catalog-sort-menu của trang khách */
+  .tg-select-menu, .order-more-menu, .admin-nav-menu { background:rgba(255,252,247,.68); -webkit-backdrop-filter:blur(14px) saturate(1.8); backdrop-filter:blur(14px) saturate(1.8); border:var(--rim); box-shadow:0 12px 32px rgba(107,60,45,.16); }
+  /* Trong hộp thoại (đã là kính) trình duyệt không làm mờ lồng được, nên tăng độ đục để chữ dễ đọc */
+  .modal-card .tg-select-menu, .modal-card .order-more-menu, .admin-notes-panel .tg-select-menu { background:rgba(255,251,247,.94); }
+  .admin-note-error-card, .login-box { background:rgba(255,252,247,.6); -webkit-backdrop-filter:blur(10px) saturate(1.8); backdrop-filter:blur(10px) saturate(1.8); border:var(--rim); }
+  .admin-floating-answer { background:rgba(255,255,255,.5); border:var(--rim); border-radius:16px; }
+  .admin-nav-item:not(.active):hover { background:rgba(181,72,47,.07); }
+  .input:focus, .select:focus, .textarea:focus { background:rgba(255,255,255,.82); }
+</style>
 </head>
 <body>
   <div class="api-activity" id="apiActivity" role="status" aria-live="polite" aria-hidden="true">Đang xử lý yêu cầu...<span class="api-activity-bar" aria-hidden="true"></span></div>
@@ -3258,17 +3268,23 @@
       }
       const sourceId = getAdminSearchInputId(adminActiveTab);
       if (!dock || !input) return;
-      input.value = sourceId ? (document.getElementById(sourceId)?.value || '') : '';
+      input.value = '';
       input.placeholder = sourceId ? 'Tìm trong tab hoặc hỏi về sản phẩm, tồn kho, đơn hàng, cài đặt… (có thể bắt đầu bằng ?)' : 'Chọn tab có ô tìm kiếm hoặc hỏi dữ liệu admin';
       dock.classList.add('search-open');
-      handleAdminFloatingQueryInput(input.value);
+      document.getElementById('adminFloatingSearch')?.classList.remove('is-question');
+      const answerBox = document.getElementById('adminFloatingAnswer');
+      if (answerBox) { answerBox.hidden = true; answerBox.textContent = ''; }
+      const queryBtn = document.getElementById('adminFloatingQueryBtn');
+      if (queryBtn) queryBtn.textContent = 'Tìm';
+      updateSearchClearButton(input);
       input.focus();
     }
     function closeAdminFloatingSearch() {
       const dock = document.getElementById('adminNavDock');
       if (!dock?.classList.contains('search-open')) return;
       const input = document.getElementById('adminFloatingSearchInput');
-      if (input) { input.value = ''; handleAdminFloatingQueryInput(''); updateSearchClearButton(input); }
+      // Chỉ xoá chữ ở ô nổi; giữ nguyên bộ lọc của danh sách.
+      if (input) { input.value = ''; updateSearchClearButton(input); }
       dock.classList.remove('search-open');
     }
     function clearAdminFloatingSearch() {
@@ -3297,6 +3313,7 @@
       const raw = String(value || "").trim();
       if (!raw) return false;
       const q = normalizeText(raw.replace(/^\?\s*/, ""));
+      if (/ban chay|ban nhieu nhat|\b(don|doanh thu)\b.*(hom nay|hom qua|tuan nay|tuan truoc|7 ngay|thang truoc)/.test(q)) return true;
       return raw.includes("?") || /\b(don|ma don)\s*#?[a-z0-9-]{3,}\b/.test(q) || /\b(bao nhieu|con bao nhieu|con may|con lai|so luong|ton kho|gia bao nhieu|loai giay|giay nao|co giay nao|thong tin san pham|chi tiet san pham|danh sach|liet ke|thong ke|doanh thu|doanh so|don nao|trang thai|voucher|khuyen mai|chuong trinh|phi ship|van chuyen|feedback|phan hoi|ghi chu|ky gui|cho biet|tom tat|tong quan|ai la|khach nao|ma don|ton thap|hang nao|san pham nao)\b/.test(q) ||
         /^(cho hoi|minh muon biet|toi muon biet|hay cho biet|liet ke|thong ke|tom tat|tra cuu|bao cao)\b/.test(q) || /\b(co|liet ke)\b.+\b(khong|gi|nao)\b/.test(q);
     }
@@ -3478,6 +3495,41 @@
       return best.length ? `Mình tìm thấy ${best.length} bản ghi gần nhất trong dữ liệu admin đã tải:\n${best.map(hit => adminAssistantSafeRecordSummary(hit.label, hit.record)).join("\n")}${hits.length > best.length ? `\nCòn ${hits.length - best.length} bản ghi cùng khớp; thêm tên/mã/ngày để thu hẹp.` : ""}` : "";
     }
 
+    function adminAssistantSmartAnswer(q) {
+      const orders = Array.isArray(allOrders) ? allOrders : [];
+      const phone = (q.replace(/[\s.-]/g, "").match(/0\d{8,10}/) || [])[0];
+      if (phone) {
+        const found = orders.filter(o => JSON.stringify(o).replace(/[\s.-]/g, "").includes(phone.slice(-9)));
+        return found.length ? `${found.length} đơn của số ${phone}:\n${found.slice(0, 8).map(adminAssistantOrderSummary).join("\n")}` : `Không thấy đơn nào của số ${phone}.`;
+      }
+      const best = /ban chay|ban nhieu nhat/.test(q);
+      const day = 86400000, vn = 7 * 3600000;
+      const today = Math.floor((Date.now() + vn) / day) * day;
+      const d = new Date(today);
+      const monday = today - ((d.getUTCDay() + 6) % 7) * day;
+      const month = n => Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + n, 1);
+      const range = [
+        [/hom nay/, "Hôm nay", today, today + day], [/hom qua/, "Hôm qua", today - day, today],
+        [/tuan nay/, "Tuần này", monday, today + day], [/tuan truoc/, "Tuần trước", monday - 7 * day, monday],
+        [/7 ngay/, "7 ngày qua", today - 6 * day, today + day], [/thang truoc/, "Tháng trước", month(-1), month(0)],
+        [/thang nay/, "Tháng này", month(0), today + day]
+      ].find(r => r[0].test(q));
+      if (!best && !(range && /don|doanh|ban duoc/.test(q))) return "";
+      const [, label, from, to] = range || [null, "Toàn thời gian", -Infinity, Infinity];
+      const inRange = raw => { if (!range) return true; const ms = parseVnDateMs(raw); return ms > 0 && ms + vn >= from && ms + vn < to; };
+      const created = orders.filter(o => inRange(o.createdAt));
+      const valid = created.filter(o => String(o.status || "") !== "Đã hủy");
+      if (best) {
+        const count = new Map();
+        valid.forEach(o => { try { JSON.parse(o.itemsJson || "[]").forEach(i => { const n = String(i.name || i.productName || "Sản phẩm"); count.set(n, (count.get(n) || 0) + Number(i.qty || 1)); }); } catch (e) {} });
+        const top = [...count].sort((a, b) => b[1] - a[1]).slice(0, 5);
+        return top.length ? `${label}, bán chạy nhất (không tính đơn hủy):\n${top.map(([n, c], i) => `${i + 1}. ${n}: ${c}`).join("\n")}` : `${label}: chưa có sản phẩm nào được bán.`;
+      }
+      const revenue = orders.filter(o => !isConsignmentOrder(o) && String(o.status || "") === "Hoàn thành" && inRange(getOrderRevenueRecordedAt(o)))
+        .reduce((sum, o) => sum + Math.max(0, Number(o.subtotal || 0) - Number(o.discountAmount || 0)), 0);
+      return `${label}: ${created.length} đơn tạo (${created.length - valid.length} đơn hủy); doanh thu bán trực tiếp đã hoàn thành ${fmtVND(revenue)}.${valid.length ? `\n${valid.slice(0, 8).map(adminAssistantOrderSummary).join("\n")}` : ""}${valid.length > 8 ? `\n… và ${valid.length - 8} đơn khác.` : ""}`;
+    }
+
     function answerAdminDataQuestion(value) {
       const q = normalizeText(String(value || "").replace(/^\?\s*/, ""));
       if (!q) return "Bạn nhập câu hỏi hoặc tên/mã cần tra cứu nhé.";
@@ -3488,6 +3540,8 @@
           const activeVouchers = (Array.isArray(allVouchers) ? allVouchers : []).filter(v => v && (v.active === true || ["true", "1", "yes", "on"].includes(String(v.active).toLowerCase())));
           return `Tóm tắt snapshot admin: ${visible.length} sản phẩm đang hiển thị (${allProducts.length} sản phẩm tổng); ${allOrders.length} đơn trong dữ liệu; tháng này ${stats.totalOrders} đơn, doanh thu bán trực tiếp ${fmtVND(stats.directRevenue)} (không gồm ký gửi); ${activeVouchers.length} voucher đang bật; ${allWaitlist.length} khách trong danh sách chờ; ${allFeedbacks.length} phản hồi; ${allFaqs.length} câu hỏi thường gặp.`;
         }
+        const smartAnswer = adminAssistantSmartAnswer(q);
+        if (smartAnswer) return smartAnswer;
         const productAnswer = adminAssistantProductAnswer(q);
         if (productAnswer) return productAnswer;
         const orderAnswer = adminAssistantOrderAnswer(q);
@@ -4773,6 +4827,16 @@
       if (isOpen) renderAdminNotes();
     }
 
+    // Chặn từ sớm (window, capture): lượt bấm ngoài ghi chú chỉ để đóng ghi chú.
+    ['pointerdown', 'mousedown', 'click'].forEach(type => window.addEventListener(type, event => {
+      const dock = document.getElementById('adminNotesDock');
+      if (!event.isTrusted || !dock?.classList.contains('open')) return;
+      if (event.target.closest?.('#adminNotesDock, #adminConfirmModal, #adminNoteErrorLayer, #adminRemindersLayer, .modal-backdrop.open')) return;
+      event.stopImmediatePropagation();
+      if (type !== 'pointerdown') event.preventDefault();
+      if (type === 'click') closeAdminNotes();
+    }, true));
+
     function closeAdminNotes() {
       if (adminNotesDeleteInProgress_) return;
       const dock = document.getElementById("adminNotesDock");
@@ -4874,6 +4938,49 @@
           : (document.getElementById("adminNoteId").value ? "Lưu thay đổi" : "Thêm ghi chú");
       }
       setAdminNotesSyncStatus(message);
+    }
+
+    // Hộp báo lỗi ghi chú và bước đối soát với máy chủ
+    function updateAdminNoteErrorDialog({ title, summary, reconciled = false, confirmText = "Đã hiểu" }) {
+      document.getElementById("adminNoteErrorTitle").textContent = title;
+      document.getElementById("adminNoteErrorSummary").textContent = summary;
+      document.getElementById("adminNoteErrorCard").classList.toggle("is-reconciled", reconciled);
+      const btn = document.getElementById("adminNoteErrorConfirmBtn");
+      btn.textContent = confirmText;
+      btn.disabled = false;
+      btn.focus();
+    }
+
+    function openAdminNoteErrorDialog({ action, location, message }) {
+      const layer = document.getElementById("adminNoteErrorLayer");
+      updateAdminNoteErrorDialog({ title: "Không lưu được ghi chú", summary: "Đang đọc lại dữ liệu từ máy chủ để đối soát…", confirmText: "Đang đối soát…" });
+      document.getElementById("adminNoteErrorConfirmBtn").disabled = true;
+      document.getElementById("adminNoteErrorAction").textContent = action || "";
+      document.getElementById("adminNoteErrorLocation").textContent = location || "";
+      document.getElementById("adminNoteErrorMessage").textContent = message || "";
+      document.getElementById("adminNoteErrorTime").textContent = new Date().toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
+      layer.hidden = false;
+      layer.setAttribute("aria-hidden", "false");
+      document.getElementById("adminNoteErrorCard").focus();
+      return new Promise(resolve => { adminNoteErrorConfirmResolver = resolve; });
+    }
+
+    function acknowledgeAdminNoteError() {
+      const layer = document.getElementById("adminNoteErrorLayer");
+      layer.hidden = true;
+      layer.setAttribute("aria-hidden", "true");
+      const resolve = adminNoteErrorConfirmResolver;
+      adminNoteErrorConfirmResolver = null;
+      if (resolve) resolve();
+    }
+
+    function adminNoteOperationIsApplied(notes, op) {
+      const byId = notes.find(n => String(n.id) === String(op.noteId));
+      if (op.kind === "delete") return !byId;
+      if (op.kind === "toggle") return Boolean(byId) && Boolean(byId.isDone) === op.expected.isDone;
+      const same = n => String(n.text || "").trim() === String(op.expected.text || "").trim()
+        && vnEpochMsToDatetimeLocal(n.dueAtMs).slice(0, 10) === op.expected.dueDate;
+      return op.noteId ? Boolean(byId) && same(byId) : notes.some(n => !op.baselineIds.has(String(n.id)) && same(n));
     }
 
     function rebuildAdminNotesFromQueue() {
@@ -10212,6 +10319,7 @@
       if (!ids.includes(String(quickOrderEnvelopePairSelection[1])) || quickOrderEnvelopePairSelection[1] === quickOrderEnvelopePairSelection[0]) {
         quickOrderEnvelopePairSelection[1] = ids.find(id => id !== quickOrderEnvelopePairSelection[0]) || "";
       }
+      const optionHtml = (chosen, exclude = "") => products.filter(p => String(p.id) !== exclude).map(p => `<option value="${escapeHtml(p.id)}" ${String(p.id) === chosen ? "selected" : ""}>${escapeHtml(p.name)}</option>`).join("");
       const oldKit = quickOrderEnvelopeKitDraft || [];
       quickOrderEnvelopeKitDraft = [0, 1, 2].map(i => ids.includes(oldKit[i]) ? oldKit[i] : (ids[i] || ids[0]));
       const pairA = products.find(p => String(p.id) === quickOrderEnvelopePairSelection[0]);
