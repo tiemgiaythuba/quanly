@@ -1697,6 +1697,37 @@
   .ico-check { --i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M5%2012l5%205%209-10%27/%3E%3C/svg%3E"); }
   .ico-undo { --i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M9%207L4%2012l5%205M4%2012h10a6%206%200%200%201%206%206%27/%3E%3C/svg%3E"); }
 </style>
+<style id="theme-info-rows">
+  .cust-info-row { align-items:center; min-height:32px; padding:1px 0; }
+  .cust-info-btns { gap:8px; }
+  .cust-info-btns .mini-pill-btn.ico { position:relative; width:30px; height:30px; min-width:30px; min-height:30px; box-shadow:none; border-color:var(--border); background:#fff; }
+  .cust-info-btns .mini-pill-btn.ico::before { width:15px; height:15px; }
+  .cust-info-btns .mini-pill-btn.ico::after { content:""; position:absolute; inset:-4px; }
+  .cust-info-btns .msg-btn { min-height:30px; padding-top:0; padding-bottom:0; box-shadow:none; }
+</style>
+<style id="theme-compact-overview">
+  .scope-switch { display:inline-flex; gap:2px; padding:3px; margin:8px 0; background:rgba(87,66,54,.08); }
+  .scope-switch button { position:relative; flex:none; min-width:92px; min-height:32px; padding:0 16px; font-size:13px; font-weight:500; color:var(--muted); }
+  .scope-switch button::after { content:""; position:absolute; inset:-5px 0; }
+  .scope-switch button[aria-pressed="true"] { background:#fff; border:0; color:var(--son-d); font-weight:700; box-shadow:0 1px 4px rgba(72,45,32,.14); -webkit-backdrop-filter:none; backdrop-filter:none; }
+  .month-summary-card { padding:10px 12px; border-radius:16px; margin-bottom:8px; }
+  .month-summary-head { margin-bottom:6px; }
+  .month-summary-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:0; }
+  .month-summary-item { padding:2px 10px; border:0; border-left:1px solid var(--border); border-radius:0; background:none; }
+  .month-summary-item:first-child { border-left:0; padding-left:0; }
+  .month-summary-value { margin-top:1px; }
+  .stats-collapse-head { margin-bottom:4px; }
+  .stats-collapse-toggle { padding:3px 10px; }
+  #orderStats.stats-bar { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-bottom:8px; }
+  #orderStats .stat-box { min-width:0; padding:7px 10px; border-radius:12px; box-shadow:none; }
+  #orderStats .stat-box.consign-stat { grid-column:1 / -1; }
+  #orderStats .stat-sub { margin-top:1px; }
+  @media (max-width:520px) {
+    .month-summary-grid { grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:16px; row-gap:4px; }
+    .month-summary-item { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; column-gap:6px; padding:2px 0; border:0; }
+    #orderStats .stat-box { padding:6px 8px; }
+  }
+</style>
 </head>
 <body>
   <div class="api-activity" id="apiActivity" role="status" aria-live="polite" aria-hidden="true">Đang xử lý yêu cầu...<span class="api-activity-bar" aria-hidden="true"></span></div>
@@ -6124,7 +6155,7 @@
               <div class="cust-info-row">
                 <div class="cust-info-text">👤 <strong>${escapeHtml(o.customerName)}</strong></div>
                 <div class="cust-info-btns">
-                  <button type="button" class="mini-pill-btn" onclick="copyTextToClipboard('${escapeAttrJs(o.customerName)}', 'Đã copy tên khách')">Copy tên</button>
+                  <button type="button" class="mini-pill-btn ico ico-copy" aria-label="Copy tên khách" title="Copy tên khách" onclick="copyTextToClipboard('${escapeAttrJs(o.customerName)}', 'Đã copy tên khách')"></button>
                 </div>
               </div>
 
@@ -6132,7 +6163,7 @@
               <div class="cust-info-row">
                 <div class="cust-info-text">📞 <strong>${escapeHtml(cleanPhone)}</strong></div>
                 <div class="cust-info-btns">
-                  <button type="button" class="mini-pill-btn" onclick="copyTextToClipboard('${escapeAttrJs(cleanPhone)}', 'Đã copy số điện thoại')">Copy SĐT</button>
+                  <button type="button" class="mini-pill-btn ico ico-copy" aria-label="Copy số điện thoại" title="Copy số điện thoại" onclick="copyTextToClipboard('${escapeAttrJs(cleanPhone)}', 'Đã copy số điện thoại')"></button>
                 </div>
               </div>
 
@@ -6140,7 +6171,7 @@
               <div class="cust-info-row">
                 <div class="cust-info-text">📍 ${escapeHtml(o.address)}</div>
                 <div class="cust-info-btns">
-                  <button type="button" class="mini-pill-btn" onclick="copyTextToClipboard('${escapeAttrJs(o.address)}', 'Đã copy địa chỉ')">Copy ĐC</button>
+                  <button type="button" class="mini-pill-btn ico ico-copy" aria-label="Copy địa chỉ" title="Copy địa chỉ" onclick="copyTextToClipboard('${escapeAttrJs(o.address)}', 'Đã copy địa chỉ')"></button>
                 </div>
               </div>
 
@@ -6148,7 +6179,7 @@
               <div class="cust-info-row">
                 <div class="cust-info-text">💬 <span style="color:var(--accent); font-weight:600;">${escapeHtml(normPlatform)}: ${escapeHtml(parsedSocial.mainHandle)}</span></div>
                 <div class="cust-info-btns">
-                  <button type="button" class="mini-pill-btn" onclick="copyTextToClipboard('${escapeAttrJs(parsedSocial.mainHandle)}', 'Đã copy tên tài khoản')">Copy</button>
+                  <button type="button" class="mini-pill-btn ico ico-copy" aria-label="Copy tên tài khoản" title="Copy tên tài khoản" onclick="copyTextToClipboard('${escapeAttrJs(parsedSocial.mainHandle)}', 'Đã copy tên tài khoản')"></button>
                   ${socialUrl ? `<a href="${escapeHtml(socialUrl)}" target="_blank" rel="noopener noreferrer" class="mini-pill-btn msg-btn" onclick="copyTextToClipboard('${escapeAttrJs(parsedSocial.mainHandle)}', 'Đã copy tài khoản & mở trang khách')">Nhắn tin ↗</a>` : ""}
                 </div>
               </div>
@@ -6158,7 +6189,7 @@
               <div class="cust-info-row">
                 <div class="cust-info-text">↳ <span style="color:var(--muted); font-weight:600;">Dự phòng (${escapeHtml(parsedSocial.backupPlatform)}):</span> <span style="color:var(--accent); font-weight:600;">${escapeHtml(parsedSocial.backupHandle)}</span></div>
                 <div class="cust-info-btns">
-                  <button type="button" class="mini-pill-btn" onclick="copyTextToClipboard('${escapeAttrJs(parsedSocial.backupHandle)}', 'Đã copy tài khoản dự phòng')">Copy</button>
+                  <button type="button" class="mini-pill-btn ico ico-copy" aria-label="Copy tài khoản dự phòng" title="Copy tài khoản dự phòng" onclick="copyTextToClipboard('${escapeAttrJs(parsedSocial.backupHandle)}', 'Đã copy tài khoản dự phòng')"></button>
                   ${backupSocialUrl ? `<a href="${escapeHtml(backupSocialUrl)}" target="_blank" rel="noopener noreferrer" class="mini-pill-btn msg-btn" onclick="copyTextToClipboard('${escapeAttrJs(parsedSocial.backupHandle)}', 'Đã copy tài khoản dự phòng & mở trang khách')">Nhắn ${escapeHtml(parsedSocial.backupPlatform)} dự phòng ↗</a>` : ""}
                 </div>
               </div>
