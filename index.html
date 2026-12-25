@@ -121,11 +121,11 @@
 
     .tab-btn {
       padding: 9px 4px;
-      border-radius: 12px;
+      border-radius: 14px;
       border: 1px solid var(--border);
       background: var(--card);
       font-family: inherit;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 600;
       color: var(--muted);
       cursor: pointer;
@@ -142,7 +142,7 @@
       border-radius: 10px;
       padding: 9px 12px;
       font-family: inherit;
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
@@ -162,7 +162,7 @@
     .btn-soft:hover { background: #EDE6DA; }
     .btn-danger { background: var(--danger-soft); color: var(--danger); border: 1px solid #ECCAC4; }
     .btn-danger-confirm { background: var(--danger); color: #fff; border: 1px solid var(--danger); }
-    .btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 9px; min-height: 34px; }
+    .btn-sm { padding: 7px 10px; font-size: 13px; border-radius: 10px; min-height: 34px; }
 
     .input, .select, .textarea {
       width: 100%;
@@ -173,14 +173,14 @@
       border: 1px solid var(--border);
       background: #fff;
       font-family: inherit;
-      font-size: 13.5px;
+      font-size: 14px;
       color: var(--text);
       outline: none;
     }
     .input:focus, .select:focus, .textarea:focus { border-color: var(--primary); }
 
     .form-group { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-    .form-group label { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .form-group label { font-size: 13px; font-weight: 600; color: var(--muted); }
 
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
@@ -192,13 +192,13 @@
     .feedback-image-preview-item img { display:block; width:100%; height:100%; object-fit:cover; }
     .feedback-image-remove { position:absolute; top:4px; right:4px; width:24px; height:24px; display:grid; place-items:center; border:1px solid rgba(255,255,255,.8); border-radius:50%; background:rgba(51,43,36,.78); color:#fff; font-family:inherit; font-size:16px; font-weight:600; line-height:1; cursor:pointer; }
     .feedback-image-remove:hover { background:#8D3547; }
-    .feedback-consent-hint { font-size:12px; line-height:1.45; color:var(--muted); }
+    .feedback-consent-hint { font-size:13px; line-height:1.45; color:var(--muted); }
 
     /* Cards & Lists */
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 15px;
+      border-radius: 14px;
       padding: 14px;
       margin-bottom: 10px;
       box-shadow: 0 2px 6px rgba(0,0,0,0.03);
@@ -211,22 +211,22 @@
       gap: 10px;
       margin-bottom: 8px;
     }
-    .admin-sort-handle { flex:none; width:34px; min-width:34px; height:36px; padding:0; display:inline-grid; place-items:center; border:1px solid var(--border); border-radius:9px; background:var(--surface); color:var(--muted); font-family:inherit; font-size:16px; font-weight:700; line-height:1; letter-spacing:-3px; cursor:grab; touch-action:none; user-select:none; }
+    .admin-sort-handle { flex:none; width:34px; min-width:34px; height:36px; padding:0; display:inline-grid; place-items:center; border:1px solid var(--border); border-radius:10px; background:var(--surface); color:var(--muted); font-family:inherit; font-size:16px; font-weight:700; line-height:1; letter-spacing:-3px; cursor:grab; touch-action:none; user-select:none; }
     .admin-sort-handle:hover:not(:disabled) { background:#EDE6DA; color:var(--primary); }
     .admin-sort-handle:active:not(:disabled) { cursor:grabbing; }
     .admin-sort-handle:disabled { opacity:.42; cursor:not-allowed; }
     .admin-sortable-card { transition: opacity .12s ease, box-shadow .12s ease, transform .12s ease; }
     .admin-sortable-card.is-pointer-dragging { opacity:.5; box-shadow:0 0 0 2px var(--accent), var(--shadow); }
     .admin-sortable-card.is-drop-target { box-shadow:0 -3px 0 var(--accent); }
-    .admin-sort-hint { margin:7px 0 9px; color:var(--muted); font-size:12px; }
-    .ai-usage-summary { margin-top:9px; padding:9px 10px; border-radius:10px; background:var(--surface); border:1px solid var(--border); color:var(--muted); font-size:12px; line-height:1.45; }
+    .admin-sort-hint { margin:7px 0 9px; color:var(--muted); font-size:13px; }
+    .ai-usage-summary { margin-top:9px; padding:9px 10px; border-radius:10px; background:var(--surface); border:1px solid var(--border); color:var(--muted); font-size:13px; line-height:1.45; }
 
     .badge {
       display: inline-flex;
       align-items: center;
       padding: 3px 9px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 600;
       white-space: nowrap;
     }
@@ -242,8 +242,8 @@
     .admin-action-item { min-width:0; display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; padding:9px 10px; border:1px solid var(--border); border-radius:10px; background:#fff; color:var(--text); font:inherit; text-align:left; cursor:pointer; transition:transform .18s ease,border-color .18s ease,background .18s ease; }
     .admin-action-item:hover { transform:translateY(-1px); border-color:#CFC3B0; background:#FBF9F5; }
     .admin-action-item:active { transform:scale(.985); }
-    .admin-action-label { font-size:12px; line-height:1.35; }
-    .admin-action-count { flex:none; min-width:25px; height:25px; display:grid; place-items:center; border-radius:999px; background:var(--warn-bg); color:var(--warn-text); font-size:12px; font-weight:700; font-variant-numeric:tabular-nums; }
+    .admin-action-label { font-size:13px; line-height:1.35; }
+    .admin-action-count { flex:none; min-width:25px; height:25px; display:grid; place-items:center; border-radius:999px; background:var(--warn-bg); color:var(--warn-text); font-size:13px; font-weight:700; font-variant-numeric:tabular-nums; }
     .admin-action-count.zero { background:var(--accent-soft); color:#2E5A36; }
     @media(max-width:520px) { .admin-action-list { grid-template-columns:1fr; } }
 
@@ -258,10 +258,10 @@
     .month-summary-title { color:var(--primary); font-family:'Lora',serif; font-size:14px; font-weight:700; }
     .month-summary-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
     .month-summary-item { min-width:0; padding:8px 10px; border:1px solid rgba(221,214,202,.8); border-radius:10px; background:rgba(255,255,255,.62); }
-    .month-summary-label { display:block; color:var(--muted); font-size:12px; line-height:1.3; }
-    .month-summary-value { display:block; margin-top:3px; color:var(--primary); font-size:15px; line-height:1.25; font-weight:700; font-variant-numeric:tabular-nums; }
-    .month-summary-foot { margin:8px 1px 0; color:var(--muted); font-size:12px; line-height:1.4; }
-    .stats-scope-label { margin:0 2px 6px; color:var(--muted); font-size:12px; }
+    .month-summary-label { display:block; color:var(--muted); font-size:13px; line-height:1.3; }
+    .month-summary-value { display:block; margin-top:3px; color:var(--primary); font-size:16px; line-height:1.25; font-weight:700; font-variant-numeric:tabular-nums; }
+    .month-summary-foot { margin:8px 1px 0; color:var(--muted); font-size:13px; line-height:1.4; }
+    .stats-scope-label { margin:0 2px 6px; color:var(--muted); font-size:13px; }
     @media (min-width: 640px) {
       .stats-bar { grid-template-columns: repeat(4, 1fr); }
     }
@@ -269,12 +269,12 @@
     .stat-box {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 10px 12px;
     }
-    .stat-label { font-size: 12px; color: var(--muted); }
-    .stat-val { font-size: 14.5px; font-weight: 700; color: var(--primary); margin-top: 2px; font-variant-numeric: tabular-nums; }
-    .stat-sub { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.3; }
+    .stat-label { font-size: 13px; color: var(--muted); }
+    .stat-val { font-size: 14px; font-weight: 700; color: var(--primary); margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .stat-sub { font-size: 13px; color: var(--muted); margin-top: 3px; line-height: 1.3; }
 
     /* Minimalist Top Selling Products */
     .top-products-card {
@@ -309,18 +309,18 @@
       justify-content: space-between;
       align-items: baseline;
       gap: 10px;
-      font-size: 12.8px;
+      font-size: 13px;
     }
     .top-rank-num {
       font-variant-numeric: tabular-nums;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 600;
       color: var(--muted);
       min-width: 20px;
       display: inline-block;
     }
     .top-stock-note {
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 500;
       color: var(--muted);
       margin-left: 6px;
@@ -336,7 +336,7 @@
       font-variant-numeric: tabular-nums;
     }
     .top-order-cnt {
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 400;
       color: var(--muted);
     }
@@ -375,7 +375,7 @@
     .admin-floating-search-row { display:flex; align-items:center; gap:6px; min-width:0; }
     .admin-floating-search .input { min-width:0; flex:1; }
     .admin-floating-search .btn { flex:0 0 auto; padding-inline:10px; }
-    .admin-floating-answer { padding:8px 10px; border:1px solid var(--border); border-radius:10px; background:#fff; color:var(--text); font-size:12px; line-height:1.5; white-space:pre-line; }
+    .admin-floating-answer { padding:8px 10px; border:1px solid var(--border); border-radius:10px; background:#fff; color:var(--text); font-size:13px; line-height:1.5; white-space:pre-line; }
     .admin-floating-answer[hidden] { display:none; }
     .admin-floating-search.is-question .admin-floating-search-row { align-items:stretch; }
     @media (max-width:600px) { .admin-floating-search { bottom:136px; } .search-field { min-width:0; flex-basis:100%; } }
@@ -394,7 +394,7 @@
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--card);
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 600;
       color: var(--muted);
       white-space: nowrap;
@@ -426,10 +426,10 @@
       background: var(--surface);
       color: var(--primary);
       border: 1px solid var(--border);
-      border-radius: 7px;
+      border-radius: 10px;
       padding: 3px 8px;
       font-family: inherit;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
       text-decoration: none;
@@ -473,7 +473,7 @@
       align-items: start;
       column-gap: 10px;
       row-gap: 3px;
-      font-size: 12.8px;
+      font-size: 13px;
       line-height: 1.4;
       padding-bottom: 4px;
       border-bottom: 1px dashed #E8E0D4;
@@ -495,22 +495,22 @@
       font-variant-numeric: tabular-nums;
     }
     .order-mix-sub {
-      font-size: 12px;
+      font-size: 13px;
       color: var(--muted);
       margin-top: 2px;
       padding-left: 10px;
     }
-    .order-lot-control { grid-column:1 / -1; display:grid; gap:5px; width:100%; min-width:0; margin-top:1px; padding:7px 8px; border:1px solid #E8E0D4; border-radius:9px; background:#FBF9F5; }
+    .order-lot-control { grid-column:1 / -1; display:grid; gap:5px; width:100%; min-width:0; margin-top:1px; padding:7px 8px; border:1px solid #E8E0D4; border-radius:10px; background:#FBF9F5; }
     .order-lot-control-head { display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0; }
-    .order-lot-control-state { min-width:0; color:var(--primary); font-size:12px; font-weight:700; line-height:1.35; overflow-wrap:anywhere; }
+    .order-lot-control-state { min-width:0; color:var(--primary); font-size:13px; font-weight:700; line-height:1.35; overflow-wrap:anywhere; }
     .order-lot-control-actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; min-width:0; }
     .order-lot-control-actions.has-2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
     .order-lot-control.is-waiting { background:#FFF9F0; border-color:#E9D2B3; }
     .order-lot-control.is-waiting .order-lot-control-state { color:#8A541C; }
     .order-lot-control.is-assigned { background:#F4F8F3; border-color:#C8D8C6; }
     .order-lot-control.is-assigned .order-lot-control-state { color:#2E5A36; }
-    .order-lot-control-actions .mini-pill-btn { width:100%; min-width:0; min-height:34px; padding:5px 6px; display:flex; align-items:center; justify-content:center; font-size:12px; line-height:1.25; text-align:center; white-space:normal; overflow-wrap:anywhere; }
-    @media (max-width:520px) { .order-lot-control { padding:7px; } .order-lot-control-actions { gap:5px; } .order-lot-control-actions .mini-pill-btn { min-height:36px; padding:5px 4px; font-size:12px; } }
+    .order-lot-control-actions .mini-pill-btn { width:100%; min-width:0; min-height:34px; padding:5px 6px; display:flex; align-items:center; justify-content:center; font-size:13px; line-height:1.25; text-align:center; white-space:normal; overflow-wrap:anywhere; }
+    @media (max-width:520px) { .order-lot-control { padding:7px; } .order-lot-control-actions { gap:5px; } .order-lot-control-actions .mini-pill-btn { min-height:36px; padding:5px 4px; font-size:13px; } }
 
     /* Tracking Input + Auto-Carrier Button */
     .tracking-row {
@@ -524,16 +524,16 @@
       min-width: 0;
       width: 100%;
       padding: 6px 9px;
-      font-size: 12.5px;
+      font-size: 13px;
     }
     .track-lookup-btn {
       background: var(--accent);
       color: #fff;
       border: none;
-      border-radius: 8px;
+      border-radius: 10px;
       padding: 6px 10px;
       font-family: inherit;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
@@ -565,7 +565,7 @@
       gap: 8px;
     }
     .order-status-label {
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 600;
       color: var(--muted);
     }
@@ -588,7 +588,7 @@
       min-height:40px;
       padding:8px 10px;
       border-radius:10px;
-      font-size:12px;
+      font-size:13px;
       line-height:1.25;
       white-space:normal;
     }
@@ -623,7 +623,7 @@
       .order-action-grid .btn, .order-payment-actions .btn { min-height:42px; }
     }
     .order-main-actions { display:grid; grid-template-columns:minmax(0,1fr) 42px; gap:7px; align-items:stretch; }
-    .order-main-actions > .btn { width:100%; min-height:40px; font-size:12.5px; }
+    .order-main-actions > .btn { width:100%; min-height:40px; font-size:13px; }
     .order-more { position:relative; min-width:0; }
     .order-more-btn {
       width:100%;
@@ -663,7 +663,7 @@
       min-width:225px;
       background:var(--card);
       border:1px solid var(--border);
-      border-radius:12px;
+      border-radius:14px;
       padding:5px;
       box-shadow:0 12px 28px rgba(46,41,35,.16);
       z-index:85;
@@ -678,11 +678,11 @@
       background:transparent;
       color:var(--text);
       font-family:inherit;
-      font-size:12.8px;
+      font-size:13px;
       font-weight:500;
       text-align:left;
       padding:9px 11px;
-      border-radius:8px;
+      border-radius:10px;
       cursor:pointer;
       display:flex;
       align-items:center;
@@ -719,7 +719,7 @@
       background: #FFFFFF;
       color: var(--text);
       font-family: inherit;
-      font-size: 13.5px;
+      font-size: 14px;
       font-weight: 500;
       line-height: 1.35;
       display: inline-flex;
@@ -782,7 +782,7 @@
       overflow-y: auto;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 5px;
       box-shadow: 0 12px 28px rgba(46,41,35,.16);
       z-index: 85;
@@ -809,11 +809,11 @@
       background: transparent;
       color: var(--text);
       font-family: inherit;
-      font-size: 12.8px;
+      font-size: 13px;
       font-weight: 500;
       text-align: left;
       padding: 9px 11px;
-      border-radius: 8px;
+      border-radius: 10px;
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -856,7 +856,7 @@
     }
     .tg-select.is-order-filter .tg-select-trigger {
       padding: 8px 12px;
-      border-radius: 11px;
+      border-radius: 10px;
       font-weight: 600;
       color: var(--primary);
     }
@@ -876,7 +876,7 @@
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    .paste-helper { padding:10px 11px; background:#F0EBDD; border:1px solid var(--border); border-radius:10px; color:var(--muted); font-size:12px; line-height:1.5; }
+    .paste-helper { padding:10px 11px; background:#F0EBDD; border:1px solid var(--border); border-radius:10px; color:var(--muted); font-size:13px; line-height:1.5; }
     .paste-helper strong { color:var(--primary); }
     .order-card { border-radius:14px; box-shadow:none; }
     .order-card.menu-open { position:relative; z-index:35; }
@@ -888,7 +888,7 @@
     .item-action-grid .btn {
       width: 100%;
       padding: 7px 6px;
-      font-size: 12px;
+      font-size: 13px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -928,7 +928,7 @@
       display:flex;
       align-items:center;
       justify-content:center;
-      font-size:12px;
+      font-size:13px;
       line-height:1.25;
       text-align:center;
       white-space:normal;
@@ -969,13 +969,13 @@
     /* Product image picker */
     .product-image-toolbar { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:5px; }
     .product-image-picker-btn { min-height:36px; }
-    .product-image-count { color:var(--muted); font-size:12px; font-variant-numeric:tabular-nums; }
+    .product-image-count { color:var(--muted); font-size:13px; font-variant-numeric:tabular-nums; }
     .product-image-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(88px,1fr)); gap:8px; margin-top:9px; }
     .product-image-tile { min-width:0; overflow:hidden; border:1px solid var(--border); border-radius:10px; background:var(--surface); }
     .product-image-preview { display:block; width:100%; aspect-ratio:1; object-fit:cover; background:#EAE2D5; }
     .product-image-tile-footer { display:flex; align-items:center; justify-content:space-between; gap:4px; padding:4px 5px; }
-    .product-image-tile-label { min-width:0; color:var(--muted); font-size:12px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-    .product-image-remove { flex:0 0 auto; min-width:25px; min-height:25px; padding:2px 6px; border:1px solid #E8CBC5; border-radius:7px; background:#FBECE9; color:var(--danger); font-family:inherit; font-size:13px; font-weight:700; line-height:1; cursor:pointer; }
+    .product-image-tile-label { min-width:0; color:var(--muted); font-size:13px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .product-image-remove { flex:0 0 auto; min-width:25px; min-height:25px; padding:2px 6px; border:1px solid #E8CBC5; border-radius:10px; background:#FBECE9; color:var(--danger); font-family:inherit; font-size:13px; font-weight:700; line-height:1; cursor:pointer; }
     .product-image-remove:disabled { opacity:.5; cursor:not-allowed; }
 
     /* Modal */
@@ -1009,7 +1009,7 @@
     .admin-qr-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
     @media(max-width:420px) { .admin-qr-actions { grid-template-columns:1fr; } }
     #adminConfirmModal { z-index: 140; }
-    .admin-confirm-message { margin: 0 0 16px; color: var(--text); font-size: 13.5px; line-height: 1.55; white-space: pre-line; }
+    .admin-confirm-message { margin: 0 0 16px; color: var(--text); font-size: 14px; line-height: 1.55; white-space: pre-line; }
     .admin-confirm-actions { display:flex; justify-content:flex-end; gap:8px; }
     @media (max-width: 480px) { .admin-confirm-actions > .btn { flex:1; } }
 
@@ -1039,7 +1039,7 @@
     .chat-session-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 15px;
+      border-radius: 14px;
       padding: 13px;
       margin-bottom: 10px;
     }
@@ -1070,12 +1070,12 @@
       text-align: center;
     }
     .toast.show { opacity: 1; }
-    .api-activity { position:fixed; top:0; left:0; right:0; z-index:120; display:flex; align-items:center; gap:9px; min-height:34px; padding:6px 14px; color:#fff; background:rgba(45,36,30,.94); box-shadow:0 4px 14px rgba(46,41,35,.18); font-size:12px; font-weight:600; opacity:0; transform:translateY(-110%); pointer-events:none; transition:opacity .18s ease,transform .22s ease; }
+    .api-activity { position:fixed; top:0; left:0; right:0; z-index:120; display:flex; align-items:center; gap:9px; min-height:34px; padding:6px 14px; color:#fff; background:rgba(45,36,30,.94); box-shadow:0 4px 14px rgba(46,41,35,.18); font-size:13px; font-weight:600; opacity:0; transform:translateY(-110%); pointer-events:none; transition:opacity .18s ease,transform .22s ease; }
     .api-activity.active { opacity:1; transform:translateY(0); }
     .api-activity::before { content:""; width:14px; height:14px; flex:0 0 14px; border:2px solid rgba(255,255,255,.35); border-top-color:#fff; border-radius:50%; animation:apiSpin .7s linear infinite; }
     .api-activity-bar { position:absolute; left:0; right:0; bottom:0; height:2px; overflow:hidden; background:rgba(255,255,255,.18); }
     .api-activity-bar::after { content:""; display:block; width:35%; height:100%; background:#D8C6A4; animation:apiProgress 1.15s ease-in-out infinite; }
-    .admin-load-status { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 0 12px; padding:10px 12px; border:1px solid var(--border); border-radius:11px; background:#fff; color:var(--muted); font-size:12px; line-height:1.45; }
+    .admin-load-status { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 0 12px; padding:10px 12px; border:1px solid var(--border); border-radius:10px; background:#fff; color:var(--muted); font-size:13px; line-height:1.45; }
     .admin-load-status[hidden] { display:none; }
     .admin-load-status.is-loading { border-color:#D8CFC1; background:var(--surface); }
     .admin-load-status.is-error { border-color:#ECCAC4; background:var(--danger-soft); color:var(--danger); }
@@ -1086,19 +1086,19 @@
 
     @media (max-width: 600px) {
       .grid-2, .grid-3 { grid-template-columns: 1fr; }
-      .tab-btn { font-size: 12px; padding: 8px 2px; }
+      .tab-btn { font-size: 13px; padding: 8px 2px; }
       .topbar { min-height:58px; }
-      .tabs { top:58px; gap:4px; padding:6px; margin:0 -2px 12px; background:rgba(251,249,245,.97); border:1px solid var(--border); border-radius:13px; backdrop-filter:blur(10px); }
-      .tab-btn { min-height:40px; border-radius:9px; }
+      .tabs { top:58px; gap:4px; padding:6px; margin:0 -2px 12px; background:rgba(251,249,245,.97); border:1px solid var(--border); border-radius:14px; backdrop-filter:blur(10px); }
+      .tab-btn { min-height:40px; border-radius:10px; }
       .container { padding:12px 12px 30px; }
-      .card { padding:12px; border-radius:13px; }
+      .card { padding:12px; border-radius:14px; }
       .search-filter-bar { display:grid; grid-template-columns:1fr 1fr; }
       .search-filter-bar > .input { grid-column:1 / -1; min-width:0 !important; }
       .search-filter-bar > .select { width:100% !important; }
       .search-filter-bar > .btn { width:100%; }
       .order-status-row { grid-template-columns:1fr; gap:4px; }
       .cust-info-row { gap:6px; }
-      .mini-pill-btn { padding:5px 7px; font-size:12px; }
+      .mini-pill-btn { padding:5px 7px; font-size:13px; }
     }
 
     /* Restrained editorial admin theme: warm paper, quiet surfaces, clear actions */
@@ -1160,13 +1160,13 @@
     .card { padding: 15px; margin-bottom: 12px; }
     .order-card { transition: border-color .18s ease, box-shadow .18s ease; }
     .order-card:hover { border-color: #D8CFC1; box-shadow: var(--shadow); }
-    .order-audit-details { margin-top:10px; border-top:1px dashed var(--border); padding-top:8px; font-size:12px; color:var(--muted); }
+    .order-audit-details { margin-top:10px; border-top:1px dashed var(--border); padding-top:8px; font-size:13px; color:var(--muted); }
     .order-audit-details summary { cursor:pointer; color:var(--primary); font-weight:700; }
     .order-audit-list { display:grid; gap:6px; margin-top:7px; }
-    .order-audit-list > div { padding:6px 8px; border-radius:8px; background:var(--bg-soft); line-height:1.4; }
+    .order-audit-list > div { padding:6px 8px; border-radius:10px; background:var(--bg-soft); line-height:1.4; }
     .order-audit-list strong { color:var(--text); }
     .order-secondary-details { margin:10px 0 8px; }
-    .order-secondary-details summary { cursor:pointer; color:var(--primary); font-size:12px; font-weight:700; padding:7px 0; }
+    .order-secondary-details summary { cursor:pointer; color:var(--primary); font-size:13px; font-weight:700; padding:7px 0; }
     .stat-box { padding: 12px 14px; }
     .btn {
       border-radius: 10px;
@@ -1195,10 +1195,10 @@
       border-color: #9B8B77;
       box-shadow: 0 0 0 3px rgba(89,70,56,.08);
     }
-    .product-pack-toggle { display:flex; align-items:flex-start; gap:9px; padding:10px 11px; border:1px solid var(--border); border-radius:11px; background:#fff; cursor:pointer; }
+    .product-pack-toggle { display:flex; align-items:flex-start; gap:9px; padding:10px 11px; border:1px solid var(--border); border-radius:10px; background:#fff; cursor:pointer; }
     .product-pack-toggle input { width:17px; height:17px; flex:none; margin:2px 0 0; accent-color:var(--primary); }
-    .product-pack-toggle strong { display:block; color:var(--primary); font-size:12.5px; }
-    .product-pack-toggle small { display:block; margin-top:2px; color:var(--muted); font-size:12px; line-height:1.4; }
+    .product-pack-toggle strong { display:block; color:var(--primary); font-size:13px; }
+    .product-pack-toggle small { display:block; margin-top:2px; color:var(--muted); font-size:13px; line-height:1.4; }
     .pill {
       background: #fff;
       border-color: var(--border);
@@ -1207,8 +1207,8 @@
     }
     .pill.active { background: var(--primary); color:#fff; border-color:var(--primary); }
     .mini-pill-btn { background:#F7F5F0; border-color:var(--border); box-shadow:none; }
-    .order-main-actions > .btn { min-height:42px; border-radius:11px; }
-    .order-more-btn { background:#F7F5F0; border-color:var(--border); box-shadow:none; border-radius:11px; }
+    .order-main-actions > .btn { min-height:42px; border-radius:10px; }
+    .order-more-btn { background:#F7F5F0; border-color:var(--border); box-shadow:none; border-radius:10px; }
     .modal-card {
       background: #FCFBF8;
       border: 1px solid var(--border);
@@ -1233,11 +1233,11 @@
 
     .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
     .order-filter-row { display:flex; align-items:center; margin:2px 0 12px; }
-    .order-filter-select { width:auto; min-width:190px; max-width:100%; padding:8px 34px 8px 12px; border-radius:11px; background-color:#fff; font-weight:600; color:var(--primary); }
+    .order-filter-select { width:auto; min-width:190px; max-width:100%; padding:8px 34px 8px 12px; border-radius:10px; background-color:#fff; font-weight:600; color:var(--primary); }
     .order-status-row { grid-template-columns:minmax(112px,.82fr) minmax(0,1.18fr); gap:8px; }
     .order-status-row > .select, .order-status-row > .tg-select { min-width:0; }
     .order-main-actions { min-width:0; }
-    .order-main-actions > .btn { min-width:0; min-height:38px; padding:7px 8px; font-size:12px; white-space:nowrap; }
+    .order-main-actions > .btn { min-width:0; min-height:38px; padding:7px 8px; font-size:13px; white-space:nowrap; }
     .track-lookup-btn { background:#F7F5F0; color:var(--primary); border:1px solid var(--border); box-shadow:none; }
     .track-lookup-btn:hover:not(:disabled) { background:#F0ECE4; border-color:#D8CFC1; }
     .track-lookup-btn:disabled { background:#F7F5F0; color:var(--muted); border-color:var(--border); }
@@ -1249,7 +1249,7 @@
     .admin-nav-dock.open .quick-order-fab { background:#C58A43; box-shadow:0 8px 24px rgba(46,41,35,.2), inset 0 1px 0 rgba(255,255,255,.3); }
     .admin-nav-dock.open .quick-order-fab svg { transform:none !important; }
     .nav-fab:active { transform:scale(.94); }
-    .admin-nav-menu { position:absolute; right:-3px; bottom:100%; z-index:4; display:flex; flex-direction:column; gap:8px; padding:9px; border:1px solid rgba(255,255,255,.95); border-radius:24px; background:rgba(250,249,246,.84); box-shadow:0 12px 32px rgba(46,41,35,.14), inset 0 1px 0 #fff; -webkit-backdrop-filter:blur(18px) saturate(1.25); backdrop-filter:blur(18px) saturate(1.25); opacity:0; visibility:hidden; pointer-events:none; transform:translateY(10px) scale(.96); transform-origin:bottom right; transition:opacity .18s ease, transform .26s cubic-bezier(.2,.8,.25,1), visibility .18s; }
+    .admin-nav-menu { position:absolute; right:-3px; bottom:100%; z-index:4; display:flex; flex-direction:column; gap:8px; padding:9px; border:1px solid rgba(255,255,255,.95); border-radius:18px; background:rgba(250,249,246,.84); box-shadow:0 12px 32px rgba(46,41,35,.14), inset 0 1px 0 #fff; -webkit-backdrop-filter:blur(18px) saturate(1.25); backdrop-filter:blur(18px) saturate(1.25); opacity:0; visibility:hidden; pointer-events:none; transform:translateY(10px) scale(.96); transform-origin:bottom right; transition:opacity .18s ease, transform .26s cubic-bezier(.2,.8,.25,1), visibility .18s; }
     .admin-nav-dock.open .admin-nav-menu { opacity:1; visibility:visible; pointer-events:auto; transform:translateY(0) scale(1); }
     .quick-order-fab { position:absolute; right:0; bottom:68px; z-index:3; color:#fff; background:#C58A43; border-color:rgba(255,255,255,.95); box-shadow:0 8px 24px rgba(46,41,35,.2), inset 0 1px 0 rgba(255,255,255,.3); }
     .quick-order-fab:hover { background:#A96F2F; }
@@ -1263,13 +1263,13 @@
     .admin-notes-dock { position:fixed; left:max(18px, calc((100vw - 920px)/2 + 18px)); bottom:max(20px, env(safe-area-inset-bottom)); z-index:45; width:58px; height:58px; pointer-events:none; }
     .admin-notes-fab { position:relative; pointer-events:auto; }
     .admin-notes-fab svg { transform:none !important; }
-    .admin-notes-badge { position:absolute; top:-4px; right:-4px; min-width:19px; height:19px; padding:0 4px; display:none; place-items:center; border:2px solid #fff; border-radius:999px; background:var(--danger); color:#fff; font-size:12px; font-weight:700; line-height:1; box-shadow:0 2px 6px rgba(46,41,35,.2); }
-    .admin-notes-panel { position:absolute; left:0; bottom:calc(100% + 10px); width:min(370px, calc(100vw - 32px)); max-height:min(72vh, 650px); display:flex; flex-direction:column; overflow:hidden; border:1px solid rgba(255,255,255,.95); border-radius:16px; background:rgba(250,249,246,.97); box-shadow:0 12px 32px rgba(46,41,35,.18), inset 0 1px 0 #fff; -webkit-backdrop-filter:blur(18px) saturate(1.2); backdrop-filter:blur(18px) saturate(1.2); opacity:0; visibility:hidden; pointer-events:none; transform:translateY(10px) scale(.98); transform-origin:bottom left; transition:opacity .18s ease, transform .22s ease, visibility .18s; }
+    .admin-notes-badge { position:absolute; top:-4px; right:-4px; min-width:19px; height:19px; padding:0 4px; display:none; place-items:center; border:2px solid #fff; border-radius:999px; background:var(--danger); color:#fff; font-size:13px; font-weight:700; line-height:1; box-shadow:0 2px 6px rgba(46,41,35,.2); }
+    .admin-notes-panel { position:absolute; left:0; bottom:calc(100% + 10px); width:min(370px, calc(100vw - 32px)); max-height:min(72vh, 650px); display:flex; flex-direction:column; overflow:hidden; border:1px solid rgba(255,255,255,.95); border-radius:14px; background:rgba(250,249,246,.97); box-shadow:0 12px 32px rgba(46,41,35,.18), inset 0 1px 0 #fff; -webkit-backdrop-filter:blur(18px) saturate(1.2); backdrop-filter:blur(18px) saturate(1.2); opacity:0; visibility:hidden; pointer-events:none; transform:translateY(10px) scale(.98); transform-origin:bottom left; transition:opacity .18s ease, transform .22s ease, visibility .18s; }
     .admin-notes-dock.open .admin-notes-panel { opacity:1; visibility:visible; pointer-events:auto; transform:translateY(0) scale(1); }
     .admin-notes-panel-head { flex:none; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:12px 13px 9px; border-bottom:1px solid var(--border); }
     .admin-notes-panel-head strong { color:var(--primary); font-family:'Lora',serif; font-size:14px; }
     .admin-notes-panel-body { min-height:0; overflow-y:auto; padding:10px 12px 12px; }
-    .admin-note-form { display:grid; gap:7px; padding:9px; margin-bottom:9px; border:1px solid var(--border); border-radius:11px; background:rgba(255,255,255,.7); }
+    .admin-note-form { display:grid; gap:7px; padding:9px; margin-bottom:9px; border:1px solid var(--border); border-radius:10px; background:rgba(255,255,255,.7); }
     .admin-note-form textarea { min-height:64px; resize:vertical; }
     .admin-note-due-presets { display:flex; flex-wrap:wrap; gap:6px; }
     .admin-note-due-presets .mini-pill-btn { flex:1 1 64px; justify-content:center; min-height:34px; }
@@ -1280,26 +1280,26 @@
     .admin-note-item { padding:9px 10px; border:1px solid var(--border); border-radius:10px; background:var(--card); }
     .admin-note-item.overdue { border-color:#E7B7A8; background:#FFF8F5; }
     .admin-note-item.done { opacity:.72; }
-    .admin-note-text { white-space:pre-wrap; overflow-wrap:anywhere; color:var(--text); font-size:12px; line-height:1.45; }
-    .admin-note-meta { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:5px; color:var(--muted); font-size:12px; }
+    .admin-note-text { white-space:pre-wrap; overflow-wrap:anywhere; color:var(--text); font-size:13px; line-height:1.45; }
+    .admin-note-meta { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:5px; color:var(--muted); font-size:13px; }
     .admin-note-meta .overdue-label { color:var(--danger); font-weight:700; }
     .admin-note-actions { display:flex; flex-wrap:wrap; gap:5px; margin-top:7px; }
-    .admin-note-actions .mini-pill-btn { font-size:12px; }
+    .admin-note-actions .mini-pill-btn { font-size:13px; }
     .admin-note-item.sync-pending { border-style:dashed; opacity:.82; }
-    .admin-note-sync-status { margin:9px 12px 0; padding:7px 9px; border:1px solid #E7D7B7; border-radius:9px; background:#FBF6EA; color:var(--primary); font-size:12px; font-weight:600; }
+    .admin-note-sync-status { margin:9px 12px 0; padding:7px 9px; border:1px solid #E7D7B7; border-radius:10px; background:#FBF6EA; color:var(--primary); font-size:13px; font-weight:600; }
     .admin-note-sync-status[hidden] { display:none; }
     .admin-note-error-layer { position:fixed; inset:0; z-index:10000; display:grid; place-items:start center; overflow-y:auto; padding:clamp(14px,5vh,42px) 14px 24px; background:rgba(24,20,17,.52); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px); }
     .admin-note-error-layer[hidden] { display:none; }
-    .admin-note-error-card { width:min(470px,100%); overflow:hidden; border:1px solid #F0C7C2; border-top:5px solid #C83D35; border-radius:16px; background:#fff; box-shadow:0 18px 52px rgba(24,20,17,.3); animation:adminNoteErrorDrop .24s cubic-bezier(.2,.85,.25,1) both; }
+    .admin-note-error-card { width:min(470px,100%); overflow:hidden; border:1px solid #F0C7C2; border-top:5px solid #C83D35; border-radius:14px; background:#fff; box-shadow:0 18px 52px rgba(24,20,17,.3); animation:adminNoteErrorDrop .24s cubic-bezier(.2,.85,.25,1) both; }
     .admin-note-error-card.is-reconciled { border-color:#E6D7B7; border-top-color:#A67924; }
     .admin-note-error-head { display:flex; align-items:center; gap:10px; padding:16px 18px 8px; color:#A62924; }
     .admin-note-error-card.is-reconciled .admin-note-error-head { color:#80601D; }
     .admin-note-error-mark { display:grid; flex:0 0 30px; width:30px; height:30px; place-items:center; border-radius:50%; background:#FCEBE9; font-size:19px; font-weight:800; }
     .admin-note-error-card.is-reconciled .admin-note-error-mark { background:#FBF3E1; }
-    .admin-note-error-head strong { font-size:15px; line-height:1.3; }
+    .admin-note-error-head strong { font-size:16px; line-height:1.3; }
     .admin-note-error-body { padding:0 18px 15px; color:#443B35; font-size:13px; line-height:1.55; }
     .admin-note-error-summary { margin:2px 0 12px; }
-    .admin-note-error-facts { display:grid; gap:6px; padding:10px 11px; border-radius:10px; background:#FFF5F4; font-size:12px; overflow-wrap:anywhere; }
+    .admin-note-error-facts { display:grid; gap:6px; padding:10px 11px; border-radius:10px; background:#FFF5F4; font-size:13px; overflow-wrap:anywhere; }
     .admin-note-error-card.is-reconciled .admin-note-error-facts { background:#FBF7ED; }
     .admin-note-error-facts strong { color:#6A332F; }
     .admin-note-error-card.is-reconciled .admin-note-error-facts strong { color:#604D28; }
@@ -1313,7 +1313,7 @@
       .order-filter-select { min-width:160px; }
       .order-status-row { grid-template-columns:minmax(110px,.8fr) minmax(0,1.2fr); gap:6px; }
       .order-main-actions { grid-template-columns:minmax(0,1fr) 36px; gap:5px; }
-      .order-main-actions > .btn { padding-inline:5px; font-size:12px; }
+      .order-main-actions > .btn { padding-inline:5px; font-size:13px; }
       .order-more-btn { min-height:38px; }
       .admin-nav-dock { right:16px; bottom:max(16px, env(safe-area-inset-bottom)); }
       .admin-notes-dock { left:16px; bottom:max(16px, env(safe-area-inset-bottom)); }
@@ -1354,13 +1354,13 @@
       min-height:32px;
       padding:6px 9px;
       border-radius:999px;
-      font-size:12px;
+      font-size:13px;
       white-space:nowrap;
     }
     .order-deposit-summary {
       margin-top:2px;
       color:var(--muted);
-      font-size:12px;
+      font-size:13px;
       line-height:1.35;
       white-space:normal;
       overflow-wrap:anywhere;
@@ -1370,7 +1370,7 @@
       .card-top > div:first-child { width:auto; }
       .card-top > div:last-child { width:auto; max-width:48%; justify-content:flex-end !important; }
       .order-payment-actions { display:flex; gap:5px; }
-      .order-payment-actions .btn { min-height:32px; padding-inline:8px; font-size:12px; }
+      .order-payment-actions .btn { min-height:32px; padding-inline:8px; font-size:13px; }
       .order-status-row { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:6px; }
       .order-action-grid.has-3 > .btn:first-child { grid-column:1 / -1; }
     }
@@ -1417,9 +1417,9 @@
       background: var(--warn-bg);
       color: var(--warn-text);
       border: 1px solid #F2D7B6;
-      border-radius: 8px;
+      border-radius: 10px;
       padding: 4px 9px;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 600;
       margin-top: 3px;
       display: inline-block;
@@ -1427,29 +1427,29 @@
     .voucher-item-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 11px 12px;
       margin-bottom: 8px;
     }
-    .feedback-admin-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:11px 12px; margin-bottom:8px; }
+    .feedback-admin-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:11px 12px; margin-bottom:8px; }
     .feedback-form { width:100%; min-width:0; }
     .feedback-form label { overflow-wrap:anywhere; }
     .feedback-admin-card.is-hidden { opacity:.72; }
-    .feedback-admin-meta { display:flex; flex-wrap:wrap; gap:5px 10px; color:var(--muted); font-size:12px; margin-top:5px; }
+    .feedback-admin-meta { display:flex; flex-wrap:wrap; gap:5px 10px; color:var(--muted); font-size:13px; margin-top:5px; }
     .feedback-admin-actions { display:flex; flex-wrap:wrap; gap:6px; margin-top:9px; }
 
     /* Các phần giao diện bổ sung: tin cậy thiết bị, thống kê gọn, nhắc việc và toast. */
-    .admin-trust-option { display:flex; align-items:flex-start; gap:9px; margin:1px 0 3px; padding:10px 11px; border:1px solid var(--border); border-radius:11px; background:rgba(255,255,255,.72); cursor:pointer; }
+    .admin-trust-option { display:flex; align-items:flex-start; gap:9px; margin:1px 0 3px; padding:10px 11px; border:1px solid var(--border); border-radius:10px; background:rgba(255,255,255,.72); cursor:pointer; }
     .admin-trust-option input { width:16px; height:16px; margin:2px 0 0; flex:0 0 16px; accent-color:var(--accent); }
     .admin-trust-option strong,.admin-trust-option small { display:block; }
-    .admin-trust-option strong { color:var(--primary); font-size:12px; }
-    .admin-trust-option small { margin-top:2px; color:var(--muted); font-size:12px; line-height:1.4; }
-    .admin-notes-todo-badge { position:absolute; top:-4px; left:-4px; min-width:19px; height:19px; padding:0 4px; display:none; place-items:center; border:2px solid #fff; border-radius:999px; background:#527D78; color:#fff; font-size:12px; font-weight:700; line-height:1; box-shadow:0 2px 6px rgba(46,41,35,.2); }
+    .admin-trust-option strong { color:var(--primary); font-size:13px; }
+    .admin-trust-option small { margin-top:2px; color:var(--muted); font-size:13px; line-height:1.4; }
+    .admin-notes-todo-badge { position:absolute; top:-4px; left:-4px; min-width:19px; height:19px; padding:0 4px; display:none; place-items:center; border:2px solid #fff; border-radius:999px; background:#527D78; color:#fff; font-size:13px; font-weight:700; line-height:1; box-shadow:0 2px 6px rgba(46,41,35,.2); }
     .month-summary-heading { display:flex; align-items:baseline; gap:9px; min-width:0; }
     .month-summary-head,.stats-collapse-head { display:flex; align-items:center; justify-content:space-between; gap:10px; }
     .stats-collapse-head { margin:0 0 6px; padding-right:14px; }
     .stats-collapse-head .stats-scope-label { margin:0; min-width:0; }
-    .stats-collapse-toggle { flex:0 0 auto; border:1px solid var(--border); border-radius:999px; background:#fff; color:var(--primary); padding:5px 10px; font-family:inherit; font-size:12px; font-weight:600; line-height:1.25; cursor:pointer; }
+    .stats-collapse-toggle { flex:0 0 auto; border:1px solid var(--border); border-radius:999px; background:#fff; color:var(--primary); padding:5px 10px; font-family:inherit; font-size:13px; font-weight:600; line-height:1.25; cursor:pointer; }
     .stats-collapse-toggle:hover { background:#F0ECE4; }
     .month-summary-card.collapsed .month-summary-grid,.order-stats-section.collapsed #orderStatsContent { display:none; }
     .order-stats-section { margin:0 0 10px; }
@@ -1457,53 +1457,53 @@
     .product-info-stack { display:grid; gap:9px; min-width:0; }
     .product-inventory-panel,.product-lot-panel,.product-price-panel,.product-specs-panel,.product-preorder-line { min-width:0; padding:9px 10px; border:1px solid var(--border); border-radius:10px; background:#FBFAF7; }
     .product-inventory-panel { background:#F7F5F0; }
-    .warehouse-stock-summary { margin:8px 0 10px; padding:9px 10px; border:1px solid var(--border); border-radius:12px; background:linear-gradient(135deg,#FCFAF6,#F6F1E7); }
-    .warehouse-stock-summary-head { margin-bottom:7px; color:var(--primary); font-size:12px; font-weight:700; }
+    .warehouse-stock-summary { margin:8px 0 10px; padding:9px 10px; border:1px solid var(--border); border-radius:14px; background:linear-gradient(135deg,#FCFAF6,#F6F1E7); }
+    .warehouse-stock-summary-head { margin-bottom:7px; color:var(--primary); font-size:13px; font-weight:700; }
     .warehouse-stock-summary-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
-    .warehouse-stock-summary-group { min-width:0; padding:7px 9px; border:1px solid rgba(221,214,202,.8); border-radius:9px; background:rgba(255,255,255,.72); }
-    .warehouse-stock-summary-title { display:block; margin-bottom:3px; color:var(--muted); font-size:12px; line-height:1.3; }
+    .warehouse-stock-summary-group { min-width:0; padding:7px 9px; border:1px solid rgba(221,214,202,.8); border-radius:10px; background:rgba(255,255,255,.72); }
+    .warehouse-stock-summary-title { display:block; margin-bottom:3px; color:var(--muted); font-size:13px; line-height:1.3; }
     .warehouse-stock-summary-list { display:grid; }
     .warehouse-stock-summary-item { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; min-width:0; padding:4px 0; border-top:1px dashed #E8E0D4; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
     .warehouse-stock-summary-item:active { cursor:grabbing; }
     .warehouse-stock-summary-item.is-dragging { position:relative; z-index:1; opacity:.55; background:rgba(255,255,255,.85); }
     .warehouse-stock-summary-item.is-drop-target { box-shadow:0 -2px 0 var(--accent); }
-    .warehouse-stock-summary-name { min-width:0; color:var(--text); font-size:12px; line-height:1.35; overflow-wrap:anywhere; }
-    .warehouse-stock-summary-name-btn { display:block; width:auto; padding:0; border:0; background:transparent; color:var(--text); font-family:inherit; font-size:12px; line-height:1.35; text-align:left; cursor:grab; }
+    .warehouse-stock-summary-name { min-width:0; color:var(--text); font-size:13px; line-height:1.35; overflow-wrap:anywhere; }
+    .warehouse-stock-summary-name-btn { display:block; width:auto; padding:0; border:0; background:transparent; color:var(--text); font-family:inherit; font-size:13px; line-height:1.35; text-align:left; cursor:grab; }
     .warehouse-stock-summary-name-btn:hover { color:var(--primary); text-decoration:underline; text-underline-offset:2px; }
     .warehouse-stock-summary-name-btn:active { cursor:grabbing; }
-    .warehouse-stock-summary-qty { flex:none; color:var(--primary); font-size:12px; font-weight:700; line-height:1.35; text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+    .warehouse-stock-summary-qty { flex:none; color:var(--primary); font-size:13px; font-weight:700; line-height:1.35; text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
     .warehouse-stock-summary-qty.is-empty { color:var(--muted); font-weight:500; }
-    .warehouse-stock-summary-empty { padding:4px 0; border-top:1px dashed #E8E0D4; color:var(--muted); font-size:12px; }
+    .warehouse-stock-summary-empty { padding:4px 0; border-top:1px dashed #E8E0D4; color:var(--muted); font-size:13px; }
     @media(max-width:520px) { .warehouse-stock-summary { padding:8px; } .warehouse-stock-summary-grid { grid-template-columns:1fr; gap:5px; } .warehouse-stock-summary-group { padding:6px 8px; } }
-    .product-info-heading { display:block; margin-bottom:6px; color:var(--primary); font-size:12px; line-height:1.3; font-weight:700; letter-spacing:.01em; }
+    .product-info-heading { display:block; margin-bottom:6px; color:var(--primary); font-size:13px; line-height:1.3; font-weight:700; letter-spacing:.01em; }
     .product-preorder-line { padding:8px 10px; border-color:#EEE7DC; background:#FCFBF8; }
-    .product-preorder-line .product-info-heading { margin-bottom:4px; color:var(--muted); font-size:12px; }
+    .product-preorder-line .product-info-heading { margin-bottom:4px; color:var(--muted); font-size:13px; }
     .product-preorder-line > .product-stock-note { margin-top:5px; padding-top:5px; border-top:1px solid #EFEAE2; }
     .product-stock-row,.product-price-row { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; min-width:0; line-height:1.45; }
     .product-stock-row + .product-stock-row,.product-price-row + .product-price-row { margin-top:4px; }
-    .product-stock-label,.product-price-label { color:var(--muted); font-size:12.5px; line-height:1.4; }
-    .product-stock-value,.product-price-value { min-width:0; color:var(--primary); font-size:13.5px; font-weight:750; text-align:right; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
-    .product-stock-note { display:block; margin-top:4px; color:var(--muted); font-size:12px; line-height:1.4; overflow-wrap:anywhere; }
+    .product-stock-label,.product-price-label { color:var(--muted); font-size:13px; line-height:1.4; }
+    .product-stock-value,.product-price-value { min-width:0; color:var(--primary); font-size:14px; font-weight:750; text-align:right; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+    .product-stock-note { display:block; margin-top:4px; color:var(--muted); font-size:13px; line-height:1.4; overflow-wrap:anywhere; }
     .product-lot-table { display:grid; grid-template-columns:minmax(80px,1.25fr) repeat(3,minmax(0,1fr)); gap:2px 7px; align-items:center; margin-top:3px; }
-    .product-lot-table > span,.product-lot-table > strong { min-width:0; padding:3px 2px; font-size:12.5px; line-height:1.35; }
+    .product-lot-table > span,.product-lot-table > strong { min-width:0; padding:3px 2px; font-size:13px; line-height:1.35; }
     .product-lot-table > span { color:var(--muted); }
-    .product-lot-table > strong { color:var(--primary); text-align:right; font-size:13.5px; font-weight:750; font-variant-numeric:tabular-nums; }
-    .product-lot-table > .product-lot-table-head { color:var(--muted); font-size:12px; font-weight:700; }
-    .product-lot-card { min-width:0; padding:7px; border:1px solid rgba(221,214,202,.85); border-radius:9px; background:#fff; }
+    .product-lot-table > strong { color:var(--primary); text-align:right; font-size:14px; font-weight:750; font-variant-numeric:tabular-nums; }
+    .product-lot-table > .product-lot-table-head { color:var(--muted); font-size:13px; font-weight:700; }
+    .product-lot-card { min-width:0; padding:7px; border:1px solid rgba(221,214,202,.85); border-radius:10px; background:#fff; }
     .product-lot-name { display:block; margin-bottom:4px; color:var(--primary); font-size:14px; font-weight:750; }
     .product-lot-row { display:flex; justify-content:space-between; align-items:flex-start; gap:5px; min-width:0; line-height:1.35; }
     .product-lot-row + .product-lot-row { margin-top:2px; }
-    .product-lot-row span { color:var(--muted); font-size:12.8px; }
-    .product-lot-row strong { color:var(--text); font-size:13.5px; font-weight:700; text-align:right; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
-    .product-reserve-note { display:grid; gap:3px; margin-top:8px; padding:8px 9px; border-left:3px solid #B58A58; border-radius:7px; background:#FDF6EC; color:#715334; font-size:12px; line-height:1.4; overflow-wrap:anywhere; }
-    .product-reserve-note strong { color:#6D4825; font-size:12.5px; font-weight:700; }
-    .product-reserve-note span { color:#806A52; font-size:12px; }
+    .product-lot-row span { color:var(--muted); font-size:13px; }
+    .product-lot-row strong { color:var(--text); font-size:14px; font-weight:700; text-align:right; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+    .product-reserve-note { display:grid; gap:3px; margin-top:8px; padding:8px 9px; border-left:3px solid #B58A58; border-radius:10px; background:#FDF6EC; color:#715334; font-size:13px; line-height:1.4; overflow-wrap:anywhere; }
+    .product-reserve-note strong { color:#6D4825; font-size:13px; font-weight:700; }
+    .product-reserve-note span { color:#806A52; font-size:13px; }
     .product-preorder-line { min-width:0; line-height:1.4; overflow-wrap:anywhere; }
-    .product-preorder-link { display:inline-flex; align-items:center; max-width:100%; min-height:28px; padding:3px 0; border:0; border-radius:0; background:transparent; color:var(--primary); font-size:12px; font-weight:600; line-height:1.35; text-align:left; cursor:pointer; }
+    .product-preorder-link { display:inline-flex; align-items:center; max-width:100%; min-height:28px; padding:3px 0; border:0; border-radius:0; background:transparent; color:var(--primary); font-size:13px; font-weight:600; line-height:1.35; text-align:left; cursor:pointer; }
     .product-preorder-link:hover { color:#8A541C; text-decoration:underline; }
     .product-preorder-order-row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:7px; width:100%; margin:0; padding:5px 0; border-top:1px solid #EFEAE2; }
     .product-preorder-line .product-preorder-order-row:first-of-type { border-top:0; }
-    .product-preorder-check { display:inline-flex; align-items:center; justify-content:center; gap:5px; min-height:26px; padding:3px 8px; border:1px solid #E4DDD1; border-radius:999px; background:#fff; color:var(--muted); font-family:inherit; font-size:12px; font-weight:600; line-height:1.2; white-space:nowrap; cursor:pointer; transition:background .15s,border-color .15s,color .15s; }
+    .product-preorder-check { display:inline-flex; align-items:center; justify-content:center; gap:5px; min-height:26px; padding:3px 8px; border:1px solid #E4DDD1; border-radius:999px; background:#fff; color:var(--muted); font-family:inherit; font-size:13px; font-weight:600; line-height:1.2; white-space:nowrap; cursor:pointer; transition:background .15s,border-color .15s,color .15s; }
     .product-preorder-check:hover { border-color:#CFC3B0; background:#F7F4EE; }
     .product-preorder-check.done { border-color:#D5E2D2; background:#F4F8F3; color:#2E5A36; }
     .product-preorder-check.done:hover { border-color:#AFC7AA; background:#EAF2E8; }
@@ -1512,69 +1512,69 @@
     .product-preorder-note-link { display:inline; padding:0; border:0; background:transparent; color:inherit; font:inherit; text-decoration:underline; text-decoration-color:#CFC3B0; text-underline-offset:2px; cursor:pointer; }
     .product-preorder-note-link:hover { color:var(--primary); text-decoration-color:currentColor; }
     .order-deeplink-highlight { outline:3px solid #C58A43; outline-offset:2px; transition:outline-color .3s ease; }
-    .product-specs-panel .product-specs-text { color:var(--text); font-size:12.5px; line-height:1.5; white-space:pre-line; overflow-wrap:anywhere; }
-    @media (max-width:380px) { .product-lot-table { grid-template-columns:minmax(65px,1.2fr) repeat(3,minmax(0,1fr)); gap:1px 3px; } .product-lot-table > span,.product-lot-table > strong { font-size:12px; padding:3px 1px; } .product-lot-table > .product-lot-table-head { font-size:12px; } }
+    .product-specs-panel .product-specs-text { color:var(--text); font-size:13px; line-height:1.5; white-space:pre-line; overflow-wrap:anywhere; }
+    @media (max-width:380px) { .product-lot-table { grid-template-columns:minmax(65px,1.2fr) repeat(3,minmax(0,1fr)); gap:1px 3px; } .product-lot-table > span,.product-lot-table > strong { font-size:13px; padding:3px 1px; } .product-lot-table > .product-lot-table-head { font-size:13px; } }
     .admin-reminders-layer { position:fixed; inset:0; z-index:11000; display:grid; place-items:center; padding:18px; overflow-y:auto; background:rgba(39,33,27,.42); -webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px); }
     .admin-reminders-layer[hidden] { display:none; }
-    .admin-reminders-card { width:min(100%,520px); max-height:min(84vh,760px); overflow:auto; padding:20px; border:1px solid rgba(255,255,255,.85); border-radius:20px; background:#FCFBF8; box-shadow:0 22px 64px rgba(35,29,23,.24); outline:none; }
+    .admin-reminders-card { width:min(100%,520px); max-height:min(84vh,760px); overflow:auto; padding:20px; border:1px solid rgba(255,255,255,.85); border-radius:18px; background:#FCFBF8; box-shadow:0 22px 64px rgba(35,29,23,.24); outline:none; }
     .admin-reminders-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
-    .admin-reminders-kicker { display:block; margin-bottom:3px; color:var(--accent); font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+    .admin-reminders-kicker { display:block; margin-bottom:3px; color:var(--accent); font-size:13px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
     .admin-reminders-head h2 { color:var(--primary); font:600 20px/1.25 'Lora',serif; }
-    .admin-reminders-summary { margin:8px 0 14px; color:var(--muted); font-size:12px; }
+    .admin-reminders-summary { margin:8px 0 14px; color:var(--muted); font-size:13px; }
     .admin-reminders-list { display:grid; gap:8px; }
-    .admin-reminder-item { width:100%; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:11px 12px; border:1px solid var(--border); border-radius:12px; background:#fff; color:var(--text); text-align:left; cursor:pointer; }
+    .admin-reminder-item { width:100%; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:11px 12px; border:1px solid var(--border); border-radius:14px; background:#fff; color:var(--text); text-align:left; cursor:pointer; }
     .admin-reminder-item:hover { border-color:#C9BDAE; background:#FAF7F2; }
     .admin-reminder-copy { min-width:0; }
-    .admin-reminder-title { display:block; font-size:12.5px; font-weight:650; line-height:1.4; overflow-wrap:anywhere; }
-    .admin-reminder-meta { display:block; margin-top:3px; color:var(--muted); font-size:12px; }
-    .admin-reminder-count { flex:0 0 auto; min-width:25px; height:25px; display:grid; place-items:center; border-radius:999px; background:#F5E8D6; color:#8B5B2D; font-size:12px; font-weight:700; }
+    .admin-reminder-title { display:block; font-size:13px; font-weight:650; line-height:1.4; overflow-wrap:anywhere; }
+    .admin-reminder-meta { display:block; margin-top:3px; color:var(--muted); font-size:13px; }
+    .admin-reminder-count { flex:0 0 auto; min-width:25px; height:25px; display:grid; place-items:center; border-radius:999px; background:#F5E8D6; color:#8B5B2D; font-size:13px; font-weight:700; }
     .admin-reminder-item.note-item .admin-reminder-count { background:#E7EFED; color:#426D67; }
     .admin-reminders-actions { display:flex; justify-content:flex-end; margin-top:15px; }
     .packing-page-head { margin:0 0 12px; }
     .packing-page-head h2 { color:var(--primary); font:600 19px/1.25 'Lora',serif; }
-    .packing-page-head p { margin-top:4px; color:var(--muted); font-size:12px; line-height:1.45; }
-    .packing-panel { padding:12px; border:1px solid var(--border); border-radius:13px; background:var(--card); margin-bottom:10px; }
+    .packing-page-head p { margin-top:4px; color:var(--muted); font-size:13px; line-height:1.45; }
+    .packing-panel { padding:12px; border:1px solid var(--border); border-radius:14px; background:var(--card); margin-bottom:10px; }
     .packing-panel-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
     .packing-panel-title { color:var(--primary); font-size:13px; font-weight:700; }
-    .packing-panel-meta { color:var(--muted); font-size:12px; font-variant-numeric:tabular-nums; }
+    .packing-panel-meta { color:var(--muted); font-size:13px; font-variant-numeric:tabular-nums; }
     .packing-order-select-list { display:grid; gap:6px; }
     .packing-select-row { display:grid; grid-template-columns:20px minmax(0,1fr) auto; align-items:center; gap:8px; min-width:0; padding:8px 9px; border:1px solid var(--border); border-radius:10px; background:#FBFAF7; cursor:pointer; }
     .packing-select-row:has(input:checked) { border-color:#AAB79F; background:#F3F6F0; }
     .packing-select-row input,.packing-check-input { width:17px; height:17px; margin:0; accent-color:var(--accent); }
     .packing-select-copy { min-width:0; }
     .packing-select-title { display:block; font-size:12.3px; font-weight:650; line-height:1.35; overflow-wrap:anywhere; }
-    .packing-select-meta { display:block; margin-top:2px; color:var(--muted); font-size:12px; line-height:1.35; overflow-wrap:anywhere; }
-    .packing-select-id { color:var(--primary); font-size:12px; font-weight:700; white-space:nowrap; }
+    .packing-select-meta { display:block; margin-top:2px; color:var(--muted); font-size:13px; line-height:1.35; overflow-wrap:anywhere; }
+    .packing-select-id { color:var(--primary); font-size:13px; font-weight:700; white-space:nowrap; }
     .packing-create-row { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:9px; }
-    .packing-muted-note { color:var(--muted); font-size:12px; line-height:1.4; }
-    .packing-empty { padding:13px 10px; border:1px dashed var(--border); border-radius:10px; color:var(--muted); background:#FBFAF7; font-size:12px; line-height:1.45; text-align:center; }
-    .packing-session-bar { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; padding:9px 11px; border:1px solid #D7DFD0; border-radius:11px; background:#F4F7F1; }
+    .packing-muted-note { color:var(--muted); font-size:13px; line-height:1.4; }
+    .packing-empty { padding:13px 10px; border:1px dashed var(--border); border-radius:10px; color:var(--muted); background:#FBFAF7; font-size:13px; line-height:1.45; text-align:center; }
+    .packing-session-bar { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; padding:9px 11px; border:1px solid #D7DFD0; border-radius:10px; background:#F4F7F1; }
     .packing-session-copy { min-width:0; }
-    .packing-session-copy strong { display:block; color:var(--primary); font-size:12.5px; }
-    .packing-session-copy span { display:block; margin-top:2px; color:var(--muted); font-size:12px; line-height:1.4; }
+    .packing-session-copy strong { display:block; color:var(--primary); font-size:13px; }
+    .packing-session-copy span { display:block; margin-top:2px; color:var(--muted); font-size:13px; line-height:1.4; }
     .packing-summary-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:7px; }
     .packing-product-card { min-width:0; padding:9px 10px; border:1px solid var(--border); border-radius:10px; background:#FBFAF7; }
-    .packing-product-name { display:block; margin-bottom:5px; color:var(--primary); font-size:12.8px; font-weight:700; line-height:1.35; overflow-wrap:anywhere; }
+    .packing-product-name { display:block; margin-bottom:5px; color:var(--primary); font-size:13px; font-weight:700; line-height:1.35; overflow-wrap:anywhere; }
     .packing-pick-row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:2px 8px; padding:5px 0; border-top:1px solid #EEE8DE; }
-    .packing-pick-label { min-width:0; color:var(--text); font-size:12px; font-weight:550; line-height:1.35; }
-    .packing-pick-qty { color:var(--primary); font-size:12.5px; font-weight:700; white-space:nowrap; font-variant-numeric:tabular-nums; }
-    .packing-pick-progress { grid-column:1/-1; color:var(--muted); font-size:12px; line-height:1.3; font-variant-numeric:tabular-nums; }
-    .packing-equivalent { margin-top:5px; padding-top:5px; border-top:1px dashed var(--border); color:var(--muted); font-size:12px; line-height:1.35; }
+    .packing-pick-label { min-width:0; color:var(--text); font-size:13px; font-weight:550; line-height:1.35; }
+    .packing-pick-qty { color:var(--primary); font-size:13px; font-weight:700; white-space:nowrap; font-variant-numeric:tabular-nums; }
+    .packing-pick-progress { grid-column:1/-1; color:var(--muted); font-size:13px; line-height:1.3; font-variant-numeric:tabular-nums; }
+    .packing-equivalent { margin-top:5px; padding-top:5px; border-top:1px dashed var(--border); color:var(--muted); font-size:13px; line-height:1.35; }
     .packing-order-list { display:grid; gap:8px; }
-    .packing-order-card { min-width:0; padding:11px; border:1px solid var(--border); border-radius:12px; background:var(--card); }
+    .packing-order-card { min-width:0; padding:11px; border:1px solid var(--border); border-radius:14px; background:var(--card); }
     .packing-order-head { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; margin-bottom:7px; }
     .packing-order-title { min-width:0; }
-    .packing-order-title strong { display:block; color:var(--primary); font-size:12.8px; line-height:1.35; overflow-wrap:anywhere; }
-    .packing-order-title span { display:block; margin-top:2px; color:var(--muted); font-size:12px; line-height:1.4; overflow-wrap:anywhere; }
+    .packing-order-title strong { display:block; color:var(--primary); font-size:13px; line-height:1.35; overflow-wrap:anywhere; }
+    .packing-order-title span { display:block; margin-top:2px; color:var(--muted); font-size:13px; line-height:1.4; overflow-wrap:anywhere; }
     .packing-status-lines { flex:0 0 auto; display:grid; gap:3px; text-align:right; }
-    .packing-status-lines span { color:var(--muted); font-size:12px; line-height:1.25; white-space:nowrap; }
-    .packing-status-lines strong { color:var(--primary); font-size:12px; font-weight:700; }
+    .packing-status-lines span { color:var(--muted); font-size:13px; line-height:1.25; white-space:nowrap; }
+    .packing-status-lines strong { color:var(--primary); font-size:13px; font-weight:700; }
     .packing-check-list { display:grid; gap:5px; }
-    .packing-check-row { display:grid; grid-template-columns:18px minmax(0,1fr); align-items:start; gap:8px; padding:7px 8px; border:1px solid #EDE7DD; border-radius:9px; background:#FBFAF7; cursor:pointer; }
+    .packing-check-row { display:grid; grid-template-columns:18px minmax(0,1fr); align-items:start; gap:8px; padding:7px 8px; border:1px solid #EDE7DD; border-radius:10px; background:#FBFAF7; cursor:pointer; }
     .packing-check-row.checked { background:#F2F6EF; border-color:#D6E0D0; }
-    .packing-check-row span { color:var(--text); font-size:12px; line-height:1.4; }
+    .packing-check-row span { color:var(--text); font-size:13px; line-height:1.4; }
     .packing-check-row.checked span { color:#52624A; }
-    .packing-check-row small { display:block; margin-top:2px; color:var(--muted); font-size:12px; line-height:1.35; }
+    .packing-check-row small { display:block; margin-top:2px; color:var(--muted); font-size:13px; line-height:1.35; }
     .packing-order-foot { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:8px; padding-top:7px; border-top:1px dashed var(--border); }
     .packing-order-foot .packing-muted-note { min-width:0; }
     .packing-order-foot .btn { flex:0 0 auto; }
@@ -1585,27 +1585,27 @@
       .packing-select-id { grid-column:2; }
       .packing-session-bar { align-items:flex-start; }
       .packing-order-head { gap:6px; }
-      .packing-status-lines span { font-size:12px; }
+      .packing-status-lines span { font-size:13px; }
       .packing-order-foot { align-items:flex-start; flex-direction:column; }
       .packing-order-foot .btn { width:100%; }
     }
-    .toast { position:fixed; left:50%; bottom:max(18px,env(safe-area-inset-bottom)); z-index:9000; width:max-content; min-width:min(180px,calc(100vw - 28px)); max-width:min(440px,calc(100vw - 28px)); padding:11px 15px; border:1px solid rgba(89,70,56,.16); border-left:4px solid var(--accent); border-radius:13px; background:rgba(252,251,248,.97); color:var(--text); box-shadow:0 10px 30px rgba(45,36,30,.16); font-size:12.5px; font-weight:550; line-height:1.45; text-align:left; white-space:normal; overflow-wrap:anywhere; word-break:normal; opacity:0; visibility:hidden; pointer-events:none; transform:translate(-50%,12px); transition:opacity .2s ease,transform .2s ease,visibility .2s; }
+    .toast { position:fixed; left:50%; bottom:max(18px,env(safe-area-inset-bottom)); z-index:9000; width:max-content; min-width:min(180px,calc(100vw - 28px)); max-width:min(440px,calc(100vw - 28px)); padding:11px 15px; border:1px solid rgba(89,70,56,.16); border-left:4px solid var(--accent); border-radius:14px; background:rgba(252,251,248,.97); color:var(--text); box-shadow:0 10px 30px rgba(45,36,30,.16); font-size:13px; font-weight:550; line-height:1.45; text-align:left; white-space:normal; overflow-wrap:anywhere; word-break:normal; opacity:0; visibility:hidden; pointer-events:none; transform:translate(-50%,12px); transition:opacity .2s ease,transform .2s ease,visibility .2s; }
     .toast.show { opacity:1; visibility:visible; transform:translate(-50%,0); }
-    @media (max-width:520px) { .admin-reminders-card { padding:16px; border-radius:16px; } .admin-reminders-head h2 { font-size:18px; } .admin-reminders-layer { padding:12px; } .stats-collapse-toggle { padding:5px 8px; } }
+    @media (max-width:520px) { .admin-reminders-card { padding:16px; border-radius:14px; } .admin-reminders-head h2 { font-size:18px; } .admin-reminders-layer { padding:12px; } .stats-collapse-toggle { padding:5px 8px; } }
       /* Nút thẻ đơn: mỗi hàng chia đều bề ngang, cùng chiều cao, thẳng hai mép. */
     .order-controls-wrap .order-payment-actions,
     .order-controls-wrap .order-action-grid,
     .order-controls-wrap .order-action-grid.has-3 { display:grid; grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:6px; margin:0; }
     .order-controls-wrap .order-status-row { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; align-items:stretch; }
     .order-controls-wrap .btn,
-    .order-controls-wrap .order-action-grid.has-3 > .btn:first-child { grid-column:auto; width:100%; min-width:0; height:100%; min-height:40px; padding:6px 8px; border-radius:10px; font-size:12px; line-height:1.25; white-space:normal; }
+    .order-controls-wrap .order-action-grid.has-3 > .btn:first-child { grid-column:auto; width:100%; min-width:0; height:100%; min-height:40px; padding:6px 8px; border-radius:10px; font-size:13px; line-height:1.25; white-space:normal; }
     .order-controls-wrap .select, .order-controls-wrap .tg-select-trigger { width:100%; min-height:40px; }
     .order-controls-wrap .order-more-btn { height:100%; min-height:40px; }
     .tracking-row { align-items:stretch; }
     .tracking-row .input, .tracking-row .track-lookup-btn { min-height:40px; }
-    .consign-box { border-top:1px dashed var(--border); padding-top:6px; font-size:12.5px; }
+    .consign-box { border-top:1px dashed var(--border); padding-top:6px; font-size:13px; }
     .consign-row { display:flex; justify-content:space-between; gap:10px; padding:2px 0; }
-    .consign-log { color:var(--muted); font-size:12px; }
+    .consign-log { color:var(--muted); font-size:13px; }
 
   
   /* ===== Giao diện đồng bộ trang khách ===== */
@@ -1652,7 +1652,7 @@
   .topbar::before { content:""; position:absolute; inset:0; z-index:-1; background:var(--glass); -webkit-backdrop-filter:var(--blur); backdrop-filter:var(--blur); border:var(--rim); border-width:0 0 1px; }
   .modal-backdrop { background:rgba(43,30,24,.16); -webkit-backdrop-filter:none; backdrop-filter:none; animation:none; }
   .modal-backdrop > :first-child, .order-more-menu, .tg-select-menu, .admin-floating-search { background:var(--glass); -webkit-backdrop-filter:var(--blur); backdrop-filter:var(--blur); border:var(--rim); }
-  .card, .order-card, .stat-box, .month-summary-card, .admin-action-card { background:var(--glass); border:var(--rim); border-radius:22px; box-shadow:0 8px 28px rgba(107,60,45,.09); }
+  .card, .order-card, .stat-box, .month-summary-card, .admin-action-card { background:var(--glass); border:var(--rim); border-radius:18px; box-shadow:0 8px 28px rgba(107,60,45,.09); }
   .btn, .tool-chip, .mini-pill-btn, .input, .select, .scope-switch, .scope-switch button { border-radius:999px; }
   textarea.input { border-radius:18px; }
   .tool-icon, .btn.ico, .mini-pill-btn.ico, .tool-chip.ico { width:40px; height:40px; min-width:40px; min-height:40px; padding:0; border-radius:50%; flex:none; }
@@ -1681,11 +1681,11 @@
   .tab-btn.active, .pill.active, .admin-nav-item.active { background:var(--son); border-color:var(--son); color:#fff; }
   .card-actions { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:10px; padding-top:10px; border-top:1px dashed var(--border); }
   .card-actions .tool-chip { height:40px; }
-  .card-note { font-size:12.5px; color:var(--muted); }
+  .card-note { font-size:13px; color:var(--muted); }
   .tool-chip.with-ico { display:inline-flex; align-items:center; gap:7px; }
   .tool-chip.with-ico::before { content:""; width:17px; height:17px; background:currentColor; -webkit-mask:var(--i) center/contain no-repeat; mask:var(--i) center/contain no-repeat; }
   .tool-icon.danger:not(.confirming):not(.btn-danger-confirm) { color:#94564C; }
-  .tool-icon.ico.btn-danger-confirm { width:auto; border-radius:999px; padding:0 14px; font-size:12.5px !important; background:var(--son-d); border-color:var(--son-d); color:#fff; }
+  .tool-icon.ico.btn-danger-confirm { width:auto; border-radius:999px; padding:0 14px; font-size:13px !important; background:var(--son-d); border-color:var(--son-d); color:#fff; }
   .tool-icon.ico.btn-danger-confirm::before { display:none; }
   .ico-eye { --i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M2%2012s3.5-6%2010-6%2010%206%2010%206-3.5%206-10%206S2%2012%202%2012zM12%209.5a2.5%202.5%200%201%200%200%205%202.5%202.5%200%200%200%200-5%27/%3E%3C/svg%3E"); }
   .ico-eyeoff { --i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3%203l18%2018M10%206.2A10%2010%200%200%201%2012%206c6.5%200%2010%206%2010%206a17%2017%200%200%201-3%203.6M6.5%207.6C3.6%209.4%202%2012%202%2012s3.5%206%2010%206a10%2010%200%200%200%204-.8%27/%3E%3C/svg%3E"); }
@@ -1710,7 +1710,7 @@
   .scope-switch button { position:relative; flex:none; min-width:92px; min-height:32px; padding:0 16px; font-size:13px; font-weight:500; color:var(--muted); }
   .scope-switch button::after { content:""; position:absolute; inset:-5px 0; }
   .scope-switch button[aria-pressed="true"] { background:#fff; border:0; color:var(--son-d); font-weight:700; box-shadow:0 1px 4px rgba(72,45,32,.14); -webkit-backdrop-filter:none; backdrop-filter:none; }
-  .month-summary-card { padding:10px 12px; border-radius:16px; margin-bottom:8px; }
+  .month-summary-card { padding:10px 12px; border-radius:14px; margin-bottom:8px; }
   .month-summary-head { margin-bottom:6px; }
   .month-summary-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:0; }
   .month-summary-item { padding:2px 10px; border:0; border-left:1px solid var(--border); border-radius:0; background:none; }
@@ -1719,7 +1719,7 @@
   .stats-collapse-head { margin-bottom:4px; }
   .stats-collapse-toggle { padding:3px 10px; }
   #orderStats.stats-bar { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-bottom:8px; }
-  #orderStats .stat-box { min-width:0; padding:7px 10px; border-radius:12px; box-shadow:none; }
+  #orderStats .stat-box { min-width:0; padding:7px 10px; border-radius:14px; box-shadow:none; }
   #orderStats .stat-box.consign-stat { grid-column:1 / -1; }
   #orderStats .stat-sub { margin-top:1px; }
   @media (max-width:520px) {
@@ -1746,7 +1746,7 @@
   button, input, select, textarea { font-family:inherit; }
   .admin-reminder-title { font-size:13px; font-weight:600; line-height:1.5; }
   .admin-reminder-item.note-item .admin-reminder-title { font-weight:400; line-height:1.6; white-space:pre-line; }
-  .admin-reminder-meta { font-size:12px; font-weight:400; margin-top:4px; }
+  .admin-reminder-meta { font-size:13px; font-weight:400; margin-top:4px; }
   .admin-reminders-summary { font-size:13px; line-height:1.55; }
   .admin-reminders-kicker { text-transform:none; letter-spacing:0; font-weight:500; color:var(--muted); }
   .admin-note-text { font-size:13px; line-height:1.6; }
@@ -1766,10 +1766,10 @@
     background:var(--card); border:1px solid #fff; box-shadow:var(--lift); }
   .warehouse-stock-summary-group, .product-inventory-panel, .product-lot-panel, .product-price-panel, .product-specs-panel, .product-preorder-line, .product-reserve-note, .product-preorder-check, .product-pack-toggle, .packing-check-row, .packing-select-row, .packing-empty, .order-lot-control, .admin-trust-option, .admin-action-item, .admin-note-error-facts {
     background:var(--surface); border:1px solid #fff; border-radius:14px; }
-  .login-box, .warehouse-stock-summary, .admin-note-item, .voucher-item-card, .feedback-admin-card, .packing-panel, .packing-product-card, .packing-order-card { border-radius:20px; }
+  .login-box, .warehouse-stock-summary, .admin-note-item, .voucher-item-card, .feedback-admin-card, .packing-panel, .packing-product-card, .packing-order-card { border-radius:18px; }
   .admin-note-item.overdue { background:rgba(255,238,232,.7); border-color:#E7B7A8; }
   .order-lot-control.is-waiting { background:var(--warn-bg); }
-  main [style*="background:var(--surface)"], .modal-card [style*="background:var(--surface)"], .modal-card [style*="background:var(--bg)"], [style*="background:#fff; border"] { background:var(--surface) !important; border-color:#fff !important; border-radius:16px !important; }
+  main [style*="background:var(--surface)"], .modal-card [style*="background:var(--surface)"], .modal-card [style*="background:var(--bg)"], [style*="background:#fff; border"] { background:var(--surface) !important; border-color:#fff !important; border-radius:14px !important; }
   /* Ô nhập, ô chọn, bộ lọc: cùng bo tròn */
   .input, .select, .textarea, .tg-select-trigger, .order-filter-select { background:rgba(255,255,255,.55); border:1px solid var(--border); box-shadow:inset 0 1px 2px rgba(72,45,32,.05); }
   input.input, .select, .tg-select-trigger { border-radius:999px; }
@@ -1793,7 +1793,7 @@
 </style>
 <style id="theme-dong-bo">
   /* Menu xổ: luôn xổ xuống, cùng kiểu với menu của trang khách */
-  .tg-select-menu, .order-more-menu { top:calc(100% + 8px); bottom:auto; background:rgba(255,251,247,.97); border:var(--rim); border-radius:22px; padding:6px; box-shadow:0 12px 32px rgba(107,60,45,.18); scroll-margin-bottom:96px; }
+  .tg-select-menu, .order-more-menu { top:calc(100% + 8px); bottom:auto; background:rgba(255,251,247,.97); border:var(--rim); border-radius:18px; padding:6px; box-shadow:0 12px 32px rgba(107,60,45,.18); scroll-margin-bottom:96px; }
   .tg-select-item, .order-more-item { border-radius:999px; padding-left:14px; padding-right:14px; }
   .tg-select-item:hover:not(:disabled), .order-more-item:hover:not(:disabled) { background:rgba(181,72,47,.07); color:var(--ink); }
   .tg-select-item.selected, .tg-select-item[aria-selected="true"] { background:rgba(181,72,47,.11); color:var(--son-d); }
@@ -1817,7 +1817,7 @@
   /* Dải tải dữ liệu và hộp báo lỗi ghi chú: cùng mặt kính */
   .admin-load-status, .admin-load-status.is-loading { background:rgba(255,255,255,.55); border:1px solid #fff; border-radius:18px; box-shadow:0 4px 16px rgba(107,60,45,.08); }
   .admin-load-status.is-error { background:rgba(253,237,232,.9); }
-  .admin-note-error-card { border:var(--rim); border-radius:24px; background:rgba(255,251,247,.96); box-shadow:0 18px 52px rgba(107,60,45,.24); }
+  .admin-note-error-card { border:var(--rim); border-radius:18px; background:rgba(255,251,247,.96); box-shadow:0 18px 52px rgba(107,60,45,.24); }
   input[type="checkbox"], input[type="radio"] { accent-color:var(--son); }
   /* Đầu trang: lướt xuống thì ẩn, lướt lên thì hiện (mọi cỡ màn hình) */
   .topbar { transition:transform .25s ease; }
@@ -1831,11 +1831,11 @@
   .modal-backdrop::before, .admin-notes-panel::before { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; border-radius:inherit; -webkit-backdrop-filter:blur(10px) saturate(1.6); backdrop-filter:blur(10px) saturate(1.6); }
   .modal-backdrop > :first-child, .admin-notes-panel { -webkit-backdrop-filter:none !important; backdrop-filter:none !important; background:rgba(255,252,247,.78) !important; }
   input[type="file"]::file-selector-button { font:inherit; margin-right:10px; padding:5px 12px; border-radius:999px; border:1px solid var(--border); background:rgba(255,255,255,.7); color:var(--primary); cursor:pointer; }
-  .cat-menu { position:absolute; left:0; right:0; top:100%; z-index:30; max-height:220px; overflow:auto; padding:6px; border-radius:22px; }
+  .cat-menu { position:absolute; left:0; right:0; top:100%; z-index:30; max-height:220px; overflow:auto; padding:6px; border-radius:18px; }
   .cat-menu button { display:block; width:100%; text-align:left; border:0; background:none; padding:9px 12px; border-radius:14px; font:inherit; color:inherit; cursor:pointer; }
   .cat-menu button:hover, .cat-menu button:focus { background:rgba(181,72,47,.1); }
   .admin-note-error-card, .login-box { background:rgba(255,252,247,.6); -webkit-backdrop-filter:blur(10px) saturate(1.8); backdrop-filter:blur(10px) saturate(1.8); border:var(--rim); }
-  .admin-floating-answer { background:rgba(255,255,255,.5); border:var(--rim); border-radius:16px; }
+  .admin-floating-answer { background:rgba(255,255,255,.5); border:var(--rim); border-radius:14px; }
   .admin-nav-item:not(.active):hover { background:rgba(181,72,47,.07); }
   .input:focus, .select:focus, .textarea:focus { background:rgba(255,255,255,.82); }
 </style>
@@ -1871,7 +1871,7 @@
         <label class="admin-trust-option" for="trustAdminDevice"><input type="checkbox" id="trustAdminDevice" checked /><span><strong>Tin cậy trình duyệt này</strong><small>Nhớ 30 ngày. Tắt nếu dùng chung máy.</small></span></label>
         <button type="submit" class="btn btn-primary" id="loginBtn">Đăng nhập</button>
       </form>
-      <div id="loginError" style="color:var(--danger); font-size:12.5px; margin-top:10px; display:none;"></div>
+      <div id="loginError" style="color:var(--danger); font-size:13px; margin-top:10px; display:none;"></div>
     </div>
 
     <!-- Màn hình chính sau khi đăng nhập -->
@@ -1879,6 +1879,9 @@
       <div id="adminLoadStatus" class="admin-load-status is-loading" role="status" aria-live="polite" hidden></div>
       <nav class="admin-nav-dock" id="adminNavDock" aria-label="Điều hướng quản trị">
         <div class="admin-nav-menu" id="adminNavMenu" aria-hidden="true">
+          <button type="button" class="admin-nav-item" onclick="openTool('wait')" aria-label="Khách chờ hàng" title="Khách chờ hàng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg></button>
+          <button type="button" class="admin-nav-item" onclick="openTool('count')" aria-label="Kiểm kê kho" title="Kiểm kê kho"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8M20 12v8H4V4h11"/></svg></button>
+          <button type="button" class="admin-nav-item" onclick="openTool('cust')" aria-label="Hồ sơ khách" title="Hồ sơ khách"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21c0-4 4-6 8-6s8 2 8 6"/></svg></button>
           <button type="button" class="tab-btn admin-nav-item active" id="navOrders" onclick="switchTab('orders')" aria-label="Đơn hàng" title="Đơn hàng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
           <button type="button" class="tab-btn admin-nav-item" id="navPackaging" onclick="switchTab('packaging')" aria-label="Đóng gói" title="Đóng gói"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 7 8.5-4 8.5 4v10l-8.5 4-8.5-4V7Z"/><path d="m3.5 7 8.5 4 8.5-4M12 11v10M8 5l8.5 4"/></svg></button>
           <button type="button" class="tab-btn admin-nav-item" id="navProducts" onclick="switchTab('products')" aria-label="Kho giấy" title="Kho giấy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 9-4 9 4-9 4-9-4Z M3 7v10l9 4 9-4V7M12 11v10"/></svg></button>
@@ -1924,7 +1927,7 @@
               </div>
               <div class="admin-note-form-actions"><button type="submit" class="btn btn-primary btn-sm" id="saveAdminNoteBtn">Thêm ghi chú</button><button type="button" class="btn btn-soft btn-sm" id="cancelAdminNoteEditBtn" style="display:none;" onclick="resetAdminNoteForm()">Hủy</button></div>
             </form>
-            <div class="admin-note-list-head"><strong id="adminNoteListTitle" style="font-size:12px;color:var(--primary);">Việc cần làm</strong><button type="button" class="mini-pill-btn" id="toggleCompletedAdminNotesBtn" onclick="toggleCompletedAdminNotes()">Xem đã hoàn tất</button></div>
+            <div class="admin-note-list-head"><strong id="adminNoteListTitle" style="font-size:13px;color:var(--primary);">Việc cần làm</strong><button type="button" class="mini-pill-btn" id="toggleCompletedAdminNotesBtn" onclick="toggleCompletedAdminNotes()">Xem đã hoàn tất</button></div>
             <div id="adminNotesList" class="admin-note-list" aria-live="polite"></div>
           </div>
         </section>
@@ -1933,7 +1936,7 @@
       <!-- TAB 1: ĐƠN HÀNG -->
       <section id="tabOrders">
         <section class="month-summary-card" id="monthlySummaryCard" aria-labelledby="monthlySummaryTitle">
-          <div class="month-summary-head"><div class="month-summary-heading"><strong class="month-summary-title" id="monthlySummaryTitle">Tháng hiện tại</strong><span id="monthlySummaryMonth" style="font-size:12px;color:var(--muted);"></span></div><button type="button" class="stats-collapse-toggle" id="monthlySummaryToggle" aria-expanded="true" onclick="toggleOrderStatsSection('monthlySummaryCard','monthlySummaryStats')">Thu gọn</button></div>
+          <div class="month-summary-head"><div class="month-summary-heading"><strong class="month-summary-title" id="monthlySummaryTitle">Tháng hiện tại</strong><span id="monthlySummaryMonth" style="font-size:13px;color:var(--muted);"></span></div><button type="button" class="stats-collapse-toggle" id="monthlySummaryToggle" aria-expanded="true" onclick="toggleOrderStatsSection('monthlySummaryCard','monthlySummaryStats')">Thu gọn</button></div>
           <div class="month-summary-grid" id="monthlySummaryStats" aria-live="polite"></div>
         </section>
         <section class="order-stats-section" id="orderStatsSection" aria-label="Thống kê đơn hàng">
@@ -2030,10 +2033,10 @@
         <!-- Quản lý feedback khách hàng -->
         <div class="card">
           <div class="card-top">
-            <strong style="font-size:14.5px; color:var(--primary);">Đánh giá khách hàng</strong>
+            <strong style="font-size:14px; color:var(--primary);">Đánh giá khách hàng</strong>
             <span id="feedbackAdminCountBadge" class="badge badge-info">0 đã đăng</span>
           </div>
-          <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">Chỉ đăng khi khách đồng ý. Kéo ⋮⋮ để sắp xếp.</p>
+          <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">Chỉ đăng khi khách đồng ý. Kéo ⋮⋮ để sắp xếp.</p>
           <form id="feedbackForm" class="feedback-form" onsubmit="saveFeedback(event)" style="display:flex; flex-direction:column; gap:9px; margin-bottom:12px;">
             <input type="hidden" id="feedbackEditId" />
             <div class="feedback-field-stack">
@@ -2042,10 +2045,10 @@
             </div>
             <div class="feedback-field-stack">
               <div class="form-group"><label for="feedbackCustomerInput">Tên tài khoản / tên hiển thị *</label><input id="feedbackCustomerInput" class="input" required maxlength="120" placeholder="VD: @minhthu" /></div>
-              <div class="form-group"><label for="feedbackPurchaseDateInput">Ngày mua</label><input id="feedbackPurchaseDateInput" class="input" type="date" /><label style="display:flex; align-items:center; gap:6px; margin-top:6px; font-size:12px; color:var(--muted);"><input type="checkbox" id="feedbackHideDateInput" /> Ẩn ngày mua khi đăng</label></div>
+              <div class="form-group"><label for="feedbackPurchaseDateInput">Ngày mua</label><input id="feedbackPurchaseDateInput" class="input" type="date" /><label style="display:flex; align-items:center; gap:6px; margin-top:6px; font-size:13px; color:var(--muted);"><input type="checkbox" id="feedbackHideDateInput" /> Ẩn ngày mua khi đăng</label></div>
               <div class="form-group"><label for="feedbackPaperInput">Loại giấy / sản phẩm nhập tay</label><input id="feedbackPaperInput" class="input" maxlength="180" placeholder="Dùng cho đơn ngoài web hoặc bổ sung" /></div>
             </div>
-            <div class="form-group"><label>Chọn sản phẩm cần ghi nhận</label><div id="feedbackProductsPicker" style="display:flex; flex-direction:column; gap:6px; padding:9px; border:1px solid var(--border); border-radius:10px; background:var(--surface);"><span style="font-size:12px; color:var(--muted);">Chọn một đơn để xem sản phẩm.</span></div></div>
+            <div class="form-group"><label>Chọn sản phẩm cần ghi nhận</label><div id="feedbackProductsPicker" style="display:flex; flex-direction:column; gap:6px; padding:9px; border:1px solid var(--border); border-radius:10px; background:var(--surface);"><span style="font-size:13px; color:var(--muted);">Chọn một đơn để xem sản phẩm.</span></div></div>
             <div class="form-group"><label for="feedbackContentInput">Nội dung đánh giá *</label><textarea id="feedbackContentInput" class="textarea" required maxlength="1000" rows="4" placeholder="Nhập nội dung đánh giá..."></textarea></div>
             <div class="form-group">
               <label>Ảnh đánh giá (không bắt buộc)</label>
@@ -2056,13 +2059,13 @@
                 <button type="button" id="feedbackImagePickBtn" class="btn btn-soft btn-sm" onclick="document.getElementById('feedbackImageFile').click()">Chọn ảnh từ thiết bị</button>
                 <button type="button" id="feedbackImageClearBtn" class="btn btn-danger btn-sm" style="display:none;" onclick="clearFeedbackImage()">Xóa ảnh đã chọn</button>
               </div>
-              <span id="feedbackImageCount" style="font-size:12px; color:var(--muted);">Chưa chọn ảnh (tối đa 8 ảnh).</span>
+              <span id="feedbackImageCount" style="font-size:13px; color:var(--muted);">Chưa chọn ảnh (tối đa 8 ảnh).</span>
               <div id="feedbackImagePreviewList" class="feedback-image-preview-list" aria-label="Ảnh đánh giá đã chọn"></div>
-              <span id="feedbackImageStatus" style="font-size:12px; color:var(--accent);"></span>
-              <span style="font-size:12px; color:var(--muted);">Tối đa 8 MB/ảnh.</span>
+              <span id="feedbackImageStatus" style="font-size:13px; color:var(--accent);"></span>
+              <span style="font-size:13px; color:var(--muted);">Tối đa 8 MB/ảnh.</span>
             </div>
             <div style="display:flex; flex-direction:column; gap:4px;">
-              <label style="display:flex; align-items:center; gap:7px; font-size:12px; color:var(--muted);"><input type="checkbox" id="feedbackConsentInput" /> Khách đồng ý đăng đánh giá</label>
+              <label style="display:flex; align-items:center; gap:7px; font-size:13px; color:var(--muted);"><input type="checkbox" id="feedbackConsentInput" /> Khách đồng ý đăng đánh giá</label>
               <span class="feedback-consent-hint">Chưa đồng ý thì lưu nháp.</span>
             </div>
             <div style="display:flex; gap:7px; flex-wrap:wrap;"><button type="submit" id="saveFeedbackBtn" class="btn btn-primary btn-sm">Lưu đánh giá</button><button type="button" id="cancelFeedbackBtn" class="btn btn-soft btn-sm" onclick="resetFeedbackForm()" style="display:none;">Hủy</button></div>
@@ -2077,10 +2080,10 @@
         <!-- Cài đặt Kiểu 1: Ưu đãi đồng loạt toàn tiệm & Quy tắc chống xung đột -->
         <div class="card">
           <div class="card-top">
-            <strong style="font-size:14.5px; color:var(--primary);">Ưu đãi đồng loạt toàn tiệm (Tự động áp dụng)</strong>
+            <strong style="font-size:14px; color:var(--primary);">Ưu đãi đồng loạt toàn tiệm (Tự động áp dụng)</strong>
             <span id="promoStatusBadge" class="badge badge-hidden">Đang tắt</span>
           </div>
-          <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">
+          <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">
             Tự động giảm % trên tiền hàng cho toàn bộ đơn trong khung giờ Việt Nam (<code>+07:00</code>), tiền giảm làm tròn về hàng nghìn để chẵn đẹp khi quét VietQR.
           </p>
           <div class="grid-3" style="margin-bottom:10px;">
@@ -2117,17 +2120,17 @@
               </select>
             </div>
           </div>
-          <div id="promoPolicyPreview" style="background:var(--surface); border:1px solid var(--border); border-radius:9px; padding:8px 11px; font-size:12px; color:var(--text); margin-bottom:10px;"></div>
+          <div id="promoPolicyPreview" style="background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:8px 11px; font-size:13px; color:var(--text); margin-bottom:10px;"></div>
           <button type="button" id="savePromoBtn" class="btn btn-primary btn-sm" onclick="savePromoSettings()">Lưu ưu đãi toàn tiệm</button>
         </div>
 
         <!-- Cài đặt Kiểu 2: Voucher mã riêng từng khách & Tự động sinh mã tri ân -->
         <div class="card">
           <div class="card-top">
-            <strong style="font-size:14.5px; color:var(--primary);">Voucher mã riêng khách hàng &amp; Mã tri ân tự động</strong>
+            <strong style="font-size:14px; color:var(--primary);">Voucher mã riêng khách hàng &amp; Mã tri ân tự động</strong>
             <button type="button" class="btn btn-primary btn-sm" onclick="openVoucherModal()">+ Tạo mã voucher mới</button>
           </div>
-          <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">
+          <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">
             Quản lý mã ưu đãi riêng từng khách (<code>VoucherKhachHang</code>) và cấu hình tự động tạo mã tri ân khi đơn chuyển sang <strong>Hoàn thành</strong>.
           </p>
           <div class="grid-3" style="margin-bottom:10px;">
@@ -2188,9 +2191,9 @@
         <!-- Cài đặt VietQR -->
         <div class="card">
           <div class="card-top">
-            <strong style="font-size:14.5px; color:var(--primary);">Tài khoản ngân hàng nhận VietQR động</strong>
+            <strong style="font-size:14px; color:var(--primary);">Tài khoản ngân hàng nhận VietQR động</strong>
           </div>
-          <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">
+          <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">
             Khi khách chọn chuyển khoản trước, web tự động tạo mã QR VietQR kèm sẵn số tiền và nội dung mã đơn <code>#DH...</code>.
           </p>
           <div class="grid-3" style="margin-bottom:10px;">
@@ -2212,8 +2215,8 @@
 
         <!-- Cài đặt cộng đồng Zalo -->
         <div class="card">
-          <div class="card-top"><strong style="font-size:14.5px; color:var(--primary);">Nhóm Zalo cộng đồng của tiệm</strong></div>
-          <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">Thêm vào tin “Copy gửi bưu cục”.</p>
+          <div class="card-top"><strong style="font-size:14px; color:var(--primary);">Nhóm Zalo cộng đồng của tiệm</strong></div>
+          <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">Thêm vào tin “Copy gửi bưu cục”.</p>
           <div class="grid-2" style="margin-bottom:10px;">
             <div class="form-group"><label for="zaloGroupLinkInput">Link mời tham gia nhóm Zalo</label><input type="url" id="zaloGroupLinkInput" class="input" placeholder="https://zalo.me/g/..." /></div>
             <div class="form-group"><label for="zaloGroupQrInput">URL ảnh mã QR nhóm</label><input type="url" id="zaloGroupQrInput" class="input" placeholder="https://.../zalo-group-qr.png" /></div>
@@ -2225,9 +2228,9 @@
         <!-- Cài đặt Telegram -->
         <div class="card">
           <div class="card-top">
-            <strong style="font-size:14.5px; color:var(--primary);">Thông báo đơn mới qua Telegram Bot</strong>
+            <strong style="font-size:14px; color:var(--primary);">Thông báo đơn mới qua Telegram Bot</strong>
           </div>
-          <div style="background:var(--surface); border:1px solid var(--border); border-radius:9px; padding:9px 11px; font-size:12px; color:var(--muted); margin-bottom:10px; line-height:1.5;">
+          <div style="background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:9px 11px; font-size:13px; color:var(--muted); margin-bottom:10px; line-height:1.5;">
             <strong style="color:var(--primary);">Cách kết nối không lỗi <code>chat not found</code>:</strong><br/>
 1. Mở bot của bạn trên Telegram và bấm nút <strong>Bắt đầu (/start)</strong> (hoặc nhắn "hi" cho bot).<br/>
 2. Dán <strong>Bot Token</strong> vào ô bên dưới rồi bấm <strong>Tự động lấy Chat ID</strong>.<br/>
@@ -2250,7 +2253,7 @@
           </div>
           <div style="border-top:1px dashed var(--border); margin-top:12px; padding-top:11px;">
             <strong style="display:block; color:var(--primary); font-size:13px; margin-bottom:5px;">Cảnh báo tồn kho thấp qua Telegram</strong>
-            <p style="font-size:12px; color:var(--muted); margin-bottom:9px;">Báo khi tồn chạm ngưỡng. 0 = tắt.</p>
+            <p style="font-size:13px; color:var(--muted); margin-bottom:9px;">Báo khi tồn chạm ngưỡng. 0 = tắt.</p>
             <div style="display:flex; align-items:flex-end; gap:8px; flex-wrap:wrap;">
               <div class="form-group" style="width:min(220px,100%);"><label for="lowStockThresholdInput">Ngưỡng tồn thấp (đơn vị cơ bản)</label><input type="number" id="lowStockThresholdInput" class="input" min="0" max="100000" step="1" value="5" /></div>
               <button type="button" id="saveLowStockThresholdBtn" class="btn btn-primary btn-sm" onclick="saveLowStockThreshold()">Lưu ngưỡng cảnh báo</button>
@@ -2261,10 +2264,10 @@
         <!-- Cài đặt Chính sách Phí ship & Freeship áp dụng cho khách -->
         <div class="card">
           <div class="card-top">
-            <strong style="font-size:14.5px; color:var(--primary);">Chính sách Phí ship &amp; Freeship áp dụng cho khách</strong>
+            <strong style="font-size:14px; color:var(--primary);">Chính sách Phí ship &amp; Freeship áp dụng cho khách</strong>
             <span id="freeshipStatusBadge" class="badge badge-ok">Đang bật Freeship</span>
           </div>
-          <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">
+          <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">
             Điều chỉnh phí vận chuyển thu khách, ngưỡng đơn được Freeship (VD: 200.000đ hoặc 150.000đ), ưu đãi Freeship Bộ kit hoặc tạm tắt toàn bộ Freeship.
           </p>
           <div class="grid-2" style="margin-bottom:10px;">
@@ -2293,16 +2296,16 @@
               </select>
             </div>
           </div>
-          <div id="customerShipPolicyPreview" style="background:var(--surface); border:1px solid var(--border); border-radius:9px; padding:8px 11px; font-size:12px; color:var(--text); margin-bottom:10px;"></div>
+          <div id="customerShipPolicyPreview" style="background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:8px 11px; font-size:13px; color:var(--text); margin-bottom:10px;"></div>
           <button type="button" id="saveCustomerShipPolicyBtn" class="btn btn-primary btn-sm" onclick="saveCustomerShipPolicy()">Lưu chính sách giao hàng</button>
         </div>
 
         <!-- Cài đặt Chi phí ship thực tế của tiệm -->
         <div class="card">
           <div class="card-top">
-            <strong style="font-size:14.5px; color:var(--primary);">Phí vận chuyển thực tế tiệm trả</strong>
+            <strong style="font-size:14px; color:var(--primary);">Phí vận chuyển thực tế tiệm trả</strong>
           </div>
-          <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">
+          <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">
             Dùng để tính phí vận chuyển tiệm trả cho đơn được Freeship (mặc định 15.000đ/đơn).
           </p>
           <div style="display:flex; gap:8px; align-items:center;">
@@ -2314,7 +2317,7 @@
         <!-- Cài đặt Email -->
         <div class="card">
           <div class="card-top">
-            <strong style="font-size:14.5px; color:var(--primary);">Email nhận thông báo đơn hàng mới</strong>
+            <strong style="font-size:14px; color:var(--primary);">Email nhận thông báo đơn hàng mới</strong>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <input type="email" id="notifyEmailInput" aria-label="Email nhận thông báo đơn hàng" class="input" style="flex:1; min-width:210px;" placeholder="nhapemailcuaban@gmail.com" />
@@ -2326,7 +2329,7 @@
         <!-- Cài đặt Gemini AI -->
         <div class="card">
           <div class="card-top">
-            <strong style="font-size:14.5px; color:var(--primary);">Trợ lý tư vấn thông minh (Gemini AI)</strong>
+            <strong style="font-size:14px; color:var(--primary);">Trợ lý tư vấn thông minh (Gemini AI)</strong>
             <span id="aiKeyStatusBadge" class="badge badge-info">Đang kiểm tra...</span>
           </div>
           <div class="form-group" style="margin-bottom:10px;">
@@ -2340,9 +2343,9 @@
             <button type="button" id="toggleAiBtn" class="btn btn-soft" onclick="toggleAiMode()">Đang bật AI</button>
             <button type="button" id="testAiBtn" class="btn btn-accent" onclick="testAiConnection()">Kiểm tra kết nối AI</button>
           </div>
-          <div id="aiTestResultBox" style="display:none; margin-top:10px; padding:10px; border-radius:10px; background:var(--surface); border:1px solid var(--border); font-size:12.5px;"></div>
+          <div id="aiTestResultBox" style="display:none; margin-top:10px; padding:10px; border-radius:10px; background:var(--surface); border:1px solid var(--border); font-size:13px;"></div>
           <div id="aiUsageSummary" class="ai-usage-summary" role="status">Đang tải thống kê các lượt chat gần đây…</div>
-          <div style="margin-top:5px;color:var(--muted);font-size:12px;line-height:1.4;">Tính trên 500 lượt chat gần nhất.</div>
+          <div style="margin-top:5px;color:var(--muted);font-size:13px;line-height:1.4;">Tính trên 500 lượt chat gần nhất.</div>
         </div>
       </section>
     </div>
@@ -2440,7 +2443,7 @@
             <option value="paper">Giấy / Bao thư (tồn kho theo tờ/bao; bán lẻ, có thể bật thêm bán theo gói)</option>
             <option value="item">Bộ kit / Sổ tay / Dụng cụ (Bán trực tiếp theo từng cái/bộ)</option>
           </select>
-          <div style="margin-top:3px; color:var(--muted); font-size:12px; line-height:1.4;">Chỉ đổi khi thêm kit, sổ, dụng cụ.</div>
+          <div style="margin-top:3px; color:var(--muted); font-size:13px; line-height:1.4;">Chỉ đổi khi thêm kit, sổ, dụng cụ.</div>
         </div>
 
         <div class="grid-2">
@@ -2480,8 +2483,8 @@
           <span><strong>Sản phẩm này có bán theo gói</strong><small>Tích để thêm giá theo gói.</small></span>
         </label>
 
-        <div id="paperPackSection" style="background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:10px; display:none; flex-direction:column; gap:8px;">
-          <div style="font-size:12px; font-weight:700; color:var(--primary);">Thông tin bán theo gói</div>
+        <div id="paperPackSection" style="background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:10px; display:none; flex-direction:column; gap:8px;">
+          <div style="font-size:13px; font-weight:700; color:var(--primary);">Thông tin bán theo gói</div>
           <div class="grid-3">
             <div class="form-group">
               <label for="prodPackUnit">Tên đơn vị gói *</label>
@@ -2534,9 +2537,9 @@
             <button type="button" class="btn btn-soft btn-sm product-image-picker-btn" id="chooseProductImagesBtn" onclick="document.getElementById('productImageFiles').click()">+ Chọn ảnh</button>
             <span id="productImageCount" class="product-image-count" aria-live="polite">0 / 10 ảnh</span>
           </div>
-          <div id="productImageHelper" style="margin-top:4px; color:var(--muted); font-size:12px; line-height:1.4;">Ảnh đầu là ảnh chính.</div>
+          <div id="productImageHelper" style="margin-top:4px; color:var(--muted); font-size:13px; line-height:1.4;">Ảnh đầu là ảnh chính.</div>
           <div id="productImagePreviews" class="product-image-grid"></div>
-          <span id="uploadStatus" role="status" aria-live="polite" style="display:block; margin-top:6px; font-size:12px; color:var(--accent);"></span>
+          <span id="uploadStatus" role="status" aria-live="polite" style="display:block; margin-top:6px; font-size:13px; color:var(--accent);"></span>
         </div>
 
         <button type="submit" class="btn btn-primary" id="saveProdBtn">Lưu sản phẩm</button>
@@ -2607,11 +2610,11 @@
 
         <!-- Danh sách sản phẩm trong đơn -->
         <div style="border-top:1px dashed var(--border); padding-top:8px;">
-          <label style="font-size:12px; font-weight:700; color:var(--primary); display:block; margin-bottom:6px;">Sản phẩm trong đơn (tự động điều chỉnh tồn kho):</label>
+          <label style="font-size:13px; font-weight:700; color:var(--primary); display:block; margin-bottom:6px;">Sản phẩm trong đơn (tự động điều chỉnh tồn kho):</label>
           <div id="editOrderItemsList"></div>
 
           <div style="background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:8px; margin-top:6px;">
-            <div style="font-size:12px; font-weight:600; color:var(--muted); margin-bottom:5px;">+ Thêm sản phẩm từ kho vào đơn:</div>
+            <div style="font-size:13px; font-weight:600; color:var(--muted); margin-bottom:5px;">+ Thêm sản phẩm từ kho vào đơn:</div>
             <input type="text" id="editProdSearchInput" aria-label="Tìm nhanh sản phẩm" class="input" style="margin-bottom:6px;" placeholder="Gõ tên mẫu giấy để lọc nhanh..." oninput="filterEditProductSelect()" />
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <select id="editAddProdSelect" aria-label="Chọn sản phẩm từ kho" class="select" style="flex:2; min-width:140px;" onchange="updateEditAddModeOptions()"></select>
@@ -2622,7 +2625,7 @@
           </div>
 
           <div style="background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:8px; margin-top:6px;">
-            <div style="font-size:12px; font-weight:600; color:var(--muted); margin-bottom:5px;">+ Thêm mục tùy chỉnh ngoài kho (gói Mix riêng, phụ phí...):</div>
+            <div style="font-size:13px; font-weight:600; color:var(--muted); margin-bottom:5px;">+ Thêm mục tùy chỉnh ngoài kho (gói Mix riêng, phụ phí...):</div>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <input type="text" id="editCustomName" aria-label="Tên mục tùy chỉnh" class="input" style="flex:2; min-width:130px;" placeholder="Tên mục..." />
               <input type="number" id="editCustomPrice" aria-label="Đơn giá mục tùy chỉnh" min="0" class="input" style="flex:1; min-width:95px;" placeholder="Đơn giá" />
@@ -2695,12 +2698,14 @@
               <option value="COD">COD (thu hộ khi giao)</option>
             </select>
           </div>
-          <div id="editDepositSummary" style="font-size:12px;color:var(--muted);margin-top:5px;"></div>
+          <div id="editDepositSummary" style="font-size:13px;color:var(--muted);margin-top:5px;"></div>
         </div>
 
         <div class="form-group">
           <label for="editOrderNote">Ghi chú đơn hàng</label>
           <input type="text" id="editOrderNote" class="input" />
+            <label for="editExpectedShip">Ngày dự kiến gửi (khách thấy khi tra cứu đơn)</label>
+            <input type="date" id="editExpectedShip" class="input" />
         </div>
 
         <div id="editOrderTotalsSummary" style="background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:10px; font-size:13px;"></div>
@@ -2747,7 +2752,7 @@
         <button type="button" class="btn btn-soft btn-sm" onclick="closeLinkChatModal()">Đóng</button>
       </div>
       <form onsubmit="submitLinkChatOrder(event)" style="display:flex; flex-direction:column; gap:10px;">
-        <p style="font-size:12.5px; color:var(--muted);">
+        <p style="font-size:13px; color:var(--muted);">
           Chọn đơn hàng tương ứng để gắn tên khách, SĐT và tài khoản mạng xã hội vào toàn bộ cuộc trò chuyện này:
         </p>
         <div class="form-group">
@@ -2819,7 +2824,7 @@
         </div>
 
         <div style="border-top:1px dashed var(--border); padding-top:8px;">
-          <label style="font-size:12px; font-weight:700; color:var(--primary); display:block; margin-bottom:6px;">Sản phẩm trong đơn:</label>
+          <label style="font-size:13px; font-weight:700; color:var(--primary); display:block; margin-bottom:6px;">Sản phẩm trong đơn:</label>
           <div id="qoItemsList"></div>
 
           <div style="background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:8px; margin-top:6px;">
@@ -2833,19 +2838,19 @@
           </div>
 
           <div style="background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:8px; margin-top:6px;">
-            <div style="font-size:12px; font-weight:700; color:var(--primary);">Gói Mix A5 tự chọn · 65.000đ / 10 tờ</div>
-            <div style="font-size:12px; color:var(--muted);">Chọn 10 tờ từ giấy A5 đang có.</div>
+            <div style="font-size:13px; font-weight:700; color:var(--primary);">Gói Mix A5 tự chọn · 65.000đ / 10 tờ</div>
+            <div style="font-size:13px; color:var(--muted);">Chọn 10 tờ từ giấy A5 đang có.</div>
             <div id="qoMixBuilder" style="margin-top:6px;"></div>
           </div>
 
           <div style="background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:8px; margin-top:6px;">
-            <div style="font-size:12px; font-weight:700; color:var(--primary);">Gói bao thư phối loại (chỉ dùng trong Admin)</div>
-            <div style="font-size:12px; color:var(--muted);">Gói 2 bao: chọn 2 mẫu khác nhau. Gói viết thư: gồm đúng 3 bao, chọn loại cho từng bao.</div>
+            <div style="font-size:13px; font-weight:700; color:var(--primary);">Gói bao thư phối loại (chỉ dùng trong Admin)</div>
+            <div style="font-size:13px; color:var(--muted);">Gói 2 bao: chọn 2 mẫu khác nhau. Gói viết thư: gồm đúng 3 bao, chọn loại cho từng bao.</div>
             <div id="qoEnvelopeBundleBuilder" style="margin-top:6px;"></div>
           </div>
 
           <div style="background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:8px; margin-top:6px;">
-            <div style="font-size:12px; font-weight:600; color:var(--muted); margin-bottom:5px;">+ Thêm mục tùy chỉnh / phụ phí (không trừ tồn kho):</div>
+            <div style="font-size:13px; font-weight:600; color:var(--muted); margin-bottom:5px;">+ Thêm mục tùy chỉnh / phụ phí (không trừ tồn kho):</div>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <input type="text" id="qoCustomName" aria-label="Tên mục tùy chỉnh" class="input" style="flex:2; min-width:130px;" placeholder="Tên mục..." />
               <input type="number" id="qoCustomPrice" aria-label="Đơn giá" min="0" class="input" style="flex:1; min-width:95px;" placeholder="Đơn giá" />
@@ -2857,7 +2862,7 @@
 
         <!-- Áp dụng Voucher riêng của khách (nếu có) -->
         <div style="background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:8px 10px;">
-          <label for="qoVoucherCodeInput" style="font-size:12px; font-weight:600; color:var(--primary); display:block; margin-bottom:5px;">Mã voucher riêng của khách (tùy chọn):</label>
+          <label for="qoVoucherCodeInput" style="font-size:13px; font-weight:600; color:var(--primary); display:block; margin-bottom:5px;">Mã voucher riêng của khách (tùy chọn):</label>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <select id="qoVoucherSelect" aria-label="Chọn nhanh mã voucher" class="select" style="flex:1.4; min-width:145px;" onchange="onSelectQuickOrderVoucher(this.value)">
               <option value="">-- Chọn mã từ danh sách --</option>
@@ -2865,7 +2870,7 @@
             <input type="text" id="qoVoucherCodeInput" class="input" style="flex:1; min-width:120px; text-transform:uppercase;" placeholder="Hoặc nhập mã..." oninput="this.value=this.value.toUpperCase().replace(/\s+/g,'')" />
             <button type="button" class="btn btn-soft btn-sm" onclick="applyQuickOrderVoucher()">Áp dụng mã</button>
           </div>
-          <div id="qoVoucherHint" style="font-size:12px; color:var(--muted); margin-top:5px;"></div>
+          <div id="qoVoucherHint" style="font-size:13px; color:var(--muted); margin-top:5px;"></div>
         </div>
 
         <div class="grid-3">
@@ -2921,7 +2926,7 @@
             <option value="COD">COD (thu hộ khi giao)</option>
           </select>
         </div>
-        <div id="qoDepositSummary" style="font-size:12px;color:var(--muted);margin-top:5px;">Chưa chọn cọc.</div>
+        <div id="qoDepositSummary" style="font-size:13px;color:var(--muted);margin-top:5px;">Chưa chọn cọc.</div>
         </div>
 
         <div class="form-group">
@@ -2965,16 +2970,16 @@
         <input type="hidden" id="paperLotsProdId" />
         <div id="paperLotsSummary" class="paste-helper"></div>
         <div id="paperLotsGlueAction" style="display:none;gap:8px;align-items:center;flex-wrap:wrap;background:var(--warn-bg);border:1px solid #F2D7B6;border-radius:10px;padding:9px 10px;">
-          <span id="paperLotsGlueActionHint" style="flex:1;min-width:150px;font-size:12px;color:var(--warn-text);">Có giấy đang chờ gia keo.</span>
+          <span id="paperLotsGlueActionHint" style="flex:1;min-width:150px;font-size:13px;color:var(--warn-text);">Có giấy đang chờ gia keo.</span>
           <button type="button" id="paperLotsGlueActionBtn" class="btn btn-accent btn-sm" onclick="openConvertUnsizedFromInventory()">Gia keo xong</button>
         </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--primary);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--primary);">
           <span>Danh sách mẻ</span>
           <button type="button" class="btn btn-soft btn-sm" onclick="addPaperLotRow()">+ Tạo mẻ</button>
         </div>
         <div id="paperLotsList" style="display:flex;flex-direction:column;gap:9px;max-height:42vh;overflow:auto;"></div>
         <div id="paperLotsPreview" class="paste-helper" aria-live="polite"></div>
-        <div style="font-size:12px;color:var(--muted);">Mã mẻ và tồn tổng tự tính.</div>
+        <div style="font-size:13px;color:var(--muted);">Mã mẻ và tồn tổng tự tính.</div>
         <button type="submit" class="btn btn-primary" id="savePaperLotsBtn">Lưu mẻ & cập nhật tồn tổng</button>
       </form>
     </div>
@@ -4155,7 +4160,7 @@
       let el = document.getElementById("outboxBadge");
       if (!el) {
         el = document.createElement("div"); el.id = "outboxBadge"; el.setAttribute("role", "status");
-        el.style.cssText = "position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:90;padding:6px 12px;border-radius:999px;font-size:12px;pointer-events:none;background:rgba(255,252,247,.82);backdrop-filter:blur(12px);border:var(--rim);color:var(--primary)";
+        el.style.cssText = "position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:90;padding:6px 12px;border-radius:999px;font-size:13px;pointer-events:none;background:rgba(255,252,247,.82);backdrop-filter:blur(12px);border:var(--rim);color:var(--primary)";
         document.body.appendChild(el);
       }
       const n = readOutbox().length;
@@ -5014,7 +5019,7 @@
       }
       const notes = allAdminNotes.filter(note => Boolean(note.isDone) === showCompletedAdminNotes);
       if (!notes.length) {
-        list.innerHTML = `<div style="padding:9px 4px;color:var(--muted);font-size:12px;">${showCompletedAdminNotes ? "Chưa có việc nào hoàn tất." : "Chưa có việc cần làm. Thêm ghi chú ở trên."}</div>`;
+        list.innerHTML = `<div style="padding:9px 4px;color:var(--muted);font-size:13px;">${showCompletedAdminNotes ? "Chưa có việc nào hoàn tất." : "Chưa có việc cần làm. Thêm ghi chú ở trên."}</div>`;
         return;
       }
       list.innerHTML = notes.map(note => {
@@ -6331,8 +6336,8 @@
       const history = document.getElementById("consignmentLedgerHistory");
       if (!history) return;
       history.innerHTML = totals.entries.length
-        ? `<strong style="display:block;margin-bottom:6px;color:var(--primary);font-size:12.5px;">Lịch sử ghi nhận</strong><div style="display:grid;gap:6px;">${totals.entries.map(entry => `<div style="display:flex;justify-content:space-between;gap:8px;padding:7px 8px;border:1px solid var(--border);border-radius:8px;font-size:12px;"><span><strong>${entry.kind === "due" ? "Đã bán" : "Đã nhận"}</strong><br><span style="color:var(--muted);">${escapeHtml(entry.date || "")}${entry.note ? ` · ${escapeHtml(entry.note)}` : ""}</span></span><strong style="white-space:nowrap;">${fmtVND(entry.amount)}</strong></div>`).join("")}</div>`
-        : `<div style="padding:8px 0;color:var(--muted);font-size:12px;">Chưa có ghi nhận.</div>`;
+        ? `<strong style="display:block;margin-bottom:6px;color:var(--primary);font-size:13px;">Lịch sử ghi nhận</strong><div style="display:grid;gap:6px;">${totals.entries.map(entry => `<div style="display:flex;justify-content:space-between;gap:8px;padding:7px 8px;border:1px solid var(--border);border-radius:10px;font-size:13px;"><span><strong>${entry.kind === "due" ? "Đã bán" : "Đã nhận"}</strong><br><span style="color:var(--muted);">${escapeHtml(entry.date || "")}${entry.note ? ` · ${escapeHtml(entry.note)}` : ""}</span></span><strong style="white-space:nowrap;">${fmtVND(entry.amount)}</strong></div>`).join("")}</div>`
+        : `<div style="padding:8px 0;color:var(--muted);font-size:13px;">Chưa có ghi nhận.</div>`;
     }
 
     async function saveConsignmentLedgerEntry(event) {
@@ -6462,7 +6467,7 @@
         const orderAudit = allAuditLogs.filter(log => String(log.entityId) === String(o.orderId)).slice(0, 8);
         const auditHtml = orderAudit.length
           ? `<details class="order-audit-details"><summary>Lịch sử thao tác (${orderAudit.length})</summary><div class="order-audit-list">${orderAudit.map(log => `<div><strong>${escapeHtml(log.action)}</strong> • ${escapeHtml(log.actor)}<br><span>${escapeHtml(log.createdAt)} — ${escapeHtml(log.summary)}</span></div>`).join("")}</div></details>`
-          : `<details class="order-audit-details"><summary>Lịch sử thao tác</summary><div style="color:var(--muted); font-size:12px;">Chưa có bản ghi thao tác cho đơn này.</div></details>`;
+          : `<details class="order-audit-details"><summary>Lịch sử thao tác</summary><div style="color:var(--muted); font-size:13px;">Chưa có bản ghi thao tác cho đơn này.</div></details>`;
 
         const payBadgeClass = isPaid ? "badge-ok" : (hasDeposit ? "badge-warn" : (isPendingTransfer ? "badge-warn" : "badge-info"));
         const payBadgeLabel = isPaid
@@ -6477,12 +6482,12 @@
           <div class="card order-card" data-order-id="${escapeHtml(o.orderId)}">
             <div class="card-top">
               <div>
-                <strong style="display:block; color:var(--primary); font-size:14.5px;">#${escapeHtml(o.orderId)}</strong>
+                <strong style="display:block; color:var(--primary); font-size:14px;">#${escapeHtml(o.orderId)}</strong>
                 <div style="font-size:13px; font-weight:700; color:var(--text); margin-top:3px; overflow-wrap:anywhere;">${escapeHtml(o.customerName)}</div>
                 <div style="font-size:13px; font-weight:700; color:var(--primary); margin-top:3px;">${isConsignment ? `Tiền hàng: ${fmtVND(getConsignmentGoodsValue(o))}` : `Tổng: ${fmtVND(o.total)}`}</div>
                 ${isConsignment ? `<div class="order-deposit-summary">Bán ${fmtVND(consignmentTotals.due)} · nhận ${fmtVND(consignmentTotals.received)} · còn ${fmtVND(consignmentTotals.balance)}</div>` : ""}
                 ${hasDeposit && !isDone ? `<div class="order-deposit-summary">${depositConfirmed ? "Đã cọc" : "Chờ cọc"} <strong>${fmtVND(o.depositAmount)}</strong> · còn <strong>${fmtVND(balanceDue)}</strong> ${balancePaymentMethod === "COD" ? "COD" : "CK"}</div>` : ""}
-                <div style="font-size:12px; color:var(--muted);">${escapeHtml(formatOrderCreatedAt(o.createdAt, o.orderId))}</div>
+                <div style="font-size:13px; color:var(--muted);">${escapeHtml(formatOrderCreatedAt(o.createdAt, o.orderId))}</div>
               </div>
               <div style="display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end;">
                 ${lotStatusBadges}${hasPreorder && !lotStatusBadges ? `<span class="badge badge-warn">Đặt làm 2–3 tuần</span>` : ""}
@@ -6542,12 +6547,12 @@
 
               <!-- Khung sản phẩm liệt kê xuống dòng -->
               <div class="order-items-box">
-                <div style="font-size:12px; font-weight:700; color:var(--muted); margin-bottom:5px;">Sản phẩm đặt:</div>
+                <div style="font-size:13px; font-weight:700; color:var(--muted); margin-bottom:5px;">Sản phẩm đặt:</div>
                 ${formatOrderItemsListHtml(o)}
                 ${isConsignment ? consignmentBreakdownHtml(o, true) : `
-                <div style="border-top:1px dashed var(--border); padding-top:6px; font-size:12.5px; color:var(--muted);">
+                <div style="border-top:1px dashed var(--border); padding-top:6px; font-size:13px; color:var(--muted);">
                   Tiền hàng: <strong>${fmtVND(o.subtotal)}</strong>
-                  ${discountAmt > 0 ? ` • Giảm giá: <strong style="color:var(--accent);">-${fmtVND(discountAmt)}</strong>${discountSrcLabel ? ` <span style="font-size:12px; color:var(--accent);">(${escapeHtml(discountSrcLabel)})</span>` : ""}` : ""}
+                  ${discountAmt > 0 ? ` • Giảm giá: <strong style="color:var(--accent);">-${fmtVND(discountAmt)}</strong>${discountSrcLabel ? ` <span style="font-size:13px; color:var(--accent);">(${escapeHtml(discountSrcLabel)})</span>` : ""}` : ""}
 - Ship khách trả: <strong>${Number(o.shipFee) === 0 ? "Miễn phí" : fmtVND(o.shipFee)}</strong>
                 </div>
                 <div style="margin-top:3px; font-weight:700; color:var(--primary);">
@@ -6562,7 +6567,7 @@
                 </div>
                 `}
               </div>
-              ${o.note ? `<div style="color:var(--warn-text); font-size:12.5px; margin-top:2px;">Ghi chú: ${escapeHtml(o.note)}</div>` : ""}
+              ${o.note ? `<div style="color:var(--warn-text); font-size:13px; margin-top:2px;">Ghi chú: ${escapeHtml(o.note)}</div>` : ""}
             </div>
             </details>
 
@@ -6710,8 +6715,8 @@
       box.innerHTML = `
         <div class="top-products-card">
           <div class="top-products-header">
-            <strong style="font-size:13.5px; color:var(--primary); font-family:'Lora', serif;">Top mẫu đặt nhiều</strong>
-            <span style="font-size:12px; color:var(--muted);">${escapeHtml(monthLabel)} • gồm đơn Mix</span>
+            <strong style="font-size:14px; color:var(--primary); font-family:'Lora', serif;">Top mẫu đặt nhiều</strong>
+            <span style="font-size:13px; color:var(--muted);">${escapeHtml(monthLabel)} • gồm đơn Mix</span>
           </div>
           <div class="top-bar-list">${barsHtml}</div>
         </div>
@@ -7116,6 +7121,7 @@
       document.getElementById("editPaymentMethod").value = o.paymentMethod || "COD";
       document.getElementById("editTrackingCode").value = o.trackingCode || "";
       document.getElementById("editOrderNote").value = o.note || "";
+      document.getElementById("editExpectedShip").value = String(o.expectedShipDate || "").slice(0, 10);
       const oldDepositConfirmed = o.depositConfirmed === true || String(o.depositConfirmed || "").toUpperCase() === "TRUE";
       const oldDepositPercent = Number(o.depositPercent || 0);
       const oldDepositAmount = Math.max(0, Number(o.depositAmount || 0));
@@ -7176,14 +7182,14 @@
     function renderEditingOrderItems() {
       const box = document.getElementById("editOrderItemsList");
       if (!editingOrderItems.length) {
-        box.innerHTML = `<div style="font-size:12.5px; color:var(--muted); padding:6px;">Chưa có sản phẩm nào trong đơn.</div>`;
+        box.innerHTML = `<div style="font-size:13px; color:var(--muted); padding:6px;">Chưa có sản phẩm nào trong đơn.</div>`;
         return;
       }
       box.innerHTML = editingOrderItems.map((it, idx) => `
         <div class="edit-line-item">
           <div style="flex:1; min-width:0;">
             <div style="font-weight:600; font-size:13px;">${escapeHtml(it.name)}</div>
-            <div style="font-size:12px; color:var(--muted);">${fmtVND(it.price)} / ${escapeHtml(it.unitLabel || "phần")}</div>
+            <div style="font-size:13px; color:var(--muted);">${fmtVND(it.price)} / ${escapeHtml(it.unitLabel || "phần")}</div>
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
             <button type="button" class="btn btn-soft btn-sm" style="padding:3px 8px;" onclick="changeEditLineQty(${idx}, -1)">−</button>
@@ -7335,7 +7341,7 @@
           : (payMethod === "COD" ? `Thu COD: ${fmtVND(total)}` : `Chờ chuyển khoản: ${fmtVND(total)}`));
       document.getElementById("editOrderTotalsSummary").innerHTML = `
         <div>Tiền hàng: <strong>${fmtVND(subtotal)}</strong> • Giảm giá: <strong style="color:var(--accent);">-${fmtVND(discountAmount)}</strong> • Phí ship: <strong>${fmtVND(shipFee)}</strong></div>
-        <div style="margin-top:4px; font-size:14.5px; font-weight:700; color:var(--primary);">
+        <div style="margin-top:4px; font-size:14px; font-weight:700; color:var(--primary);">
           Tổng đơn: ${fmtVND(total)} — ${paymentSummary}
         </div>
       `;
@@ -7413,7 +7419,8 @@
         qrAccountName: existingOrder?.qrAccountName || "",
         trackingCode: document.getElementById("editTrackingCode").value.trim(),
         shopShipFee: existingOrder && existingOrder.shopShipFee !== undefined ? existingOrder.shopShipFee : null,
-        note: document.getElementById("editOrderNote").value.trim()
+        note: document.getElementById("editOrderNote").value.trim(),
+        expectedShipDate: document.getElementById("editExpectedShip").value
       };
 
       try {
@@ -7990,7 +7997,7 @@
         const actionCount = isLotTracked ? 4 : 3;
 
         const unitLabel = escapeHtml(p.baseUnit);
-        const dynamicLotRows = (p.lots || []).map(lot => `<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--border);font-size:12px;"><span>${escapeHtml(lot.lotName || "Mẻ")}${lot.status === "closed" ? " · đã đóng" : ""}</span><strong>${formatPackingNumber(lot.availableReady ?? lot.readyStock ?? 0)} sẵn · ${formatPackingNumber(lot.availableUnsized ?? lot.unsizedStock ?? 0)} chờ keo</strong></div>`).join("");
+        const dynamicLotRows = (p.lots || []).map(lot => `<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--border);font-size:13px;"><span>${escapeHtml(lot.lotName || "Mẻ")}${lot.status === "closed" ? " · đã đóng" : ""}</span><strong>${formatPackingNumber(lot.availableReady ?? lot.readyStock ?? 0)} sẵn · ${formatPackingNumber(lot.availableUnsized ?? lot.unsizedStock ?? 0)} chờ keo</strong></div>`).join("");
         const inventorySummary = `<div class="product-inventory-panel">
           <span class="product-info-heading">${isItem ? "Tồn kho" : "Tồn kho"}</span>
           ${!isLotTracked ? `<div class="product-stock-row"><span class="product-stock-label">Số lượng</span><strong class="product-stock-value">${formatPackingNumber(p.stock)} ${unitLabel}</strong></div>` : p.lotsV2Active === true ? `<div class="product-stock-row"><span class="product-stock-label">Tổng sẵn bán</span><strong class="product-stock-value">${formatPackingNumber(p.stock)} ${unitLabel}</strong></div><div class="product-stock-row"><span class="product-stock-label">Tổng chờ keo</span><strong class="product-stock-value">${formatPackingNumber(p.unsizedStock)} ${unitLabel}</strong></div><div style="margin-top:6px;">${dynamicLotRows || `<span class="product-stock-note">Chưa có mẻ. Tạo mẻ trong nút Tồn kho.</span>`}</div>` : `<div class="product-lot-table">
@@ -8013,8 +8020,8 @@
               <div style="display:flex; gap:8px; align-items:flex-start; flex:1; min-width:0;">
                 ${imgs[0] ? `<img src="${escapeHtml(imgs[0])}" width="54" height="54" loading="lazy" style="width:54px; height:54px; border-radius:10px; object-fit:cover; border:1px solid var(--border); flex-shrink:0;" onerror="this.style.display='none'" />` : ""}
                 <div style="min-width:0;">
-                  <div style="font-weight:700; color:var(--primary); font-size:14.5px;">${escapeHtml(p.name)} <span style="font-size:12px; font-weight:400; color:var(--muted);">(${escapeHtml(p.id)})</span></div>
-                  <div style="font-size:12px; color:var(--muted);">${escapeHtml(p.category)} • ${isItem ? "Dụng cụ / Bộ kit" : "Giấy / Bao thư"}</div>
+                  <div style="font-weight:700; color:var(--primary); font-size:14px;">${escapeHtml(p.name)} <span style="font-size:13px; font-weight:400; color:var(--muted);">(${escapeHtml(p.id)})</span></div>
+                  <div style="font-size:13px; color:var(--muted);">${escapeHtml(p.category)} • ${isItem ? "Dụng cụ / Bộ kit" : "Giấy / Bao thư"}</div>
                 </div>
               </div>
               <span class="badge ${p.visible ? (p.stock > 0 ? 'badge-ok' : 'badge-warn') : 'badge-hidden'}">
@@ -8632,7 +8639,7 @@
             <div class="card-top">
               <div>
                 <strong style="color:var(--primary); font-size:14px;">${headerTitle}</strong>
-                <div style="font-size:12px; color:var(--muted);">
+                <div style="font-size:13px; color:var(--muted);">
                   ${escapeHtml(s.latestTime)}
                   ${s.phone ? ` • 📞 ${escapeHtml(s.phone)}` : ""}
                   ${s.socialHandle ? ` • 💬 ${escapeHtml(s.socialHandle)}` : ""}
@@ -8839,15 +8846,15 @@
       if (!box) return;
       const selected = new Set((selectedIds || []).map(String));
       if (!order) {
-        box.innerHTML = `<span style="font-size:12px; color:var(--muted);">Chọn một đơn để xem sản phẩm; đơn ngoài web dùng ô nhập tay bên trên.</span>`;
+        box.innerHTML = `<span style="font-size:13px; color:var(--muted);">Chọn một đơn để xem sản phẩm; đơn ngoài web dùng ô nhập tay bên trên.</span>`;
         return;
       }
       const options = getFeedbackProductOptions(order);
       box.innerHTML = options.length ? options.map((item, index) => {
         const inputId = `feedbackProduct_${index}`;
         const value = item.productId || item.name;
-        return `<label for="${escapeAttrJs(inputId)}" style="display:flex; align-items:center; gap:7px; font-size:12px;"><input type="checkbox" id="${escapeAttrJs(inputId)}" class="feedback-product-check" value="${escapeAttrJs(value)}" data-product-id="${escapeAttrJs(item.productId)}" data-product-name="${escapeAttrJs(item.name)}" ${selected.has(String(value)) ? "checked" : ""} /> <span>${escapeHtml(item.name)}</span>${item.productId ? `<code style="margin-left:auto; color:var(--muted);">${escapeHtml(item.productId)}</code>` : ""}</label>`;
-      }).join("") : `<span style="font-size:12px; color:var(--muted);">Không đọc được sản phẩm trong đơn; hãy nhập tay.</span>`;
+        return `<label for="${escapeAttrJs(inputId)}" style="display:flex; align-items:center; gap:7px; font-size:13px;"><input type="checkbox" id="${escapeAttrJs(inputId)}" class="feedback-product-check" value="${escapeAttrJs(value)}" data-product-id="${escapeAttrJs(item.productId)}" data-product-name="${escapeAttrJs(item.name)}" ${selected.has(String(value)) ? "checked" : ""} /> <span>${escapeHtml(item.name)}</span>${item.productId ? `<code style="margin-left:auto; color:var(--muted);">${escapeHtml(item.productId)}</code>` : ""}</label>`;
+      }).join("") : `<span style="font-size:13px; color:var(--muted);">Không đọc được sản phẩm trong đơn; hãy nhập tay.</span>`;
     }
 
     function populateFeedbackOrderSelect() {
@@ -9010,12 +9017,12 @@
       const publishedCount = list.filter(item => item.status === "published").length;
       if (!deferredAdminDataLoaded) {
         if (badge) badge.textContent = "Đang tải…";
-        box.innerHTML = `<div style="padding:14px 0; color:var(--muted); font-size:12px;">Đang tải danh sách đánh giá…</div>`;
+        box.innerHTML = `<div style="padding:14px 0; color:var(--muted); font-size:13px;">Đang tải danh sách đánh giá…</div>`;
         return;
       }
       if (badge) badge.textContent = `${publishedCount} đã đăng`;
       if (!list.length) {
-        box.innerHTML = `<div style="padding:14px 0; color:var(--muted); font-size:12px;">Chưa có đánh giá. Tạo đánh giá đầu tiên ở biểu mẫu trên.</div>`;
+        box.innerHTML = `<div style="padding:14px 0; color:var(--muted); font-size:13px;">Chưa có đánh giá. Tạo đánh giá đầu tiên ở biểu mẫu trên.</div>`;
         return;
       }
       box.innerHTML = list.map(item => {
@@ -9023,7 +9030,7 @@
         const statusClass = item.status === "published" ? "badge-ok" : (item.status === "hidden" ? "badge-hidden" : "badge-warn");
         return `<div class="feedback-admin-card admin-sortable-card ${item.status !== "published" ? "is-hidden" : ""}" data-sort-card="feedback" data-sort-id="${escapeHtml(item.id)}">
           <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;"><div style="display:flex;align-items:flex-start;gap:8px;min-width:0;"><button type="button" class="admin-sort-handle" data-sort-handle="feedback" aria-label="Kéo để sắp xếp đánh giá của ${escapeHtml(item.customerHandle || "Khách hàng")}" title="Kéo để sắp xếp đánh giá">⋮⋮</button><strong style="font-size:13px;">${escapeHtml(item.customerHandle || "Khách hàng")}</strong></div><span style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;"><span class="badge ${statusClass}">${statusLabel}</span><span class="badge badge-info" title="Tổng lượt thích công khai">♥ ${Math.max(0, Number(item.likes || 0))}</span></span></div>
-          <div style="font-size:12.5px; line-height:1.5; margin-top:5px; white-space:pre-line;">${escapeHtml(item.content || "")}</div>
+          <div style="font-size:13px; line-height:1.5; margin-top:5px; white-space:pre-line;">${escapeHtml(item.content || "")}</div>
           <div class="feedback-admin-meta"><span>${escapeHtml(item.paperType || "Chưa ghi loại giấy")}</span>${item.purchaseDate ? `<span>Mua ${escapeHtml(feedbackDateDisplay(item.purchaseDate))}</span>` : ""}${item.orderId ? `<span>Đơn #${escapeHtml(item.orderId)}</span>` : ""}${item.consent ? `<span>Đã có đồng ý</span>` : `<span style="color:var(--warn-text);">Chưa xác nhận đồng ý</span>`}</div>
           <div class="card-actions"><span class="card-note">${item.status === "published" ? "Đang đăng" : "Đang ẩn"}</span><span class="tool-gap"></span><button type="button" class="tool-icon ico ico-edit" aria-label="Sửa" title="Sửa" ${feedbackActionBusy.has(String(item.id)) ? "disabled" : ""} onclick="editFeedback('${escapeAttrJs(item.id)}')">Sửa</button><button type="button" class="tool-icon ico ${item.status === "published" ? "ico-eye" : "ico-eyeoff"}" aria-label="${item.status === "published" ? "Ẩn đánh giá" : "Đăng đánh giá"}" title="${item.status === "published" ? "Ẩn đánh giá" : "Đăng đánh giá"}" ${feedbackActionBusy.has(String(item.id)) ? "disabled" : ""} onclick="toggleFeedbackStatus('${escapeAttrJs(item.id)}', this)">${feedbackActionBusy.has(String(item.id)) ? "Đang cập nhật..." : (item.status === "published" ? "Ẩn" : "Đăng")}</button><button type="button" class="tool-icon ico ico-del danger ${feedbackDeleteConfirmTimers.has(String(item.id)) ? "btn-danger-confirm" : "btn-danger"}" aria-label="Xóa đánh giá" title="Xóa đánh giá" ${feedbackActionBusy.has(String(item.id)) ? "disabled" : ""} onclick="deleteFeedback('${escapeAttrJs(item.id)}', this)">${feedbackActionBusy.has(String(item.id)) ? "Đang xóa..." : (feedbackDeleteConfirmTimers.has(String(item.id)) ? "Bấm lại để xóa" : "Xóa")}</button></div>
         </div>`;
@@ -9347,7 +9354,7 @@
       });
 
       if (!list.length) {
-        box.innerHTML = `<div style="text-align:center; color:var(--muted); font-size:12.5px; padding:12px 4px;">Chưa có mã voucher nào khớp bộ lọc.</div>`;
+        box.innerHTML = `<div style="text-align:center; color:var(--muted); font-size:13px; padding:12px 4px;">Chưa có mã voucher nào khớp bộ lọc.</div>`;
         return;
       }
 
@@ -9384,7 +9391,7 @@
                   
                   
                 </div>
-                <div style="font-size:12px; color:var(--muted); margin-top:2px;">
+                <div style="font-size:13px; color:var(--muted); margin-top:2px;">
                   ${v.customerName ? `👤 <strong>${escapeHtml(v.customerName)}</strong>` : "Mã dùng chung / khách lẻ"}
                   ${v.customerContact ? ` • ${escapeHtml(v.customerContact)}` : ""}
                   ${v.sourceOrderId ? ` • <span style="color:var(--accent); font-weight:600;">Tri ân từ #${escapeHtml(v.sourceOrderId)}</span>` : ""}
@@ -9393,10 +9400,10 @@
               <span class="badge ${badgeClass}">${badgeLabel}</span>
             </div>
 
-            <div style="font-size:12.5px; color:var(--text); display:flex; flex-direction:column; gap:2px;">
+            <div style="font-size:13px; color:var(--text); display:flex; flex-direction:column; gap:2px;">
               <div>🎁 <strong>${escapeHtml(discountDesc)}</strong> • ${escapeHtml(minOrderDesc)}</div>
               <div>📊 Đã dùng: <strong>${v.usedCount}/${v.maxUses} lượt</strong> • Hạn dùng: <strong>${escapeHtml(expDesc)}</strong></div>
-              ${v.usedByOrders ? `<div style="font-size:12px; color:var(--muted);">Đơn đã áp dụng: ${escapeHtml(v.usedByOrders)}</div>` : ""}
+              ${v.usedByOrders ? `<div style="font-size:13px; color:var(--muted);">Đơn đã áp dụng: ${escapeHtml(v.usedByOrders)}</div>` : ""}
             </div>
 
             <div class="card-actions">
@@ -10439,7 +10446,7 @@
       if (!root) return;
       const products = getAdminEnvelopeProducts();
       if (!products.length) {
-        root.innerHTML = `<div style="font-size:12px;color:var(--muted);">Chưa tìm thấy sản phẩm có tên/nhóm Bao thư trong kho.</div>`;
+        root.innerHTML = `<div style="font-size:13px;color:var(--muted);">Chưa tìm thấy sản phẩm có tên/nhóm Bao thư trong kho.</div>`;
         return;
       }
       const ids = products.map(p => String(p.id));
@@ -10454,12 +10461,12 @@
       const pairB = products.find(p => String(p.id) === quickOrderEnvelopePairSelection[1]);
       const pairDefaultPrice = getQuickOrderEnvelopeUnitPrice(pairA) + getQuickOrderEnvelopeUnitPrice(pairB);
       const pairPrice = quickOrderEnvelopePairPriceDraft !== "" ? quickOrderEnvelopePairPriceDraft : (pairDefaultPrice || "");
-      const kitRows = quickOrderEnvelopeKitDraft.map((chosen, i) => `<label style="display:block;font-size:12px;margin-top:6px;">Bao thư ${i + 1}<select class="select qo-kit-slot" onchange="updateQuickOrderEnvelopeKitSelection()">${products.map(p => `<option value="${escapeHtml(p.id)}" ${String(p.id) === chosen ? "selected" : ""}>${escapeHtml(p.name)} (còn ${Math.max(0, getAdminSingleLotAvailable(p) - getQuickOrderDraftUnitsForProduct(p.id))})</option>`).join("")}</select></label>`).join("");
+      const kitRows = quickOrderEnvelopeKitDraft.map((chosen, i) => `<label style="display:block;font-size:13px;margin-top:6px;">Bao thư ${i + 1}<select class="select qo-kit-slot" onchange="updateQuickOrderEnvelopeKitSelection()">${products.map(p => `<option value="${escapeHtml(p.id)}" ${String(p.id) === chosen ? "selected" : ""}>${escapeHtml(p.name)} (còn ${Math.max(0, getAdminSingleLotAvailable(p) - getQuickOrderDraftUnitsForProduct(p.id))})</option>`).join("")}</select></label>`).join("");
       const knownKit = allProducts.find(p => normalizeText(p.name || "").includes("goi viet thu"));
       const kitDefaultPrice = Number(knownKit?.unitPrice || 0) || (Number(knownKit?.packPrice || 0) > 0 ? Math.round(Number(knownKit.packPrice) / Math.max(1, Number(knownKit.packSize || 1))) : 0);
       const kitPrice = quickOrderLetterKitPriceDraft !== "" ? quickOrderLetterKitPriceDraft : (kitDefaultPrice || "");
-      root.innerHTML = `<div style="border:1px solid var(--border);border-radius:8px;padding:7px;">
-        <strong style="font-size:12px;">Gói viết thư · chọn 3 bao thư</strong>
+      root.innerHTML = `<div style="border:1px solid var(--border);border-radius:10px;padding:7px;">
+        <strong style="font-size:13px;">Gói viết thư · chọn 3 bao thư</strong>
         <div>${kitRows}</div>
         <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">
           <input id="qoLetterKitName" class="input" aria-label="Tên gói viết thư" value="${escapeHtml(quickOrderLetterKitNameDraft)}" oninput="quickOrderLetterKitNameDraft=this.value" style="flex:1;min-width:130px;">
@@ -10467,8 +10474,8 @@
           <button type="button" class="btn btn-soft btn-sm" onclick="addQuickOrderLetterKit()">+ Thêm gói viết thư</button>
         </div>
       </div>
-      <details ${quickOrderPairOpen ? "open" : ""} ontoggle="quickOrderPairOpen=this.open" style="margin-top:7px;"><summary style="cursor:pointer;font-size:12px;">Bán gói 2 bao (không phải gói viết thư)</summary><div>
-        <strong style="font-size:12px;">Gói 2 bao khác loại</strong>
+      <details ${quickOrderPairOpen ? "open" : ""} ontoggle="quickOrderPairOpen=this.open" style="margin-top:7px;"><summary style="cursor:pointer;font-size:13px;">Bán gói 2 bao (không phải gói viết thư)</summary><div>
+        <strong style="font-size:13px;">Gói 2 bao khác loại</strong>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:5px;">
           <select id="qoEnvelopePairA" class="select" aria-label="Bao thư loại thứ nhất" onchange="updateQuickOrderEnvelopePairSelection()">${optionHtml(quickOrderEnvelopePairSelection[0])}</select>
           <select id="qoEnvelopePairB" class="select" aria-label="Bao thư loại thứ hai" onchange="updateQuickOrderEnvelopePairSelection()">${optionHtml(quickOrderEnvelopePairSelection[1], quickOrderEnvelopePairSelection[0])}</select>
@@ -10563,7 +10570,7 @@
       const totalPicked = products.reduce((sum, p) => sum + Number(quickOrderMixDraft[p.id] || 0), 0);
       const remain = 10 - totalPicked;
       if (products.length < 2) {
-        box.innerHTML = `<div style="font-size:12px; color:var(--muted); padding:5px 0;">Cần ít nhất 2 mẫu giấy A5 đủ điều kiện đang có sẵn trong kho để tạo gói Mix.</div>`;
+        box.innerHTML = `<div style="font-size:13px; color:var(--muted); padding:5px 0;">Cần ít nhất 2 mẫu giấy A5 đủ điều kiện đang có sẵn trong kho để tạo gói Mix.</div>`;
         return;
       }
       const rows = products.map(p => {
@@ -10571,13 +10578,13 @@
         const available = Math.max(0, getAdminSingleLotAvailable(p) - getQuickOrderDraftUnitsForProduct(p.id));
         const safeId = escapeAttrJs(p.id);
         return `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:5px 2px; border-bottom:1px solid var(--border);">
-          <div style="min-width:0; flex:1;"><div style="font-size:12px; font-weight:600;">${escapeHtml(p.name)}</div><div style="font-size:12px; color:var(--muted);">Còn trong kho: ${available} ${escapeHtml(p.baseUnit || "tờ")}</div></div>
+          <div style="min-width:0; flex:1;"><div style="font-size:13px; font-weight:600;">${escapeHtml(p.name)}</div><div style="font-size:13px; color:var(--muted);">Còn trong kho: ${available} ${escapeHtml(p.baseUnit || "tờ")}</div></div>
           <div style="display:flex; align-items:center; gap:5px; flex:none;"><button type="button" class="btn btn-soft btn-sm" aria-label="Giảm ${escapeHtml(p.name)}" onclick="changeQuickOrderMixQty('${safeId}', -1)" ${picked <= 0 ? "disabled" : ""}>−</button><strong style="min-width:18px; text-align:center;">${picked}</strong><button type="button" class="btn btn-soft btn-sm" aria-label="Tăng ${escapeHtml(p.name)}" onclick="changeQuickOrderMixQty('${safeId}', 1)" ${remain <= 0 || picked >= available ? "disabled" : ""}>+</button></div>
         </div>`;
       }).join("");
-      box.innerHTML = `<div style="max-height:210px; overflow:auto; border:1px solid var(--border); border-radius:8px; padding:2px 8px; background:var(--bg);">${rows}</div>
+      box.innerHTML = `<div style="max-height:210px; overflow:auto; border:1px solid var(--border); border-radius:10px; padding:2px 8px; background:var(--bg);">${rows}</div>
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:7px; flex-wrap:wrap;">
-          <span style="font-size:12px; font-weight:600; color:${remain === 0 ? "var(--accent)" : "var(--warn-text)"};">Đã chọn ${totalPicked}/10 tờ ${remain > 0 ? `(còn ${remain} tờ)` : "✓ Đủ 1 gói"}</span>
+          <span style="font-size:13px; font-weight:600; color:${remain === 0 ? "var(--accent)" : "var(--warn-text)"};">Đã chọn ${totalPicked}/10 tờ ${remain > 0 ? `(còn ${remain} tờ)` : "✓ Đủ 1 gói"}</span>
           <button type="button" class="btn btn-accent btn-sm" onclick="addQuickOrderMixToOrder()" ${remain !== 0 ? "disabled" : ""}>+ Thêm gói Mix · 65.000đ</button>
         </div>`;
     }
@@ -10628,7 +10635,7 @@
     function renderQuickOrderItems() {
       const box = document.getElementById("qoItemsList");
       if (!quickOrderItems.length) {
-        box.innerHTML = `<div style="font-size:12.5px; color:var(--muted); padding:6px;">Chưa chọn sản phẩm nào.</div>`;
+        box.innerHTML = `<div style="font-size:13px; color:var(--muted); padding:6px;">Chưa chọn sản phẩm nào.</div>`;
         renderQuickOrderMixBuilder();
         renderQuickOrderEnvelopeBundleBuilder();
         return;
@@ -10637,7 +10644,7 @@
         <div class="edit-line-item">
           <div style="flex:1; min-width:0;">
             <div style="font-weight:600; font-size:13px;">${escapeHtml(it.name)}</div>
-            <div style="font-size:12px; color:var(--muted);">${fmtVND(it.price)} / ${escapeHtml(it.unitLabel || "phần")}</div>
+            <div style="font-size:13px; color:var(--muted);">${fmtVND(it.price)} / ${escapeHtml(it.unitLabel || "phần")}</div>
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
             <button type="button" class="btn btn-soft btn-sm" style="padding:3px 8px;" onclick="changeQuickOrderLineQty(${idx}, -1)">−</button>
@@ -10926,7 +10933,7 @@
 
       document.getElementById("qoTotalsSummary").innerHTML = `
         <div>Tiền hàng: <strong>${fmtVND(subtotal)}</strong> • Giảm giá: <strong style="color:var(--accent);">-${fmtVND(discountAmount)}</strong> • Ship: <strong>${fmtVND(shipFee)}</strong></div>
-        <div style="margin-top:4px; font-size:14.5px; font-weight:700; color:var(--primary);">
+        <div style="margin-top:4px; font-size:14px; font-weight:700; color:var(--primary);">
           Tổng đơn: ${fmtVND(total)} — ${depositAmount > 0 ? `Chờ chuyển khoản tiền cọc ${fmtVND(depositAmount)}; còn lại ${balanceMethod === "COD" ? "COD" : "chuyển khoản"}` : (isPaid ? "Đã thanh toán CK (0đ COD)" : (payMethod === "Chuyển khoản trước" ? `Chuyển khoản VietQR: ${fmtVND(total)}` : `Thu hộ COD: ${fmtVND(total)}`))}
         </div>
       `;
@@ -11204,7 +11211,7 @@
         if (!returnedOrderId || /^MOI$/i.test(returnedOrderId)) {
           const resultBox = document.getElementById("quickOrderResultBox");
           resultBox.innerHTML = `
-            <div style="background:#FFF4E5; border:1px solid #E8C98D; border-radius:12px; padding:12px; color:#6B4A12;">
+            <div style="background:#FFF4E5; border:1px solid #E8C98D; border-radius:14px; padding:12px; color:#6B4A12;">
               Máy chủ báo đã xử lý nhưng không trả về mã đơn hợp lệ. Để tránh tạo QR sai nội dung hoặc tạo trùng đơn, hệ thống chưa tạo QR. Vui lòng kiểm tra danh sách đơn trước khi thử lại.
             </div>
             <button type="button" class="btn btn-soft" onclick="closeQuickOrderModal()">Xong</button>
@@ -11246,13 +11253,13 @@
 
         const resultBox = document.getElementById("quickOrderResultBox");
         resultBox.innerHTML = `
-          <div style="background:var(--accent-soft); border:1px solid #C4D9C7; border-radius:12px; padding:12px;">
+          <div style="background:var(--accent-soft); border:1px solid #C4D9C7; border-radius:14px; padding:12px;">
             <strong style="color:#2E5A36; font-size:14px;">✓ ${res.alreadyCreated ? "Đơn đã được lưu trước đó" : "Đã tạo đơn thành công"} #${escapeHtml(created.orderId)}!</strong>
-            <div style="font-size:12.5px; color:var(--text); margin-top:4px;">Tổng đơn: <strong>${fmtVND(created.total)}</strong> • Kho đã được tự động cập nhật.</div>
+            <div style="font-size:13px; color:var(--text); margin-top:4px;">Tổng đơn: <strong>${fmtVND(created.total)}</strong> • Kho đã được tự động cập nhật.</div>
           </div>
           ${(qrUrl && payMethod === "Chuyển khoản trước") ? `
-            <div style="text-align:center;background:#fff;border:1px solid var(--border);border-radius:12px;padding:10px;">
-              <div style="font-size:12px;color:var(--muted);margin-bottom:7px;">QR đã lưu cùng đơn; bạn có thể mở lại trong thẻ đơn bất cứ lúc nào.</div>
+            <div style="text-align:center;background:#fff;border:1px solid var(--border);border-radius:14px;padding:10px;">
+              <div style="font-size:13px;color:var(--muted);margin-bottom:7px;">QR đã lưu cùng đơn; bạn có thể mở lại trong thẻ đơn bất cứ lúc nào.</div>
               <button type="button" class="btn btn-primary" onclick="openOrderPaymentQr('${escapeAttrJs(created.orderId)}')">Mở QR lớn · Copy / Lưu ảnh</button>
             </div>
           ` : ""}
@@ -11317,7 +11324,7 @@
         <div class="form-group" style="grid-column:1/-1"><label>Ghi chú</label><input data-lot-notes class="input" maxlength="500" value="${escapeHtml(lot.notes || "")}" placeholder="Không bắt buộc"></div>
         <div class="form-group" style="grid-column:1/-1"><label>Ảnh mẻ (không bắt buộc)</label>
         <input type="hidden" data-lot-image value="${escapeHtml(lot.imageUrl || "")}">
-        <img data-lot-preview src="${escapeHtml(lot.imageUrl || "")}" alt="Ảnh mẻ" ${lot.imageUrl ? "" : "hidden"} style="width:88px;height:88px;object-fit:cover;border-radius:12px">
+        <img data-lot-preview src="${escapeHtml(lot.imageUrl || "")}" alt="Ảnh mẻ" ${lot.imageUrl ? "" : "hidden"} style="width:88px;height:88px;object-fit:cover;border-radius:14px">
         <input type="file" accept="image/*" class="input" onchange="uploadLotImage(this)">
         <button type="button" data-lot-unimage class="btn btn-soft btn-sm" ${lot.imageUrl ? "" : "hidden"} onclick="setLotImage(this,'')">Gỡ ảnh</button></div>
       ${isNew ? `<button type="button" class="btn btn-soft btn-sm" style="grid-column:1/-1" onclick="this.closest('[data-lot-row]').remove();updatePaperLotsPreview()">Bỏ mẻ chưa lưu</button>` : ""}
@@ -11676,7 +11683,7 @@
                 ${matchedWaiters.map(w => {
                   const notifyMsg = `Chào ${w.customerName || "bạn"}, mẫu ${p.name} tại Tiệm giấy Thứ Ba vừa gia keo xong và có hàng sẵn rồi ạ! Bạn ghé web hoặc nhắn tiệm để tiệm giữ giấy cho bạn nhé.`;
                   return `
-                    <div style="background:#fff; border:1px solid var(--border); border-radius:8px; padding:7px 9px; font-size:12.5px;">
+                    <div style="background:#fff; border:1px solid var(--border); border-radius:10px; padding:7px 9px; font-size:13px;">
                       <div><strong>${escapeHtml(w.customerName || "Khách")}</strong> — ${escapeHtml(w.contact || "")} (${escapeHtml(w.wantedQty || "")})</div>
                       <div style="margin-top:4px; display:flex; gap:6px;">
                         <button type="button" class="mini-pill-btn msg-btn" onclick="copyTextToClipboard('${escapeAttrJs(notifyMsg)}', 'Đã copy tin báo có hàng')">Copy tin báo có hàng</button>
@@ -11801,7 +11808,7 @@ new MutationObserver(records => {
   .dt-proxy.empty { color:var(--muted, #8a7b72); }
   .dt-source { position:absolute !important; width:1px !important; height:1px !important; min-height:0 !important; padding:0 !important; border:0 !important; opacity:0; pointer-events:none; }
   #dtPicker { position:fixed; inset:0; z-index:300; display:flex; align-items:center; justify-content:center; background:rgba(43,30,24,.14); }
-  .dt-card { width:min(320px, calc(100vw - 24px)); padding:14px; border-radius:22px; background:rgba(255,252,247,.68); -webkit-backdrop-filter:blur(14px) saturate(1.8); backdrop-filter:blur(14px) saturate(1.8); border:var(--rim); box-shadow:0 12px 32px rgba(107,60,45,.2); }
+  .dt-card { width:min(320px, calc(100vw - 24px)); padding:14px; border-radius:18px; background:rgba(255,252,247,.68); -webkit-backdrop-filter:blur(14px) saturate(1.8); backdrop-filter:blur(14px) saturate(1.8); border:var(--rim); box-shadow:0 12px 32px rgba(107,60,45,.2); }
   .dt-head, .dt-time, .dt-foot { display:flex; align-items:center; gap:6px; }
   .dt-head b { flex:1; text-align:center; color:var(--primary); }
   .dt-card button { border:0; background:none; border-radius:999px; padding:8px 10px; font:inherit; color:inherit; cursor:pointer; }
@@ -11899,6 +11906,98 @@ new MutationObserver(records => {
   new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
   scan();
 })();
+</script>
+<div class="modal-backdrop" id="toolModal" onclick="if(event.target===this) this.classList.remove('open')">
+  <div class="modal-card" style="max-height:85vh;overflow:auto">
+    <div style="display:flex;justify-content:space-between;gap:8px;align-items:center">
+      <strong id="toolTitle" style="font-family:'Lora',serif;font-size:16px;color:var(--primary)"></strong>
+      <button type="button" class="btn btn-soft btn-sm" onclick="document.getElementById('toolModal').classList.remove('open')">Đóng</button>
+    </div>
+    <div id="toolBody" style="display:flex;flex-direction:column;gap:10px;margin-top:12px"></div>
+  </div>
+</div>
+<script>
+const TOOL_CARD = 'style="border:1px solid var(--border);border-radius:14px;padding:10px;background:var(--card)"';
+function openTool(kind) {
+  closeAdminNav();
+  const titles = { wait: "Khách chờ hàng", count: "Kiểm kê kho", cust: "Hồ sơ khách" };
+  document.getElementById("toolTitle").textContent = titles[kind];
+  ({ wait: renderWaitTool, count: renderCountTool, cust: renderCustTool })[kind]();
+  document.getElementById("toolModal").classList.add("open");
+}
+function renderWaitTool() {
+  const groups = {};
+  allWaitlist.filter(w => !String(w.status || "").startsWith("Đã báo")).forEach(w => (groups[w.productName || "Khác"] ||= []).push(w));
+  document.getElementById("toolBody").innerHTML = Object.entries(groups).map(([name, list]) => `<div ${TOOL_CARD}><strong>${escapeHtml(name)} · ${list.length} khách</strong>${list.map(w => `
+    <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+      <span style="flex:1">${escapeHtml(w.contactType || "")}: ${escapeHtml(w.contactValue || "")}${w.note ? ` · ${escapeHtml(w.note)}` : ""}</span>
+      <button type="button" class="btn btn-soft btn-sm" onclick="copyWaitMessage('${escapeAttrJs(w.waitId)}')">Chép tin nhắn</button>
+      <button type="button" class="btn btn-primary btn-sm" onclick="markWaiter('${escapeAttrJs(w.waitId)}',this)">Đã báo</button>
+    </div>`).join("")}</div>`).join("") || "Chưa có khách nào đang chờ.";
+}
+function copyWaitMessage(id) {
+  const w = allWaitlist.find(x => String(x.waitId) === id);
+  if (w) copyTextToClipboard(`Tiệm giấy Thứ Ba chào bạn, mẫu ${w.productName} bạn chờ đã có hàng rồi nhé!`, "Đã chép tin nhắn");
+}
+async function markWaiter(id, button) {
+  button.disabled = true;
+  try {
+    await callApi({ action: "update_waitlist_status", waitId: id, status: "Đã báo" });
+    const w = allWaitlist.find(x => String(x.waitId) === id);
+    if (w) w.status = "Đã báo";
+    renderWaitTool();
+  } catch (err) { button.disabled = false; showToast("Không lưu được: " + err.message); }
+}
+function renderCountTool() {
+  const rows = allProducts.filter(p => p.lotTracked).flatMap(p => (p.lots || []).filter(l => l.status === "active").map(l => `<div ${TOOL_CARD} data-count data-pid="${escapeHtml(p.id)}" data-lot="${escapeHtml(l.lotId)}">
+    <strong>${escapeHtml(p.name)}</strong> · ${escapeHtml(l.lotName || "Mẻ")}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:6px">
+      <label>Sẵn bán (sổ: ${Number(l.readyStock || 0)})<input type="number" min="0" step="1" class="input" data-field="readyStock" data-old="${Number(l.readyStock || 0)}"></label>
+      <label>Chờ keo (sổ: ${Number(l.unsizedStock || 0)})<input type="number" min="0" step="1" class="input" data-field="unsizedStock" data-old="${Number(l.unsizedStock || 0)}"></label>
+    </div></div>`));
+  document.getElementById("toolBody").innerHTML = `<div>Đếm giấy còn trên kệ, không tính phần đã để riêng cho đơn đã gán mẻ. Ô để trống được giữ nguyên.</div>${rows.join("")}<button type="button" class="btn btn-primary" onclick="saveCount(this)">Xem chênh lệch và lưu</button>`;
+}
+async function saveCount(button) {
+  const changes = {}, lines = [];
+  document.querySelectorAll("#toolBody [data-count]").forEach(row => row.querySelectorAll("input").forEach(input => {
+    if (input.value === "" || Number(input.value) === Number(input.dataset.old)) return;
+    ((changes[row.dataset.pid] ||= {})[row.dataset.lot] ||= {})[input.dataset.field] = Number(input.value);
+    const diff = Number(input.value) - Number(input.dataset.old);
+    lines.push(`${row.querySelector("strong").textContent} (${input.dataset.field === "readyStock" ? "sẵn bán" : "chờ keo"}): ${diff > 0 ? "+" : ""}${diff}`);
+  }));
+  if (!lines.length) { showToast("Không có chênh lệch."); return; }
+  if (!await showAdminConfirm(lines.join("; "), { title: "Cập nhật tồn theo số đếm?", confirmText: "Cập nhật" })) return;
+  button.disabled = true;
+  try {
+    for (const [productId, byLot] of Object.entries(changes)) {
+      const product = allProducts.find(p => String(p.id) === productId);
+      const lots = product.lots.map(l => ({ lotId: l.lotId, lotName: l.lotName, madeAt: l.madeAt, notes: l.notes, status: l.status, imageUrl: l.imageUrl, readyStock: l.readyStock, unsizedStock: l.unsizedStock, ...byLot[l.lotId] }));
+      const res = await enqueuePaperLotApi({ action: "save_paper_lots", productId, lots });
+      if (res.products) allProducts = res.products;
+      if (res.orders) allOrders = res.orders;
+    }
+    renderProducts(); renderOrders(); renderCountTool();
+    showToast("Đã cập nhật tồn theo số đếm");
+  } catch (err) { button.disabled = false; showToast("Chưa lưu hết: " + err.message); }
+}
+function renderCustTool() {
+  document.getElementById("toolBody").innerHTML = `<input class="input" id="custToolSearch" placeholder="Tìm tên hoặc số điện thoại" oninput="renderCustList()"><div id="custToolList" style="display:flex;flex-direction:column;gap:8px"></div>`;
+  renderCustList();
+}
+function renderCustList() {
+  const map = {};
+  allOrders.forEach(o => {
+    const phone = String(o.phone || "").replace(/\D/g, "").slice(-9);
+    if (phone.length === 9) (map[phone] ||= []).push(o);
+  });
+  const q = normalizeText(document.getElementById("custToolSearch").value);
+  const list = Object.values(map).filter(os => !q || os.some(o => normalizeText(`${o.customerName} ${o.phone}`).includes(q)))
+    .sort((x, y) => y.length - x.length).slice(0, 50);
+  document.getElementById("custToolList").innerHTML = list.map(os => {
+    const valid = os.filter(o => o.status !== "Đã hủy");
+    return `<details ${TOOL_CARD}><summary><strong>${escapeHtml(os[0].customerName || "")}</strong> · ${escapeHtml(String(os[0].phone || "").replace(/^'/, ""))} · ${valid.length} đơn · ${fmtVND(valid.reduce((s, o) => s + Number(o.total || 0), 0))}</summary>${os.map(o => `<div style="margin-top:8px">#${escapeHtml(o.orderId)} · ${escapeHtml(o.status || "")}<br>${escapeHtml(o.itemsSummary || "")}${o.note ? `<br><em>${escapeHtml(o.note)}</em>` : ""}</div>`).join("")}</details>`;
+  }).join("") || "Không có khách phù hợp.";
+}
 </script>
 </body>
 </html>
