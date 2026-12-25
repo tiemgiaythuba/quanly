@@ -1728,6 +1728,13 @@
     #orderStats .stat-box { padding:6px 8px; }
   }
 </style>
+<style id="theme-dialogs">
+  [role="dialog"]:focus, [role="dialog"]:focus-visible, [role="alertdialog"]:focus, [role="alertdialog"]:focus-visible { outline:none; }
+  .modal-card::-webkit-scrollbar, .admin-reminders-card::-webkit-scrollbar, .buyer-guide::-webkit-scrollbar { width:10px; }
+  .modal-card::-webkit-scrollbar-track, .admin-reminders-card::-webkit-scrollbar-track, .buyer-guide::-webkit-scrollbar-track { background:transparent; margin:16px 0; }
+  .modal-card::-webkit-scrollbar-thumb, .admin-reminders-card::-webkit-scrollbar-thumb, .buyer-guide::-webkit-scrollbar-thumb { background:rgba(87,66,54,.28); border:3px solid transparent; border-radius:99px; background-clip:padding-box; }
+  @supports not selector(::-webkit-scrollbar) { .modal-card, .admin-reminders-card, .buyer-guide { scrollbar-width:thin; scrollbar-color:rgba(87,66,54,.28) transparent; } }
+</style>
 </head>
 <body>
   <div class="api-activity" id="apiActivity" role="status" aria-live="polite" aria-hidden="true">Đang xử lý yêu cầu...<span class="api-activity-bar" aria-hidden="true"></span></div>
