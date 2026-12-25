@@ -1412,7 +1412,7 @@
       .admin-nav-item, .admin-nav-menu, .nav-fab, #tabOrders, #tabPackaging, #tabProducts, #tabFaqs, #tabChats, #tabFeedback, #tabSettings, .modal-backdrop, .modal-card { animation:none !important; transition:none !important; transform:none !important; }
     }
 
-    /* Bổ sung nhẹ cho nhãn đặt làm 2-3 tuần và danh sách voucher */
+    /* Bổ sung nhẹ cho nhãn đặt làm 1-3 tuần và danh sách voucher */
     .preorder-need-alert {
       background: var(--warn-bg);
       color: var(--warn-text);
@@ -5971,7 +5971,7 @@
           return parsed.some(it => it && (it.isPreorder === true || Number(it.preorderUnits || 0) > 0));
         }
       } catch (e) {}
-      return String(o.itemsSummary || "").includes("Đặt làm 2–3 tuần");
+      return /Đặt làm (1|2)[–-]3 tuần/.test(String(o.itemsSummary || "")); // đơn cũ còn ghi 2–3 tuần
     }
 
     function getOrderCourierShip(o) {
@@ -6489,7 +6489,7 @@
                 <div style="font-size:13px; color:var(--muted);">${escapeHtml(formatOrderCreatedAt(o.createdAt, o.orderId))}</div>
               </div>
               <div style="display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end;">
-                ${lotStatusBadges}${hasPreorder && !lotStatusBadges ? `<span class="badge badge-warn">Đặt làm 2–3 tuần</span>` : ""}
+                ${lotStatusBadges}${hasPreorder && !lotStatusBadges ? `<span class="badge badge-warn">Đặt làm 1–3 tuần</span>` : ""}
                 ${isConsignment ? `<span class="badge badge-info">Ký gửi</span>` : (isDone ? "" : `<span class="badge ${payBadgeClass}">${payBadgeLabel}</span>`)}
                 <span class="badge ${badgeCls}">${escapeHtml(o.status)}</span>
                 ${o.packingStatus && !["Đang giao", "Hoàn thành", "Đã hủy"].includes(String(o.status || "")) ? `<span class="badge ${String(o.packingStatus) === "packed" ? "badge-ok" : "badge-info"}">Đóng gói: ${String(o.packingStatus) === "packed" ? "Đã đóng gói" : "Đang lấy"}</span>` : ""}
@@ -8024,7 +8024,7 @@
                 </div>
               </div>
               <span class="badge ${p.visible ? (p.stock > 0 ? 'badge-ok' : 'badge-warn') : 'badge-hidden'}">
-                ${!p.visible ? "Đang ẩn" : (p.stock > 0 ? "Đang bán" : "Đặt làm 2–3 tuần")}
+                ${!p.visible ? "Đang ẩn" : (p.stock > 0 ? "Đang bán" : "Đặt làm 1–3 tuần")}
               </span>
             </div>
 
@@ -10019,7 +10019,7 @@
       });
 
       prodSel.innerHTML = filtered.length
-        ? filtered.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (${p.stock > 0 ? `Sẵn ${p.stock} ${escapeHtml(p.baseUnit)}` : "Hết sẵn • Đặt làm 2–3 tuần"})</option>`).join("")
+        ? filtered.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (${p.stock > 0 ? `Sẵn ${p.stock} ${escapeHtml(p.baseUnit)}` : "Hết sẵn • Đặt làm 1–3 tuần"})</option>`).join("")
         : `<option value="">-- Không tìm thấy mẫu phù hợp --</option>`;
 
       updateEditAddModeOptions();
@@ -10052,7 +10052,7 @@
           `• Người nhận: ${o.customerName} — ${cleanPhone}`,
           `• Địa chỉ: ${o.address}`,
           `• Thanh toán: ${payText}`,
-          hasPreorder ? `• Thời gian hoàn thiện: Đơn có sản phẩm đặt trước, tiệm sẽ hoàn thiện và giao chung sau 2–3 tuần ạ.` : "",
+          hasPreorder ? `• Thời gian hoàn thiện: Đơn có sản phẩm đặt trước, tiệm sẽ hoàn thiện và giao chung sau 1–3 tuần ạ.` : "",
           o.trackingCode ? `• Mã vận đơn: ${o.trackingCode}` : "",
           `Bạn kiểm tra lại thông tin giúp tiệm để tiệm gói gửi đi sớm nhé! Cảm ơn bạn đã ghé Tiệm giấy Thứ Ba.`
         ].filter(Boolean).join("\n");
@@ -10392,7 +10392,7 @@
       });
 
       prodSel.innerHTML = filtered.length
-        ? filtered.map(p => { const oneLot = getAdminSingleLotAvailable(p); return `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (${oneLot > 0 ? `Một mẻ tối đa ${oneLot} ${escapeHtml(p.baseUnit)}` : "Hết mẻ đủ hàng • Đặt làm 2–3 tuần"})</option>`; }).join("")
+        ? filtered.map(p => { const oneLot = getAdminSingleLotAvailable(p); return `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (${oneLot > 0 ? `Một mẻ tối đa ${oneLot} ${escapeHtml(p.baseUnit)}` : "Hết mẻ đủ hàng • Đặt làm 1–3 tuần"})</option>`; }).join("")
         : `<option value="">-- Không tìm thấy mẫu phù hợp --</option>`;
 
       updateQuickOrderModeOptions();
@@ -11862,7 +11862,7 @@ new MutationObserver(records => {
     const layer = document.createElement("div");
     layer.id = "dtPicker";
     const onKey = e => { if (e.key === "Escape") { e.stopPropagation(); close(); } };
-    close = () => { layer.remove(); document.removeEventListener("keydown", onKey, true); };
+    close = () => { layer.classList.add("mo-leave"); setTimeout(() => layer.remove(), matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 230); document.removeEventListener("keydown", onKey, true); };
     const commit = d => {
       const iso = d && `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
       input.value = !d ? "" : mode === "vn" ? show(d) : mode === "date" ? iso : `${iso}T${pad(hour)}:${pad(minute)}`;
@@ -11977,5 +11977,120 @@ function renderCustList() {
   .tg-select-item.selected { font-weight:600; color:#9A3822; }
   .tg-select-item:hover:not(:disabled), .order-more-item:hover:not(:disabled), .cat-menu button:hover { background:rgba(181,72,47,.07); }
 </style>
+<style id="theme-chuyen-dong">
+/* Chuyển động: mở thì nở ra êm, đóng thì gom lại nhanh hơn một chút */
+@media (prefers-reduced-motion:no-preference) {
+  :root { --mo-in:cubic-bezier(.22,1,.36,1); --mo-out:cubic-bezier(.4,0,.6,1); }
+
+  /* 1. Menu xổ: nở từ nút bấm, đóng thì thu về nút */
+  .more-menu, .tg-select-menu, .order-more-menu, .cat-menu { animation:none !important; opacity:0; transform:translateY(-8px) scale(.9); transform-origin:top left; pointer-events:none;
+    transition:opacity .16s var(--mo-out), transform .18s var(--mo-out), display .18s allow-discrete !important; }
+  .more-menu, .tg-select.align-right .tg-select-menu, .order-more-menu { transform-origin:top right; }
+  .more-menu:not([hidden]), .tg-select.open .tg-select-menu, .order-more.open .order-more-menu, .cat-menu:not([hidden]) { opacity:1; transform:none; pointer-events:auto;
+    transition:opacity .2s ease, transform .32s var(--mo-in), display .32s allow-discrete !important; }
+  @starting-style { .more-menu:not([hidden]), .tg-select.open .tg-select-menu, .order-more.open .order-more-menu, .cat-menu:not([hidden]) { opacity:0; transform:translateY(-8px) scale(.9); } }
+  :is(.card,.order-card,.voucher-item-card,.feedback-admin-card,.packing-panel) { transition:z-index 0s .18s; }
+  :is(.card,.order-card,.voucher-item-card,.feedback-admin-card,.packing-panel):has(.tg-select.open,.order-more.open) { transition:none; }
+  .catalog-sort-menu, .floating-cat-menu, .admin-nav-menu, .admin-notes-panel { transition:opacity .16s var(--mo-out), transform .18s var(--mo-out), visibility .18s !important; }
+  .catalog-sort-wrap.open .catalog-sort-menu, .floating-cat-menu.open, .admin-nav-dock.open .admin-nav-menu, .admin-notes-dock.open .admin-notes-panel { transition:opacity .2s ease, transform .34s var(--mo-in), visibility 0s !important; }
+  .contact-channel-menu { transform-origin:top center; }
+  /* các dòng trong menu hiện nối nhau rất khẽ */
+  .more-menu:not([hidden]) > *, .tg-select.open .tg-select-item, .catalog-sort-wrap.open .catalog-sort-menu > *, .order-more.open .order-more-item { animation:mo-item .3s var(--mo-in) backwards; }
+  :is(.more-menu,.tg-select-menu,.catalog-sort-menu,.order-more-menu) > :nth-child(2) { animation-delay:.025s !important; }
+  :is(.more-menu,.tg-select-menu,.catalog-sort-menu,.order-more-menu) > :nth-child(3) { animation-delay:.05s !important; }
+  :is(.more-menu,.tg-select-menu,.catalog-sort-menu,.order-more-menu) > :nth-child(n+4) { animation-delay:.075s !important; }
+
+  /* 2. Ngăn kéo, hộp thoại: nền tối dần, khung trượt/nở ra từ phía nút vừa bấm */
+  .drawer-backdrop, .modal-backdrop, .lightbox-backdrop, .admin-reminders-layer, .admin-note-error-layer, #dtPicker {
+    animation:none !important; transition:background-color .22s ease, display .22s allow-discrete !important; }
+  .drawer-backdrop:not(.open), .modal-backdrop:not(.open), .lightbox-backdrop:not(.open), .admin-reminders-layer[hidden], .admin-note-error-layer[hidden], #dtPicker.mo-leave { background-color:transparent !important; pointer-events:none; }
+  .drawer-backdrop > :first-child, .modal-backdrop > :first-child, .lightbox-backdrop > *, .admin-reminders-layer > *, .admin-note-error-layer > *, #dtPicker > * {
+    animation:none !important; opacity:1; transform:none; transition:opacity .22s ease, transform .4s var(--mo-in) !important; }
+  .drawer-backdrop:not(.open) > :first-child, .modal-backdrop:not(.open) > :first-child, .lightbox-backdrop:not(.open) > *, .admin-reminders-layer[hidden] > *, .admin-note-error-layer[hidden] > *, #dtPicker.mo-leave > * {
+    opacity:0; transform:translate(var(--mo-x,0px),var(--mo-y,24px)) scale(.92); transition:opacity .18s var(--mo-out), transform .22s var(--mo-out) !important; }
+  .drawer-backdrop:not(.open) > :first-child { transform:translateY(56px) scale(.98); }
+  @starting-style {
+    .drawer-backdrop.open, .modal-backdrop.open, .lightbox-backdrop.open, .admin-reminders-layer:not([hidden]), .admin-note-error-layer:not([hidden]), #dtPicker { background-color:transparent !important; }
+    .modal-backdrop.open > :first-child, .lightbox-backdrop.open > *, .admin-reminders-layer:not([hidden]) > *, .admin-note-error-layer:not([hidden]) > *, #dtPicker > * { opacity:0; transform:translate(var(--mo-x,0px),var(--mo-y,24px)) scale(.92); }
+    .drawer-backdrop.open > :first-child { opacity:0; transform:translateY(56px) scale(.98); }
+  }
+
+  /* 3. Cửa sổ chính sách, xác nhận */
+  .policy-dialog { opacity:0; transform:translate(var(--mo-x,0px),var(--mo-y,24px)) scale(.92); transition:opacity .18s var(--mo-out), transform .22s var(--mo-out), display .22s allow-discrete, overlay .22s allow-discrete; }
+  .policy-dialog[open] { opacity:1; transform:none; transition:opacity .22s ease, transform .4s var(--mo-in), display .4s allow-discrete, overlay .4s allow-discrete; }
+  .policy-dialog::backdrop { opacity:0; transition:opacity .22s ease, display .22s allow-discrete, overlay .22s allow-discrete; }
+  .policy-dialog[open]::backdrop { opacity:1; }
+  @starting-style { .policy-dialog[open] { opacity:0; transform:translate(var(--mo-x,0px),var(--mo-y,24px)) scale(.92); } .policy-dialog[open]::backdrop { opacity:0; } }
+  .policy-body summary::after { transition:transform .3s var(--mo-in); }
+
+  /* 4. Hướng dẫn mua hàng */
+  .buyer-guide-backdrop.open .buyer-guide { animation:mo-pop .4s var(--mo-in) both !important; }
+  .buyer-guide-backdrop.is-closing .buyer-guide { animation:mo-gather .18s var(--mo-out) both !important; }
+
+  /* 5. Đổi trang / đổi tab */
+  .view-panel.active, #tabOrders, #tabPackaging, #tabProducts, #tabFaqs, #tabChats, #tabFeedback, #tabSettings { transition:opacity .28s ease, translate .38s var(--mo-in); }
+  @starting-style { .view-panel.active, #tabOrders, #tabPackaging, #tabProducts, #tabFaqs, #tabChats, #tabFeedback, #tabSettings { opacity:0; translate:0 10px; } }
+}
+@keyframes mo-item { from { opacity:0; translate:0 -5px; } }
+@keyframes mo-pop { from { opacity:0; transform:translate(var(--mo-x,0px),var(--mo-y,24px)) scale(.92); } to { opacity:1; transform:none; } }
+@keyframes mo-gather { from { opacity:1; transform:none; } to { opacity:0; transform:translate(var(--mo-x,0px),var(--mo-y,24px)) scale(.92); } }
+</style>
+<script id="chuyen-dong">
+(() => {
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  // Nhớ điểm vừa chạm để cửa sổ nở ra từ phía đó và gom về đó.
+  let x = innerWidth / 2, y = innerHeight;
+  addEventListener("pointerdown", e => { x = e.clientX; y = e.clientY; }, true);
+  const LAYERS = ".modal-backdrop, .buyer-guide-backdrop, .admin-reminders-layer, .admin-note-error-layer, .policy-dialog";
+  const shown = el => el.matches("dialog") ? el.open : el.matches(".admin-reminders-layer, .admin-note-error-layer") ? !el.hidden : el.classList.contains("open");
+  const was = new WeakMap();
+  const mark = el => {
+    const now = shown(el);
+    if (now && !was.get(el)) {
+      el.style.setProperty("--mo-x", Math.round((x - innerWidth / 2) * .18) + "px");
+      el.style.setProperty("--mo-y", Math.round((y - innerHeight / 2) * .18) + "px");
+    }
+    was.set(el, now);
+  };
+  new MutationObserver(list => list.forEach(m => { if (m.target.matches(LAYERS)) mark(m.target); }))
+    .observe(document.body, { subtree:true, attributes:true, attributeFilter:["class", "open", "hidden"] });
+
+  // Bấm: lún nhẹ, thả ra thì nảy về.
+  addEventListener("pointerdown", e => {
+    if (calm.matches || e.button > 0) return;
+    const el = e.target.closest("button, summary, [role=button]");
+    if (!el || el.disabled) return;
+    const small = el.offsetWidth < 120;
+    const down = el.animate({ scale: small ? .92 : .975 }, { duration:110, easing:"ease-out", fill:"forwards" });
+    const up = () => {
+      ["pointerup", "pointercancel"].forEach(t => removeEventListener(t, up, true));
+      const from = getComputedStyle(el).scale;
+      down.cancel();
+      el.animate([{ scale: from === "none" ? 1 : from }, { scale:1 }], { duration:320, easing:"cubic-bezier(.3,1.7,.5,1)" });
+    };
+    ["pointerup", "pointercancel"].forEach(t => addEventListener(t, up, true));
+  }, true);
+
+  // Mục gập/mở: cao dần khi mở, thu dần khi đóng.
+  const running = new WeakMap();
+  document.addEventListener("click", e => {
+    const sum = e.target.closest("summary"), box = sum && sum.parentElement;
+    if (!box || box.tagName !== "DETAILS" || calm.matches) return;
+    e.preventDefault();
+    const closing = box.open && box.dataset.closing !== "1";
+    const from = box.offsetHeight;
+    running.get(box)?.cancel();
+    box.style.overflow = "hidden";
+    box.dataset.closing = closing ? "1" : "";
+    box.open = true;
+    const full = box.offsetHeight;
+    const css = getComputedStyle(box);
+    const shut = sum.offsetHeight + parseFloat(css.paddingTop) + parseFloat(css.paddingBottom) + parseFloat(css.borderTopWidth) + parseFloat(css.borderBottomWidth);
+    const anim = box.animate({ height:[from + "px", (closing ? shut : full) + "px"] }, { duration: closing ? 220 : 320, easing:"cubic-bezier(.22,1,.36,1)" });
+    running.set(box, anim);
+    anim.onfinish = () => { if (closing) box.open = false; box.dataset.closing = ""; box.style.overflow = ""; };
+  });
+})();
+</script>
 </body>
 </html>
