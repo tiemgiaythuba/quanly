@@ -1826,9 +1826,14 @@
 </style>
 <style id="theme-kinh-mo">
   /* Menu xổ: cùng mặt kính với .catalog-sort-menu của trang khách */
-  .tg-select-menu, .order-more-menu, .admin-nav-menu { background:rgba(255,252,247,.68); -webkit-backdrop-filter:blur(14px) saturate(1.8); backdrop-filter:blur(14px) saturate(1.8); border:var(--rim); box-shadow:0 12px 32px rgba(107,60,45,.16); }
-  /* Trong hộp thoại (đã là kính) trình duyệt không làm mờ lồng được, nên tăng độ đục để chữ dễ đọc */
-  .modal-card .tg-select-menu, .modal-card .order-more-menu, .admin-notes-panel .tg-select-menu { background:rgba(255,251,247,.94); }
+  .tg-select-menu, .order-more-menu, .admin-nav-menu, .cat-menu { background:rgba(255,252,247,.68); -webkit-backdrop-filter:blur(14px) saturate(1.8); backdrop-filter:blur(14px) saturate(1.8); border:var(--rim); box-shadow:0 12px 32px rgba(107,60,45,.16); }
+  /* Lớp mờ đặt ở ::before để menu con bên trong vẫn làm mờ được nội dung phía sau nó */
+  .modal-backdrop::before, .admin-notes-panel::before { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; border-radius:inherit; -webkit-backdrop-filter:blur(10px) saturate(1.6); backdrop-filter:blur(10px) saturate(1.6); }
+  .modal-backdrop > :first-child, .admin-notes-panel { -webkit-backdrop-filter:none !important; backdrop-filter:none !important; background:rgba(255,252,247,.78) !important; }
+  input[type="file"]::file-selector-button { font:inherit; margin-right:10px; padding:5px 12px; border-radius:999px; border:1px solid var(--border); background:rgba(255,255,255,.7); color:var(--primary); cursor:pointer; }
+  .cat-menu { position:absolute; left:0; right:0; top:100%; z-index:30; max-height:220px; overflow:auto; padding:6px; border-radius:22px; }
+  .cat-menu button { display:block; width:100%; text-align:left; border:0; background:none; padding:9px 12px; border-radius:14px; font:inherit; color:inherit; cursor:pointer; }
+  .cat-menu button:hover, .cat-menu button:focus { background:rgba(181,72,47,.1); }
   .admin-note-error-card, .login-box { background:rgba(255,252,247,.6); -webkit-backdrop-filter:blur(10px) saturate(1.8); backdrop-filter:blur(10px) saturate(1.8); border:var(--rim); }
   .admin-floating-answer { background:rgba(255,255,255,.5); border:var(--rim); border-radius:16px; }
   .admin-nav-item:not(.active):hover { background:rgba(181,72,47,.07); }
@@ -4118,6 +4123,7 @@
         if (!data.ok) {
           const apiError = new Error(data.error || "Thao tác thất bại");
           apiError.code = data.code || "";
+        apiError.business = true;
           throw apiError;
         }
         return data;
@@ -4132,7 +4138,126 @@
       return Boolean(err) && err.code === "SESSION_EXPIRED";
     }
 
+    // HÀNG CHỜ LƯU: ghi vào máy trước, gửi tuần tự, máy chủ xác nhận xong mới xoá.
+    const OUTBOX_KEY = "admin_outbox_v1", FAILED_KEY = "admin_outbox_failed_v1";
+    const QUEUED_ACTIONS = new Set(["update_packing_checklist", "update_order_status", "update_order_quick_fields", "save_admin_note", "toggle_admin_note", "delete_admin_note"]);
+    const DIRECT_ACTIONS = new Set(["admin_login", "admin_restore", "admin_logout", "get_admin_deferred", "get_vietqr_image", "preview_paper_lot_migration", "upload_image"]);
+    const outboxWaiters = new Map();
+    let outboxRunning = false, outboxNeedsReload = false, outboxMemory = null;
+    const readList = key => { try { return JSON.parse(localStorage.getItem(key) || "[]"); } catch (e) { return []; } };
+    const readOutbox = () => outboxMemory || readList(OUTBOX_KEY);
+    function writeList(key, list) {
+      try { localStorage.setItem(key, JSON.stringify(list)); if (key === OUTBOX_KEY) outboxMemory = null; }
+      catch (e) { if (key === OUTBOX_KEY) outboxMemory = list; showToast("Trình duyệt không cho lưu tạm. Đừng đóng trang cho tới khi lưu xong."); }
+      renderOutboxBadge();
+    }
+    function renderOutboxBadge() {
+      let el = document.getElementById("outboxBadge");
+      if (!el) {
+        el = document.createElement("div"); el.id = "outboxBadge"; el.setAttribute("role", "status");
+        el.style.cssText = "position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:90;padding:6px 12px;border-radius:999px;font-size:12px;pointer-events:none;background:rgba(255,252,247,.82);backdrop-filter:blur(12px);border:var(--rim);color:var(--primary)";
+        document.body.appendChild(el);
+      }
+      const n = readOutbox().length;
+      el.hidden = !n;
+      el.textContent = navigator.onLine ? `Đang lưu ${n} thao tác…` : `Mất mạng · ${n} thao tác chờ lưu`;
+    }
+    function queueApi(payload) {
+      const op = { opId: (crypto.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`), at: Date.now(), payload };
+      writeList(OUTBOX_KEY, [...readOutbox(), op]);
+      return new Promise((resolve, reject) => { outboxWaiters.set(op.opId, { resolve, reject }); pumpOutbox(); });
+    }
+    async function pumpOutbox() {
+      if (outboxRunning || !adminSessionToken) return;
+      outboxRunning = true;
+      let backoff = false;
+      const run = async () => {
+        let op;
+        while ((op = readOutbox()[0])) {
+          const waiter = outboxWaiters.get(op.opId);
+          // Thao tác đơn hàng tồn từ phiên trước quá 10 phút: hỏi lại, không tự ghi đè.
+          const stale = !waiter && Date.now() - op.at > 600000 && /order_status|quick_fields/.test(op.payload.action);
+          try {
+            if (stale) { const e = new Error("Chưa gửi được ở phiên trước. Kiểm tra đơn rồi chọn Gửi lại hoặc Bỏ."); e.business = true; throw e; }
+            const data = await callApiDirect({ ...op.payload, opId: op.opId });
+            writeList(OUTBOX_KEY, readOutbox().filter(x => x.opId !== op.opId));
+            if (!waiter || data.duplicate) outboxNeedsReload = true;
+            waiter?.resolve(applyOutbox(data));
+          } catch (err) {
+            if (!err.business || isAdminSessionError(err) || /lock|thử lại sau|too many|timed? ?out/i.test(err.message)) { backoff = true; setTimeout(pumpOutbox, 5000); return; }
+            writeList(OUTBOX_KEY, readOutbox().filter(x => x.opId !== op.opId));
+            if (!String(err.message).startsWith("BATCH_CONFLICT_REQUIRED:")) writeList(FAILED_KEY, [...readList(FAILED_KEY), { ...op, error: err.message }]);
+            outboxNeedsReload = true;
+            waiter?.reject(err);
+          }
+          outboxWaiters.delete(op.opId);
+        }
+      };
+      try { await (navigator.locks ? navigator.locks.request("admin-outbox", run) : run()); }
+      finally { outboxRunning = false; }
+      // Thao tác được thêm đúng lúc hàng chờ vừa kết thúc thì gửi tiếp ngay.
+      if (!backoff && readOutbox().length) return pumpOutbox();
+      if (!readOutbox().length && outboxNeedsReload) { outboxNeedsReload = false; loadAllData(true); }
+    }
+    // Dữ liệu hiển thị = dữ liệu máy chủ + thao tác còn đang chờ.
+    function applyOutbox(data) {
+      const orders = [...(Array.isArray(data.orders) ? data.orders : []), ...(data.order ? [data.order] : [])];
+      readOutbox().forEach(({ payload: p }) => orders.filter(o => String(o.orderId) === String(p.orderId)).forEach(o => {
+        if (p.action === "update_order_status") o.status = p.status;
+        if (p.action === "update_order_quick_fields") { o.trackingCode = p.trackingCode; o.shopShipFee = p.shopShipFee; }
+        if (p.action === "update_packing_checklist") {
+          let checks = []; try { checks = JSON.parse(o.packingChecklistJson || "[]"); } catch (e) {}
+          for (let i = 0; i < p.itemIndex; i++) checks[i] = Boolean(checks[i]);
+          checks[p.itemIndex] = p.checked; o.packingChecklistJson = JSON.stringify(checks);
+        }
+      }));
+      return data;
+    }
+    async function waitOutbox(ms) {
+      const end = Date.now() + ms;
+      while (readOutbox().length && Date.now() < end) { pumpOutbox(); await new Promise(r => setTimeout(r, 200)); }
+      return !readOutbox().length;
+    }
     async function callApi(payload) {
+      if (QUEUED_ACTIONS.has(payload.action)) return queueApi(payload);
+      if (DIRECT_ACTIONS.has(payload.action)) return callApiDirect(payload);
+      if (payload.action === "get_all") {
+        await waitOutbox(8000);
+        const data = applyOutbox(await callApiDirect(payload));
+        setTimeout(showFailedOps, 300);
+        return data;
+      }
+      // Thao tác khác (kho, tạo đơn…) phải chạy sau các thao tác đang chờ.
+      if (!(await waitOutbox(30000))) throw new Error("Còn thao tác chưa lưu xong. Kiểm tra mạng rồi thử lại.");
+      return callApiDirect(payload);
+    }
+    function showFailedOps() {
+      document.getElementById("outboxFailed")?.remove();
+      const list = readList(FAILED_KEY);
+      if (!list.length) return;
+      const names = { update_packing_checklist: "Dấu đóng gói", update_order_status: "Trạng thái đơn", update_order_quick_fields: "Mã vận đơn / phí ship", save_admin_note: "Lưu ghi chú", toggle_admin_note: "Đánh dấu ghi chú", delete_admin_note: "Xoá ghi chú" };
+      const box = document.createElement("div");
+      box.id = "outboxFailed"; box.className = "modal-backdrop open"; box.style.zIndex = "200";
+      box.innerHTML = `<div class="modal-card" style="max-height:80vh;overflow:auto"><strong>Có thao tác chưa lưu được</strong>${list.map(op => {
+        const p = op.payload;
+        const detail = [p.orderId && `Đơn #${p.orderId}`, p.status, p.trackingCode, p.text, p.action === "update_packing_checklist" && `dòng ${p.itemIndex + 1}: ${p.checked ? "tích" : "bỏ tích"}`].filter(Boolean).join(" · ");
+        return `<div style="margin-top:12px"><b>${names[p.action] || p.action}</b><div>${escapeHtml(detail)}</div><small>${escapeHtml(op.error)}</small><div style="display:flex;gap:8px;margin-top:6px"><button type="button" class="btn btn-primary btn-sm" data-retry="${op.opId}">Gửi lại</button><button type="button" class="btn btn-soft btn-sm" data-drop="${op.opId}">Bỏ</button></div></div>`;
+      }).join("")}</div>`;
+      box.onclick = event => {
+        const id = event.target.dataset.retry || event.target.dataset.drop;
+        if (!id) return;
+        const op = readList(FAILED_KEY).find(x => x.opId === id);
+        writeList(FAILED_KEY, readList(FAILED_KEY).filter(x => x.opId !== id));
+        if (op && event.target.dataset.retry) { outboxNeedsReload = true; queueApi(op.payload).catch(err => showToast(err.message)).finally(showFailedOps); }
+        showFailedOps();
+      };
+      document.body.appendChild(box);
+    }
+    window.addEventListener("online", () => { renderOutboxBadge(); pumpOutbox(); });
+    window.addEventListener("offline", renderOutboxBadge);
+    window.addEventListener("beforeunload", event => { if (readOutbox().length) { event.preventDefault(); event.returnValue = ""; } });
+
+    async function callApiDirect(payload) {
       apiRequestsInFlight++;
       updateApiActivity();
       try {
@@ -4831,7 +4956,7 @@
     ['pointerdown', 'mousedown', 'click'].forEach(type => window.addEventListener(type, event => {
       const dock = document.getElementById('adminNotesDock');
       if (!event.isTrusted || !dock?.classList.contains('open')) return;
-      if (event.target.closest?.('#adminNotesDock, #adminConfirmModal, #adminNoteErrorLayer, #adminRemindersLayer, .modal-backdrop.open')) return;
+      if (event.target.closest?.('#adminNotesDock, #adminConfirmModal, #adminNoteErrorLayer, #adminRemindersLayer, #dtPicker, .modal-backdrop.open')) return;
       event.stopImmediatePropagation();
       if (type !== 'pointerdown') event.preventDefault();
       if (type === 'click') closeAdminNotes();
@@ -5286,7 +5411,7 @@
       const clickWasInsideConfirm = confirmModal && (originalPath.includes(confirmModal) || confirmModal.contains(event.target));
       const preserveNotesForThisClick = adminNotesPreserveOpenAfterConfirm_ && clickWasInsideConfirm;
       if (preserveNotesForThisClick) adminNotesPreserveOpenAfterConfirm_ = false;
-      if (notesDock && !clickWasInsideNotes && !preserveNotesForThisClick) closeAdminNotes();
+      if (notesDock && !clickWasInsideNotes && !preserveNotesForThisClick && !event.target.closest?.('#dtPicker')) closeAdminNotes();
       if (!event.target.closest(".order-more")) closeAllOrderTemplateMenus();
       if (!event.target.closest(".tg-select")) closeAllCustomSelects();
     });
@@ -11592,6 +11717,139 @@
     last = y;
     head.classList.toggle("is-away", dy > 0 && y > 80);
   }, { passive:true });
+})();
+</script>
+<script>
+// Ô chọn được tạo sau (vd. dòng mẻ giấy) cũng dùng menu kính thay cho menu trắng của hệ điều hành.
+new MutationObserver(records => {
+  if (records.some(r => [...r.addedNodes].some(n => n.nodeType === 1 && (n.matches("select.select") || n.querySelector("select.select"))))) initCustomSelects();
+}).observe(document.body, { childList:true, subtree:true });
+// Gợi ý danh mục: thay datalist của trình duyệt bằng menu kính.
+(() => {
+  const input = document.getElementById("prodCategory"), source = document.getElementById("categorySuggestions");
+  if (!input || !source) return;
+  input.removeAttribute("list"); input.autocomplete = "off";
+  input.parentElement.style.position = "relative";
+  const menu = document.createElement("div");
+  menu.className = "cat-menu"; menu.hidden = true; input.after(menu);
+  const show = filter => {
+    const q = filter ? input.value.trim().toLowerCase() : "";
+    menu.replaceChildren(...[...source.options].filter(o => o.value.toLowerCase().includes(q)).map(o => {
+      const b = document.createElement("button"); b.type = "button"; b.textContent = o.value;
+      b.onclick = () => { input.value = o.value; input.dispatchEvent(new Event("input", { bubbles:true })); input.dispatchEvent(new Event("change", { bubbles:true })); menu.hidden = true; };
+      return b;
+    }));
+    menu.hidden = !menu.childElementCount;
+  };
+  input.addEventListener("focus", () => show(false));
+  input.addEventListener("click", () => show(false));
+  input.addEventListener("input", e => { if (e.isTrusted) show(true); });
+  input.addEventListener("keydown", e => { if (e.key === "Escape" || e.key === "Tab") menu.hidden = true; });
+  document.addEventListener("pointerdown", e => { if (e.target !== input && !menu.contains(e.target)) menu.hidden = true; });
+})();
+</script>
+<style>
+  .dt-proxy { display:flex; justify-content:space-between; align-items:center; gap:8px; text-align:left; cursor:pointer; width:100%; }
+  .dt-proxy.empty { color:var(--muted, #8a7b72); }
+  .dt-source { position:absolute !important; width:1px !important; height:1px !important; min-height:0 !important; padding:0 !important; border:0 !important; opacity:0; pointer-events:none; }
+  #dtPicker { position:fixed; inset:0; z-index:300; display:flex; align-items:center; justify-content:center; background:rgba(43,30,24,.14); }
+  .dt-card { width:min(320px, calc(100vw - 24px)); padding:14px; border-radius:22px; background:rgba(255,252,247,.68); -webkit-backdrop-filter:blur(14px) saturate(1.8); backdrop-filter:blur(14px) saturate(1.8); border:var(--rim); box-shadow:0 12px 32px rgba(107,60,45,.2); }
+  .dt-head, .dt-time, .dt-foot { display:flex; align-items:center; gap:6px; }
+  .dt-head b { flex:1; text-align:center; color:var(--primary); }
+  .dt-card button { border:0; background:none; border-radius:999px; padding:8px 10px; font:inherit; color:inherit; cursor:pointer; }
+  .dt-card button:hover { background:rgba(181,72,47,.1); }
+  .dt-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:2px; text-align:center; margin:8px 0; font-size:13px; }
+  .dt-grid button { padding:8px 0; }
+  .dt-grid button.today { box-shadow:inset 0 0 0 1px var(--primary); }
+  .dt-card button.on { background:var(--primary); color:#fff; }
+  .dt-time { justify-content:center; margin-bottom:8px; }
+  .dt-time input { width:64px; text-align:center; }
+  .dt-foot { justify-content:flex-end; }
+  .dt-foot button:first-child { margin-right:auto; }
+</style>
+<script>
+// Bảng chọn ngày giờ dùng chung. Ô gốc được giữ lại nên định dạng giá trị khi lưu không đổi.
+(() => {
+  const SELECTOR = 'input[type="date"], input[type="datetime-local"], input[data-lot-date]';
+  const pad = n => String(n).padStart(2, "0");
+  const modeOf = i => i.hasAttribute("data-lot-date") ? "vn" : i.type;
+  function parse(input) {
+    const v = input.value.trim(), vn = modeOf(input) === "vn";
+    const m = v.match(vn ? /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/ : /^(\d{4})-(\d\d)-(\d\d)(?:T(\d\d):(\d\d))?/);
+    if (!m) return null;
+    return vn ? new Date(+m[3], m[2] - 1, +m[1]) : new Date(+m[1], m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0));
+  }
+  const show = d => `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+  function enhance(input) {
+    if (input.dtProxy) return;
+    const proxy = document.createElement("button");
+    proxy.type = "button"; proxy.className = "input dt-proxy";
+    const refresh = () => {
+      const d = parse(input), text = d ? show(d) + (modeOf(input) === "datetime-local" ? ` ${pad(d.getHours())}:${pad(d.getMinutes())}` : "") : input.value;
+      proxy.textContent = `${text || (modeOf(input) === "datetime-local" ? "Chọn ngày giờ" : "Chọn ngày")} 📅`;
+      proxy.classList.toggle("empty", !text);
+    };
+    const native = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+    Object.defineProperty(input, "value", { configurable: true, get() { return native.get.call(this); }, set(v) { native.set.call(this, v); refresh(); } });
+    input.dtProxy = proxy; input.tabIndex = -1; input.classList.add("dt-source");
+    input.before(proxy); refresh();
+    proxy.onclick = e => { e.preventDefault(); if (!input.disabled) open(input); };
+    input.addEventListener("click", e => { e.preventDefault(); if (!input.disabled) open(input); });
+    input.addEventListener("change", refresh);
+    input.form?.addEventListener("reset", () => setTimeout(refresh));
+  }
+  let close = () => {};
+  function open(input) {
+    close();
+    const mode = modeOf(input), current = parse(input), today = new Date();
+    let picked = current ? new Date(current) : null;
+    const view = new Date((current || today).getFullYear(), (current || today).getMonth(), 1);
+    let hour = current ? current.getHours() : 8, minute = current ? current.getMinutes() : 0;
+    const layer = document.createElement("div");
+    layer.id = "dtPicker";
+    const onKey = e => { if (e.key === "Escape") { e.stopPropagation(); close(); } };
+    close = () => { layer.remove(); document.removeEventListener("keydown", onKey, true); };
+    const commit = d => {
+      const iso = d && `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      input.value = !d ? "" : mode === "vn" ? show(d) : mode === "date" ? iso : `${iso}T${pad(hour)}:${pad(minute)}`;
+      ["input", "change"].forEach(t => input.dispatchEvent(new Event(t, { bubbles: true })));
+      close();
+    };
+    const draw = () => {
+      const y = view.getFullYear(), m = view.getMonth();
+      const blanks = (view.getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate();
+      let cells = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"].map(x => `<small>${x}</small>`).join("") + "<span></span>".repeat(blanks);
+      for (let n = 1; n <= days; n++) {
+        const d = new Date(y, m, n).toDateString();
+        cells += `<button type="button" data-day="${n}" class="${picked?.toDateString() === d ? "on" : today.toDateString() === d ? "today" : ""}">${n}</button>`;
+      }
+      layer.innerHTML = `<div class="dt-card" role="dialog" aria-label="Chọn ngày">
+        <div class="dt-head"><button type="button" data-move="-12" aria-label="Năm trước">«</button><button type="button" data-move="-1" aria-label="Tháng trước">‹</button><b>Tháng ${m + 1}/${y}</b><button type="button" data-move="1" aria-label="Tháng sau">›</button><button type="button" data-move="12" aria-label="Năm sau">»</button></div>
+        <div class="dt-grid">${cells}</div>
+        ${mode === "datetime-local" ? `<div class="dt-time">Giờ <input class="input" type="number" min="0" max="23" data-hour value="${hour}"> : <input class="input" type="number" min="0" max="59" data-minute value="${minute}"></div>` : ""}
+        <div class="dt-foot"><button type="button" data-act="clear">Xoá</button><button type="button" data-act="close">Đóng</button><button type="button" data-act="today">Hôm nay</button>${mode === "datetime-local" ? '<button type="button" class="on" data-act="ok">Xong</button>' : ""}</div></div>`;
+    };
+    layer.oninput = e => {
+      const clamp = (v, max) => Math.min(max, Math.max(0, Math.floor(Number(v) || 0)));
+      if (e.target.hasAttribute("data-hour")) hour = clamp(e.target.value, 23);
+      if (e.target.hasAttribute("data-minute")) minute = clamp(e.target.value, 59);
+    };
+    layer.onclick = e => {
+      e.stopPropagation();
+      const { move, day, act } = e.target.dataset;
+      if (e.target === layer || act === "close") return close();
+      if (move) { view.setMonth(view.getMonth() + Number(move)); draw(); }
+      if (day) { picked = new Date(view.getFullYear(), view.getMonth(), Number(day)); mode === "datetime-local" ? draw() : commit(picked); }
+      if (act === "clear") commit(null);
+      if (act === "today") { picked = new Date(); view.setFullYear(picked.getFullYear(), picked.getMonth(), 1); mode === "datetime-local" ? draw() : commit(picked); }
+      if (act === "ok") commit(picked || new Date());
+    };
+    document.addEventListener("keydown", onKey, true);
+    draw(); document.body.appendChild(layer);
+  }
+  const scan = () => document.querySelectorAll(SELECTOR).forEach(enhance);
+  new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
+  scan();
 })();
 </script>
 </body>
