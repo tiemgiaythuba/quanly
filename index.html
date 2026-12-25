@@ -1188,6 +1188,16 @@ html .tg-select-menu { scrollbar-width:thin; scrollbar-color:rgba(87,66,54,.28) 
 
       <!-- TAB 6: CÀI ĐẶT -->
       <section id="tabSettings" style="display:none;">
+        <div class="card">
+          <div class="card-top"><strong style="font-size:14px; color:var(--primary);">Hiệu ứng dịp lễ trên trang khách</strong></div>
+          <p style="font-size:13px; color:var(--muted); margin:6px 0;">Giờ Việt Nam. Nếu trùng thời gian, dòng nằm trên được ưu tiên.</p>
+          <div id="fxRows"></div>
+          <div style="display:flex; gap:6px; margin-top:8px;">
+            <button type="button" class="btn btn-soft btn-sm" onclick="fxAddRow()">+ Thêm dịp</button>
+            <button type="button" class="btn btn-accent btn-sm" id="fxSaveBtn" onclick="fxSave()" disabled>Lưu hiệu ứng</button>
+          </div>
+        </div>
+        
         <!-- Cài đặt Kiểu 1: Ưu đãi đồng loạt toàn tiệm & Quy tắc chống xung đột -->
         <div class="card">
           <div class="card-top">
@@ -1944,12 +1954,12 @@ html .tg-select-menu { scrollbar-width:thin; scrollbar-color:rgba(87,66,54,.28) 
               <select id="qoAddProdSelect" aria-label="Chọn sản phẩm" class="select" style="flex:2; min-width:140px;" onchange="updateQuickOrderModeOptions()"></select>
               <select id="qoAddModeSelect" onchange="renderQuickOrderEnvelopeBundleBuilder()" aria-label="Hình thức mua" class="select" style="flex:1; min-width:105px;"></select>
               <input type="number" id="qoAddQtyInput" aria-label="Số lượng" min="1" value="1" class="input" style="width:65px;" />
-              <button type="button" class="btn btn-accent btn-sm" onclick="addProductToQuickOrder()">+ Thêm</button>
+              <button type="button" class="btn btn-accent btn-sm" id="qoAddProdBtn" onclick="addProductToQuickOrder()">+ Thêm</button>
             </div>
             <div id="qoEnvelopePick"></div>
           </div>
 
-          <div style="background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:8px; margin-top:6px;">
+          <div id="qoMixPanel" style="display:none; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:8px; margin-top:6px;">
             <div style="font-size:13px; font-weight:700; color:var(--primary);">Gói Mix A5 tự chọn · 65.000đ / 10 tờ</div>
             <div style="font-size:13px; color:var(--muted);">Chọn 10 tờ từ giấy A5 đang có.</div>
             <div id="qoMixBuilder" style="margin-top:6px;"></div>
@@ -3758,6 +3768,7 @@ html .tg-select-menu { scrollbar-width:thin; scrollbar-color:rgba(87,66,54,.28) 
         if (shipInp) shipInp.value = shopShipCost;
       }
 
+      fxLoad(data.holidayEffects);
       const policySrc = data.shipConfig || data.shippingPolicy || data;
       const custShipFee = policySrc.customerShipFee !== undefined
         ? Math.max(0, Number(policySrc.customerShipFee))
@@ -9707,9 +9718,12 @@ html .tg-select-menu { scrollbar-width:thin; scrollbar-color:rgba(87,66,54,.28) 
         return normalizeText(`${p.id} ${p.name} ${p.category}`).includes(q);
       });
 
+      const showMix = !q || normalizeText("Gói Mix A5 tự chọn").includes(q);
       prodSel.innerHTML = filtered.length
         ? filtered.map(p => { const oneLot = getAdminSingleLotAvailable(p); return `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (${p.lotTracked === true ? (oneLot > 0 ? `Một mẻ tối đa ${oneLot} ${escapeHtml(p.baseUnit)}` : "Hết mẻ đủ hàng • Đặt làm 1–3 tuần") : (oneLot > 0 ? `Còn ${oneLot} ${escapeHtml(p.baseUnit)}` : "Hết hàng • Đặt trước")})</option>`; }).join("")
-        : `<option value="">-- Không tìm thấy mẫu phù hợp --</option>`;
+        : (showMix ? "" : `<option value="">-- Không tìm thấy mẫu phù hợp --</option>`);
+      // Đặt cuối danh sách để form không tự mở phần chọn giấy Mix.
+      if (showMix) prodSel.insertAdjacentHTML("beforeend", `<option value="__mix__">Gói Mix A5 tự chọn (10 tờ • 65.000đ)</option>`);
 
       updateQuickOrderModeOptions();
     }
@@ -9718,6 +9732,13 @@ html .tg-select-menu { scrollbar-width:thin; scrollbar-color:rgba(87,66,54,.28) 
       const prodId = document.getElementById("qoAddProdSelect").value;
       const p = allProducts.find(item => item.id === prodId);
       const modeSel = document.getElementById("qoAddModeSelect");
+      const isMix = prodId === "__mix__";
+      document.getElementById("qoMixPanel").style.display = isMix ? "block" : "none";
+      ["qoAddModeSelect", "qoAddQtyInput", "qoAddProdBtn"].forEach(id => { document.getElementById(id).style.display = isMix ? "none" : ""; });
+      if (isMix) {
+        renderQuickOrderMixBuilder();
+        renderQuickOrderEnvelopeBundleBuilder();
+      }
       if (!p) {
         modeSel.innerHTML = "";
         return;
@@ -9831,6 +9852,10 @@ html .tg-select-menu { scrollbar-width:thin; scrollbar-color:rgba(87,66,54,.28) 
       Object.keys(quickOrderMixDraft).forEach(id => { if (!eligibleIds.has(String(id))) delete quickOrderMixDraft[id]; });
       const totalPicked = products.reduce((sum, p) => sum + Number(quickOrderMixDraft[p.id] || 0), 0);
       const remain = 10 - totalPicked;
+      if (quickOrderItems.some(item => item.buyMode === "mix")) {
+        box.innerHTML = `<div style="font-size:13px; color:var(--muted); padding:5px 0;">Đơn đã có 1 gói Mix (tối đa 1 gói mỗi đơn). Muốn đổi giấy, hãy xóa dòng Mix trong đơn rồi chọn lại.</div>`;
+        return;
+      }
       if (products.length < 2) {
         box.innerHTML = `<div style="font-size:13px; color:var(--muted); padding:5px 0;">Cần ít nhất 2 mẫu giấy A5 đủ điều kiện đang có sẵn trong kho để tạo gói Mix.</div>`;
         return;
@@ -9868,6 +9893,10 @@ html .tg-select-menu { scrollbar-width:thin; scrollbar-color:rgba(87,66,54,.28) 
     }
 
     function addQuickOrderMixToOrder() {
+      if (quickOrderItems.some(item => item.buyMode === "mix")) {
+        showToast("Mỗi đơn chỉ được 1 gói Mix.");
+        return;
+      }
       const products = getQuickOrderMixableProducts();
       const breakdown = products.map(p => ({ id: String(p.id), name: String(p.name || ""), units: Number(quickOrderMixDraft[p.id] || 0) })).filter(part => part.units > 0);
       if (breakdown.reduce((sum, part) => sum + part.units, 0) !== 10) {
@@ -9882,14 +9911,10 @@ html .tg-select-menu { scrollbar-width:thin; scrollbar-color:rgba(87,66,54,.28) 
         }
       }
       const detail = breakdown.map(part => `${part.units} ${part.name}`).join(", ");
-      const existing = quickOrderItems.find(item => item.buyMode === "mix" && Array.isArray(item.mixBreakdown) && JSON.stringify(item.mixBreakdown.map(part => [String(part.id), Number(part.units)])) === JSON.stringify(breakdown.map(part => [part.id, part.units])));
-      if (existing) {
-        existing.qty += 1;
-        existing.baseUnits = 10 * existing.qty;
-      } else {
-        quickOrderItems.push({ id: "", name: `Gói Mix A5 (${detail})`, category: "Giấy", buyMode: "mix", unitLabel: "gói 10 tờ", qty: 1, price: 65000, baseUnits: 10, mixBreakdown: breakdown });
-      }
+      quickOrderItems.push({ id: "", name: `Gói Mix A5 (${detail})`, category: "Giấy", buyMode: "mix", unitLabel: "gói 10 tờ", qty: 1, price: 65000, baseUnits: 10, mixBreakdown: breakdown });
       quickOrderMixDraft = {};
+      document.getElementById("qoAddProdSelect").selectedIndex = 0;
+      updateQuickOrderModeOptions();
       renderQuickOrderItems();
       recalcQuickOrderTotals();
     }
@@ -9927,6 +9952,10 @@ html .tg-select-menu { scrollbar-width:thin; scrollbar-color:rgba(87,66,54,.28) 
         ? Math.max(1, Math.round(Number(it.baseUnits || 1) / Math.max(1, Number(it.qty || 1))))
         : 1;
       const nextQty = Number(it.qty || 1) + delta;
+      if (it.buyMode === "mix" && delta > 0) {
+        showToast("Mỗi đơn chỉ được 1 gói Mix.");
+        return;
+      }
       if (nextQty <= 0) {
         quickOrderItems.splice(idx, 1);
       } else {
@@ -11400,6 +11429,37 @@ function renderCustList() {
     wrap();
     new MutationObserver(wrap).observe(document.body, { childList: true });
   })();
+</script>
+<script>
+const FX_NAMES={noel:'Giáng sinh',taytay:'Tết Tây',tet:'Tết Nguyên Đán',trungthu:'Trung thu',sinhnhat:'Sinh nhật tiệm',valentine:'Valentine',phunu:'8/3 và 20/10',nhagiao:'20/11',quockhanh:'30/4 và 2/9',giotto:'Giỗ Tổ',thieunhi:'1/6',tuutruong:'Tựu trường',vulan:'Vu Lan'};
+function fxAddRow(e){
+  e=e||{fx:'noel'};
+  const row=document.createElement('div');row.className='fx-row';row.style.cssText='display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--border)';
+  row.innerHTML=`<label><input type="checkbox" data-k="on"> Bật</label>
+    <select class="select" data-k="fx" style="flex:1;min-width:140px">${Object.entries(FX_NAMES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
+    <label><input type="checkbox" data-k="strong"> Dày hơn</label>
+    <input class="input" data-k="msg" maxlength="80" placeholder="Lời chúc (để trống dùng mặc định)" style="flex:1 1 100%">
+    <label style="flex:1;min-width:170px">Từ<input type="datetime-local" class="input" data-k="from"></label>
+    <label style="flex:1;min-width:170px">Đến<input type="datetime-local" class="input" data-k="to"></label>
+    <button type="button" class="btn btn-soft btn-sm">Xem thử</button><button type="button" class="btn btn-danger btn-sm">Xóa</button>`;
+  row.querySelectorAll('[data-k]').forEach(el=>{const v=e[el.dataset.k];if(el.type==='checkbox')el.checked=!!v;else if(v)el.value=v;});
+  const [view,del]=row.querySelectorAll('button');
+  view.onclick=()=>{const d=fxRead(row);window.open('index.html?'+new URLSearchParams({fx:d.fx,msg:d.msg,strong:d.strong?'1':'0'}),'_blank');};
+  del.onclick=()=>row.remove();
+  document.getElementById('fxRows').appendChild(row);
+}
+function fxRead(row){const d={};row.querySelectorAll('[data-k]').forEach(el=>d[el.dataset.k]=el.type==='checkbox'?el.checked:el.value);return d;}
+function fxLoad(list){
+  if(!Array.isArray(list))return;
+  document.getElementById('fxRows').innerHTML='';list.forEach(fxAddRow);
+  document.getElementById('fxSaveBtn').disabled=false;
+}
+async function fxSave(){
+  const list=[...document.querySelectorAll('#fxRows .fx-row')].map(fxRead);
+  if(list.some(e=>e.on&&!(e.from&&e.to&&e.from<e.to)))return showToast('Dịp đang bật cần giờ bắt đầu và kết thúc hợp lệ');
+  try{const r=await callApi({action:'save_settings',holidayEffects:list});if(!r||r.ok===false)throw new Error(r?.error);showToast('Đã lưu hiệu ứng');}
+  catch(err){showToast(err.message||'Chưa lưu được, thử lại nhé');}
+}
 </script>
 </body>
 </html>
