@@ -5938,6 +5938,7 @@
               <div class="order-item-name">• ${escapeHtml(it.name)}${subHtml}${preorderSubHtml}</div>
               <div class="order-item-qty">${qty} ${escapeHtml(uLabel)}</div>
               ${lotActionHtml}
+              ${glueButtonHtml(o, it, items.indexOf(it))}
             </div>
           `;
         }).join("") + `</div>`;
@@ -7107,6 +7108,7 @@
       editOriginalVoucherCode = String(o.voucherCode || "").trim().toUpperCase();
       const vCodeInp = document.getElementById("editVoucherCode");
       if (vCodeInp) vCodeInp.value = editOriginalVoucherCode;
+      editVoucherAutoApplied = false;
 
       document.getElementById("editDiscountType").value = o.discountType || "amount";
       document.getElementById("editDiscountValue").value = Number(o.discountValue || 0);
@@ -7275,6 +7277,7 @@
 
     function recalcEditOrderTotals() {
       const subtotal = editingOrderItems.reduce((s, it) => s + Number(it.price || 0) * Number(it.qty || 1), 0);
+      applyEditVoucherCode(subtotal);
       const dType = document.getElementById("editDiscountType").value;
       const dVal = Math.max(0, Number(document.getElementById("editDiscountValue").value || 0));
       let discountAmount = 0;
@@ -8028,7 +8031,7 @@
             </div>
 
             <div class="card-actions">
-              ${isLotTracked ? `<button type="button" class="tool-chip with-ico ico-stock" onclick="openPaperLotsModal('${safeId}')">Tồn kho mẻ</button>` : `<span class="card-note">${p.visible ? "Đang hiện trên menu" : "Đang ẩn khỏi menu"}</span>`}
+              ${isLotTracked ? `<button type="button" class="tool-chip with-ico ico-stock" onclick="openPaperLotsModal('${safeId}')">Tồn kho</button>` : `<span class="card-note">${p.visible ? "Đang hiện trên menu" : "Đang ẩn khỏi menu"}</span>`}
               <span class="tool-gap"></span>
               <button type="button" class="tool-icon ico ${p.visible ? "ico-eye" : "ico-eyeoff"}" aria-label="${p.visible ? "Ẩn khỏi menu" : "Hiện trên menu"}" title="${p.visible ? "Ẩn khỏi menu" : "Hiện trên menu"}" onclick="toggleProdVis('${safeId}', ${!p.visible}, this)"></button>
               <button type="button" class="tool-icon ico ico-edit" aria-label="Sửa sản phẩm" title="Sửa sản phẩm" onclick="openProductModal('${safeId}')"></button>
@@ -11434,6 +11437,51 @@
         showToast("Lỗi cập nhật mẻ; đã hoàn tác. Mở lại tồn kho để thử lại: "+err.message);
       }finally{btn.disabled=false;btn.textContent="Lưu mẻ & cập nhật tồn tổng";}
     }
+    function glueButtonHtml(order, item, itemIndex) {
+      if (["Đã hủy", "Đang giao", "Hoàn thành"].includes(String(order.status || ""))) return "";
+      const lines = item.buyMode === "mix" && Array.isArray(item.mixBreakdown) ? item.mixBreakdown : [item];
+      const units = lines.reduce((sum, line) => sum + (line && line.lotStatus === "assigned" ? Math.max(0, Number(line.assignedLotUnsizedUnits || 0)) : 0), 0);
+      if (!units) return "";
+      return `<button type="button" class="mini-pill-btn" onclick="confirmGlueLine('${escapeAttrJs(order.orderId)}',${itemIndex},${units})">✓ Đã gia keo ${formatPackingNumber(units)} tờ</button>`;
+    }
+    async function confirmGlueLine(orderId, itemIndex, units) {
+      const confirmed = await showAdminConfirm(`Xác nhận đã gia keo xong ${units} tờ đang giữ cho đơn #${orderId}?`, { title: "Xác nhận gia keo", confirmText: "Đã gia keo" });
+      if (!confirmed) return;
+      try {
+        const res = await enqueuePaperLotApi({ action: "confirm_glue_order_line", orderId, itemIndex });
+        if (Array.isArray(res.orders)) allOrders = res.orders;
+        if (Array.isArray(res.products)) allProducts = res.products;
+        if (Array.isArray(res.auditLogs)) allAuditLogs = res.auditLogs;
+        renderOrders();
+        renderProducts();
+        showToast(`Đã xác nhận gia keo cho đơn #${orderId}`);
+      } catch (err) { showToast("Không xác nhận được: " + err.message); }
+    }
+
+    // Gõ đúng mã khác trong màn sửa đơn thì tự điền mức giảm; xóa/đổi dở thì trả lại mức cũ.
+    let editVoucherAutoApplied = false;
+    function applyEditVoucherCode(subtotal) {
+      const code = (document.getElementById("editVoucherCode")?.value || "").trim().toUpperCase();
+      const order = allOrders.find(item => String(item.orderId) === String(document.getElementById("editOrderId")?.value || ""));
+      const voucher = code && code !== editOriginalVoucherCode ? allVouchers.find(v => v.code === code) : null;
+      const typeEl = document.getElementById("editDiscountType"), valueEl = document.getElementById("editDiscountValue");
+      if (voucher && (!editVoucherAutoApplied || editDiscountSourceState === "voucher")) {
+        const percent = voucher.discountType === "percent";
+        const capped = percent && Number(voucher.maxDiscount) > 0;
+        typeEl.value = percent && !capped ? "percent" : "amount";
+        valueEl.value = capped ? Math.min(Math.round(subtotal * Number(voucher.discountValue) / 100), Number(voucher.maxDiscount)) : Number(voucher.discountValue || 0);
+        editDiscountSourceState = "voucher";
+        editVoucherAutoApplied = true;
+      } else if (!voucher && editVoucherAutoApplied) {
+        if (editDiscountSourceState === "voucher" && order) {
+          typeEl.value = order.discountType || "amount";
+          valueEl.value = Number(order.discountValue || 0);
+          editDiscountSourceState = String(order.discountSource || "");
+        }
+        editVoucherAutoApplied = false;
+      }
+    }
+
     async function submitPaperLotAction(orderId,itemIndex,lotAction,lotKey){
       const selectedLot=allProducts.flatMap(product=>product.lots||[]).find(lot=>String(lot.lotId)===String(lotKey));
       const label=lotAction==="wait"?"trả phần giữ sẵn về tồn tổng và chuyển sang chờ mẻ mới":`gán toàn bộ dòng sản phẩm vào ${selectedLot?.lotName || (lotKey==="old"?"mẻ cũ":"mẻ mới")}`;
