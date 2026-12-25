@@ -20,14 +20,27 @@
   <noscript><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:wght@600&display=swap" rel="stylesheet"></noscript>
   <script>
 window.ACCENTS={son:['Đỏ son','#B5482F','#9A3822'],hong:['Hồng đất','#A85A62','#8E4750'],nau:['Nâu trà','#8A6244','#714E35'],mat:['Mật ong','#8F6A24','#75551A'],reu:['Xanh rêu','#5F7355','#4C5E44'],ngoc:['Xanh cổ vịt','#3F7470','#315E5A'],lam:['Lam khói','#4F6D85','#3F586D'],tim:['Tím khoai môn','#7B6288','#654F71'],man:['Mận chín','#8C4A5E','#743C4D'],gach:['Gạch nung','#A35A3A','#874930'],cham:['Chàm','#46557F','#37436A'],oliu:['Ô liu','#716A30','#5C5626']};
-window.applyAccent=function(k){var t=ACCENTS[k];if(!t)return;var s=document.documentElement.style,h=t[1];
+window.applyAccent=function(k,temp){var t=ACCENTS[k];if(!t)return;var s=document.documentElement.style,h=t[1];
 s.setProperty('--son',h);s.setProperty('--son-d',t[2]);s.setProperty('--son-rgb',[1,3,5].map(function(i){return parseInt(h.substr(i,2),16)}).join(','));
-try{localStorage.setItem('tg_accent',k)}catch(e){}};
+try{if(!temp)localStorage.setItem('tg_accent',k)}catch(e){}};
 try{applyAccent(localStorage.getItem('tg_accent'))}catch(e){}
 window.TONES={kem:['Giấy dó','#F8F4EE','#F6DDD2','#F3E7CF'],gao:['Trắng gạo','#FAF9F6','#ECEAE2','#F3EFE3'],la:['Lá non','#F3F5EF','#D9E6D4','#EFEBD0'],may:['Mây sớm','#F3F4F6','#D8E5EE','#E9E2F0'],sen:['Cánh sen','#FAF4F2','#F6D9DE','#F5E6D8'],kraft:['Giấy kraft','#F1EADF','#E3CFB2','#EBDFC6']};
-window.applyTone=function(k){var t=TONES[k];if(!t)return;var s=document.documentElement.style;s.setProperty('--tone',t[1]);s.setProperty('--blob1',t[2]);s.setProperty('--blob2',t[3]);
-var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t[1];try{localStorage.setItem('tg_tone',k)}catch(e){}};
+window.applyTone=function(k,temp){var t=TONES[k];if(!t)return;var s=document.documentElement.style;s.setProperty('--tone',t[1]);s.setProperty('--blob1',t[2]);s.setProperty('--blob2',t[3]);
+var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t[1];try{if(!temp)localStorage.setItem('tg_tone',k)}catch(e){}};
 try{applyTone(localStorage.getItem('tg_tone'))}catch(e){}
+// Đang trong dịp lễ thì dùng màu của dịp (chỉ màu, không hiệu ứng), hết dịp trả về màu thường
+window.fxSkew=0;
+window.fxTheme=function(list,now){
+  var get=function(k){try{return localStorage.getItem(k)}catch(e){return null}};
+  if(now)fxSkew=now-Date.now();
+  if(Array.isArray(list)){window.fxList=list;try{localStorage.setItem('tg_fx',JSON.stringify(list))}catch(e){}}
+  var l=window.fxList;if(!l){try{l=JSON.parse(get('tg_fx')||'[]')}catch(e){l=[]}}
+  var t=Date.now()+fxSkew,at=function(v){return Date.parse(v+':00+07:00')};
+  var e=l.find(function(x){return x.on&&at(x.from)<=t&&t<at(x.to)})||{};
+  applyAccent(ACCENTS[e.accent]?e.accent:get('tg_accent')||'son',true);
+  applyTone(TONES[e.tone]?e.tone:get('tg_tone')||'kem',true);
+};
+fxTheme();setInterval(function(){fxTheme()},60000);
 </script>
   <style>
 :root { --danger:#B84A39; --danger-soft:#FBECE9; --warn-text:#9C5A1E; }
@@ -1200,7 +1213,7 @@ html .tg-select-menu { scrollbar-width:thin; scrollbar-color:rgba(87,66,54,.28) 
       <!-- TAB 6: CÀI ĐẶT -->
       <section id="tabSettings" style="display:none;">
         <div class="card" id="noticeBox">
-          <div class="card-top"><strong style="font-size:14px; color:var(--primary);">Thông báo và nhận đơn</strong></div>
+          <div class="card-top"><strong style="font-size:14px; color:var(--primary);">Thông báo, nhận đơn</strong></div>
           <label class="ui-check"><input type="checkbox" id="uiNoticeOn"> Hiện thông báo đầu trang khách</label>
           <textarea id="uiNotice" class="textarea" maxlength="200" rows="2" placeholder="VD: Tiệm nghỉ Tết từ 28/01, đơn sẽ giao từ 05/02"></textarea>
           <label class="ui-check"><input type="checkbox" id="uiPaused"> Tạm ngưng nhận đơn từ khách</label>
@@ -1208,16 +1221,15 @@ html .tg-select-menu { scrollbar-width:thin; scrollbar-color:rgba(87,66,54,.28) 
           <button type="button" class="btn btn-primary btn-sm" onclick="saveShopUi({noticeOn:uiNoticeOn.checked,notice:uiNotice.value,paused:uiPaused.checked,pauseMsg:uiPauseMsg.value},'Đã lưu')">Lưu</button>
         </div>
         <div class="card" id="accentBox">
-          <div class="card-top"><strong style="font-size:14px; color:var(--primary);">Màu nhấn và tông nền</strong></div>
-          <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">Áp dụng cho cả trang khách và trang quản lý.</p>
+          <div class="card-top"><strong style="font-size:14px; color:var(--primary);">Màu sắc</strong></div>
+          <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">Áp dụng cho cả trang khách và trang quản lý. Trong dịp lễ đang bật, màu của dịp được ưu tiên.</p>
           <div id="accentList" role="radiogroup" aria-label="Màu nhấn"></div>
           <p style="font-size:13px; font-weight:600; margin:16px 0 10px;">Tông nền</p>
           <div id="toneList" class="acc-grid" role="radiogroup" aria-label="Tông nền"></div>
           <div class="form-group" style="margin-top:14px;"><label for="uiFont">Cỡ chữ trang khách</label><select id="uiFont" class="input" onchange="saveShopUi({font:this.value},'Đã đổi cỡ chữ')"><option value="md">Vừa</option><option value="lg">Lớn</option></select></div>
         </div>
-        <div class="card">
           <div class="card" id="fxBox">
-          <div class="card-top"><strong style="font-size:14px; color:var(--primary);">Hiệu ứng dịp lễ trên trang khách</strong></div>
+          <div class="card-top"><strong style="font-size:14px; color:var(--primary);">Hiệu ứng dịp lễ</strong></div>
           <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">Giờ Việt Nam. Nếu trùng thời gian, dòng nằm trên được ưu tiên.</p>
           <div id="fxRows"></div>
           <div class="fx-actions">
@@ -1229,7 +1241,7 @@ html .tg-select-menu { scrollbar-width:thin; scrollbar-color:rgba(87,66,54,.28) 
         <!-- Cài đặt Kiểu 1: Ưu đãi đồng loạt toàn tiệm & Quy tắc chống xung đột -->
         <div class="card">
           <div class="card-top">
-            <strong style="font-size:14px; color:var(--primary);">Ưu đãi đồng loạt toàn tiệm (Tự động áp dụng)</strong>
+            <strong style="font-size:14px; color:var(--primary);">Ưu đãi toàn tiệm</strong>
             <span id="promoStatusBadge" class="badge badge-hidden">Đang tắt</span>
           </div>
           <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">
@@ -1276,7 +1288,7 @@ html .tg-select-menu { scrollbar-width:thin; scrollbar-color:rgba(87,66,54,.28) 
         <!-- Cài đặt Kiểu 2: Voucher mã riêng từng khách & Tự động sinh mã tri ân -->
         <div class="card">
           <div class="card-top">
-            <strong style="font-size:14px; color:var(--primary);">Voucher mã riêng khách hàng &amp; Mã tri ân tự động</strong>
+            <strong style="font-size:14px; color:var(--primary);">Voucher</strong>
             <button type="button" class="btn btn-primary btn-sm" onclick="openVoucherModal()">+ Tạo mã voucher mới</button>
           </div>
           <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">
@@ -1340,7 +1352,7 @@ html .tg-select-menu { scrollbar-width:thin; scrollbar-color:rgba(87,66,54,.28) 
         <!-- Cài đặt VietQR -->
         <div class="card">
           <div class="card-top">
-            <strong style="font-size:14px; color:var(--primary);">Tài khoản ngân hàng nhận VietQR động</strong>
+            <strong style="font-size:14px; color:var(--primary);">Ngân hàng VietQR</strong>
           </div>
           <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">
             Khi khách chọn chuyển khoản trước, web tự động tạo mã QR VietQR kèm sẵn số tiền và nội dung mã đơn <code>#DH...</code>.
@@ -1364,7 +1376,7 @@ html .tg-select-menu { scrollbar-width:thin; scrollbar-color:rgba(87,66,54,.28) 
 
         <!-- Cài đặt cộng đồng Zalo -->
         <div class="card">
-          <div class="card-top"><strong style="font-size:14px; color:var(--primary);">Nhóm Zalo cộng đồng của tiệm</strong></div>
+          <div class="card-top"><strong style="font-size:14px; color:var(--primary);">Nhóm Zalo</strong></div>
           <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">Thêm vào tin “Copy gửi bưu cục”.</p>
           <div class="grid-2" style="margin-bottom:10px;">
             <div class="form-group"><label for="zaloGroupLinkInput">Link mời tham gia nhóm Zalo</label><input type="url" id="zaloGroupLinkInput" class="input" placeholder="https://zalo.me/g/..." /></div>
@@ -1377,7 +1389,7 @@ html .tg-select-menu { scrollbar-width:thin; scrollbar-color:rgba(87,66,54,.28) 
         <!-- Cài đặt Telegram -->
         <div class="card">
           <div class="card-top">
-            <strong style="font-size:14px; color:var(--primary);">Thông báo đơn mới qua Telegram Bot</strong>
+            <strong style="font-size:14px; color:var(--primary);">Báo đơn Telegram</strong>
           </div>
           <div style="background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:9px 11px; font-size:13px; color:var(--muted); margin-bottom:10px; line-height:1.5;">
             <strong style="color:var(--primary);">Cách kết nối không lỗi <code>chat not found</code>:</strong><br/>
@@ -1413,7 +1425,7 @@ html .tg-select-menu { scrollbar-width:thin; scrollbar-color:rgba(87,66,54,.28) 
         <!-- Cài đặt Chính sách Phí ship & Freeship áp dụng cho khách -->
         <div class="card">
           <div class="card-top">
-            <strong style="font-size:14px; color:var(--primary);">Chính sách Phí ship &amp; Freeship áp dụng cho khách</strong>
+            <strong style="font-size:14px; color:var(--primary);">Phí ship khách</strong>
             <span id="freeshipStatusBadge" class="badge badge-ok">Đang bật Freeship</span>
           </div>
           <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">
@@ -1452,7 +1464,7 @@ html .tg-select-menu { scrollbar-width:thin; scrollbar-color:rgba(87,66,54,.28) 
         <!-- Cài đặt Chi phí ship thực tế của tiệm -->
         <div class="card">
           <div class="card-top">
-            <strong style="font-size:14px; color:var(--primary);">Phí vận chuyển thực tế tiệm trả</strong>
+            <strong style="font-size:14px; color:var(--primary);">Chi phí vận chuyển</strong>
           </div>
           <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">
             Dùng để tính phí vận chuyển tiệm trả cho đơn được Freeship (mặc định 15.000đ/đơn).
@@ -1466,7 +1478,7 @@ html .tg-select-menu { scrollbar-width:thin; scrollbar-color:rgba(87,66,54,.28) 
         <!-- Cài đặt Email -->
         <div class="card">
           <div class="card-top">
-            <strong style="font-size:14px; color:var(--primary);">Email nhận thông báo đơn hàng mới</strong>
+            <strong style="font-size:14px; color:var(--primary);">Email báo đơn</strong>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <input type="email" id="notifyEmailInput" aria-label="Email nhận thông báo đơn hàng" class="input" style="flex:1; min-width:210px;" placeholder="nhapemailcuaban@gmail.com" />
@@ -1478,7 +1490,7 @@ html .tg-select-menu { scrollbar-width:thin; scrollbar-color:rgba(87,66,54,.28) 
         <!-- Cài đặt Gemini AI -->
         <div class="card">
           <div class="card-top">
-            <strong style="font-size:14px; color:var(--primary);">Trợ lý tư vấn thông minh (Gemini AI)</strong>
+            <strong style="font-size:14px; color:var(--primary);">Trợ lý AI</strong>
             <span id="aiKeyStatusBadge" class="badge badge-info">Đang kiểm tra...</span>
           </div>
           <div class="form-group" style="margin-bottom:10px;">
@@ -3278,7 +3290,7 @@ html .tg-select-menu { scrollbar-width:thin; scrollbar-color:rgba(87,66,54,.28) 
     }
     function buildAccountBox() {
       const box = document.createElement("div"); box.id = "accountBox"; box.className = "card";
-      box.innerHTML = `<div class="card-top"><strong style="font-size:14px; color:var(--primary);">Tài khoản quản trị viên</strong></div>
+      box.innerHTML = `<div class="card-top"><strong style="font-size:14px; color:var(--primary);">Tài khoản</strong></div>
         <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">Quản trị viên xem được doanh thu và thống kê tháng, tạo và xử lý đơn; không xóa, không hủy đơn, không sửa giá, kho hay cài đặt.</p>
         <div id="accountList"></div>
         <form id="accountForm">
@@ -3799,7 +3811,7 @@ html .tg-select-menu { scrollbar-width:thin; scrollbar-color:rgba(87,66,54,.28) 
       }
 
       fxLoad(data.holidayEffects);
-      applyAccent(data.accentColor); drawAccents(data.accentColor); loadShopUi(data.shopUi);
+      applyAccent(data.accentColor); drawAccents(data.accentColor); loadShopUi(data.shopUi); fxTheme(data.holidayEffects || [], Number(data.serverNowMs || 0));
       const policySrc = data.shipConfig || data.shippingPolicy || data;
       const custShipFee = policySrc.customerShipFee !== undefined
         ? Math.max(0, Number(policySrc.customerShipFee))
@@ -11504,7 +11516,7 @@ function fxLoad(list){
 async function fxSave(){
   const list=[...document.querySelectorAll('#fxRows .fx-row')].map(fxRead);
   if(list.some(e=>e.on&&!(e.from&&e.to&&e.from<e.to)))return showToast('Dịp đang bật cần giờ bắt đầu và kết thúc hợp lệ');
-  try{const r=await callApi({action:'save_settings',holidayEffects:list});if(!r||r.ok===false)throw new Error(r?.error);showToast('Đã lưu hiệu ứng');}
+  try{const r=await callApi({action:'save_settings',holidayEffects:list});if(!r||r.ok===false)throw new Error(r?.error);fxTheme(list);showToast('Đã lưu hiệu ứng');}
   catch(err){showToast(err.message||'Chưa lưu được, thử lại nhé');}
 }
 </script>
@@ -11529,7 +11541,7 @@ function drawTones(cur){
   document.getElementById('toneList').replaceChildren(...Object.entries(TONES).map(([k,t])=>{
     const b=document.createElement('button');b.type='button';b.className='acc';b.setAttribute('role','radio');b.setAttribute('aria-checked',k===cur);
     b.innerHTML=`<i style="background:linear-gradient(135deg,${t[2]},${t[1]} 50%,${t[3]})"></i>${t[0]}`;
-    b.onclick=async()=>{applyTone(k);drawTones(k);if(!await saveShopUi({tone:k},'Đã đổi tông nền')){applyTone(cur);drawTones(cur);}};
+    b.onclick=async()=>{applyTone(k);fxTheme();drawTones(k);if(!await saveShopUi({tone:k},'Đã đổi tông nền')){applyTone(cur);fxTheme();drawTones(cur);}};
     return b;
   }));
 }
@@ -11547,9 +11559,9 @@ function drawAccents(cur){
     const b=document.createElement('button');b.type='button';b.className='acc';b.setAttribute('role','radio');b.setAttribute('aria-checked',k===cur);
     b.innerHTML=`<i style="background:${t[1]}"></i>${t[0]}`;
     b.onclick=async()=>{
-      applyAccent(k);drawAccents(k);
+      applyAccent(k);fxTheme();drawAccents(k);
       try{const r=await callApi({action:'save_settings',accentColor:k});if(!r||r.ok===false)throw new Error(r?.error);showToast('Đã đổi màu nhấn');}
-      catch(err){applyAccent(cur);drawAccents(cur);showToast(err.message||'Chưa lưu được màu, thử lại nhé');}
+      catch(err){applyAccent(cur);fxTheme();drawAccents(cur);showToast(err.message||'Chưa lưu được màu, thử lại nhé');}
     };
     return b;
   }));
@@ -11585,6 +11597,8 @@ function drawAccents(cur){
       card.classList.add('set-card');card.dataset.key=title;
       const ico=document.createElement('span');ico.className='set-ico';
       ico.innerHTML=P((ICONS.find(x=>x[0].test(title))||[0,'M12 9a3 3 0 100 6 3 3 0 000-6zM12 3v3M12 18v3M3 12h3M18 12h3'])[1]);
+      const extra=[...head.children].filter(n=>!n.matches('strong,h2,h3,h4'));
+      if(extra.length){const tools=document.createElement('div');tools.className='set-tools';tools.append(...extra);head.after(tools);}
       head.prepend(ico);head.tabIndex=0;head.setAttribute('role','button');
       const flip=e=>{if(e.target!==head&&e.target.closest('button,input,select,a,label'))return;e.preventDefault();set(card,!card.classList.contains('open'));};
       head.addEventListener('click',flip);
@@ -11597,5 +11611,31 @@ function drawAccents(cur){
   new MutationObserver(setup).observe(tab,{childList:true});
 })();
 </script>
+<style id="cai-dat-gon">
+#tabSettings .set-card>.card-top{min-height:34px;gap:10px}
+#tabSettings .set-card>.card-top>strong,#tabSettings .set-card>.card-top>h3{flex:1;min-width:0;margin:0;font-weight:400;line-height:1.35}
+#tabSettings .set-card.open>.card-top>strong,#tabSettings .set-card.open>.card-top>h3{font-weight:700}
+.set-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}
+.set-tools .btn{flex:1 1 160px}
+</style>
+<style id="mau-nhan-dong-bo">
+html body :is(.btn-primary,.btn-accent):hover:not(:disabled),html body .admin-nav-item.active:hover,html body .dt-card button.on{background:var(--son-d);color:#fff}
+html body .dt-card button.on{background:var(--son)}
+html body .dt-grid button.today{box-shadow:inset 0 0 0 1px var(--son)}
+html body .top-bar-fill,html body div.toast:not([data-kind="error"])::before{background:var(--son)}
+html :is(button,a,input,select,textarea,summary,[role="button"]):focus-visible{outline-color:var(--son)}
+html body :is(.input,.select,.textarea):focus{border-color:var(--son);box-shadow:0 0 0 3px rgba(var(--son-rgb),.14)}
+html body .tg-select.open .tg-select-trigger{border-color:var(--son)}
+html body :is(.topbar-icon-btn,.btn,.order-more-btn,.tg-select-trigger,.track-lookup-btn,.stats-collapse-toggle,.mini-pill-btn):not(.btn-primary,.btn-accent,.btn-danger,.btn-danger-confirm,.active):hover:not(:disabled){background:rgba(var(--son-rgb),.09);border-color:rgba(var(--son-rgb),.3)}
+html body :is(.order-card,.admin-action-item,.admin-reminder-item,.product-preorder-check):hover{border-color:rgba(var(--son-rgb),.35)}
+html body .admin-load-status.is-loading{border-color:rgba(var(--son-rgb),.3)}
+html body .scope-switch{background:rgba(var(--son-rgb),.08)}
+html body .admin-note-item.overdue{background:rgba(var(--son-rgb),.09)}
+html{--lift:0 4px 16px rgba(var(--son-rgb),.08)}
+html body :is(.modal-card,.admin-reminders-card,.modal-scroll,.tg-select-menu){scrollbar-color:rgba(var(--son-rgb),.3) transparent}
+html body :is(.modal-card,.admin-reminders-card)::-webkit-scrollbar-thumb{background:rgba(var(--son-rgb),.3)}
+html body :is(input,textarea){caret-color:var(--son)}
+::selection{background:rgba(var(--son-rgb),.22)}
+</style>
 </body>
 </html>
