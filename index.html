@@ -11187,9 +11187,37 @@
         <div class="form-group"><label>Sẵn bán (${escapeHtml(productUnitForLots())})</label><input data-ready type="number" min="0" step="1" class="input" value="${Math.max(0, Number(lot.readyStock || 0))}" oninput="updatePaperLotsPreview()" required></div>
         <div class="form-group"><label>Chờ gia keo (${escapeHtml(productUnitForLots())})</label><input data-unsized type="number" min="0" step="1" class="input" value="${Math.max(0, Number(lot.unsizedStock || 0))}" oninput="updatePaperLotsPreview()" required></div>
         <div class="form-group" style="grid-column:1/-1"><label>Ghi chú</label><input data-lot-notes class="input" maxlength="500" value="${escapeHtml(lot.notes || "")}" placeholder="Không bắt buộc"></div>
-        ${isNew ? `<button type="button" class="btn btn-soft btn-sm" style="grid-column:1/-1" onclick="this.closest('[data-lot-row]').remove();updatePaperLotsPreview()">Bỏ mẻ chưa lưu</button>` : ""}
+        <div class="form-group" style="grid-column:1/-1"><label>Ảnh mẻ (không bắt buộc)</label>
+        <input type="hidden" data-lot-image value="${escapeHtml(lot.imageUrl || "")}">
+        <img data-lot-preview src="${escapeHtml(lot.imageUrl || "")}" alt="Ảnh mẻ" ${lot.imageUrl ? "" : "hidden"} style="width:88px;height:88px;object-fit:cover;border-radius:12px">
+        <input type="file" accept="image/*" class="input" onchange="uploadLotImage(this)">
+        <button type="button" data-lot-unimage class="btn btn-soft btn-sm" ${lot.imageUrl ? "" : "hidden"} onclick="setLotImage(this,'')">Gỡ ảnh</button></div>
+      ${isNew ? `<button type="button" class="btn btn-soft btn-sm" style="grid-column:1/-1" onclick="this.closest('[data-lot-row]').remove();updatePaperLotsPreview()">Bỏ mẻ chưa lưu</button>` : ""}
       </div>`;
     }
+    function setLotImage(el, url) {
+      const row = el.closest("[data-lot-row]");
+      row.querySelector("[data-lot-image]").value = url;
+      const img = row.querySelector("[data-lot-preview]");
+      img.src = url; img.hidden = !url;
+      row.querySelector("[data-lot-unimage]").hidden = !url;
+    }
+    let lotImageUploads = 0;
+    async function uploadLotImage(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      if (!/^image\/(?!svg)/.test(file.type) || file.size > 8 * 1024 * 1024) { input.value = ""; showToast("Chọn tệp ảnh tối đa 8 MB (không dùng SVG)."); return; }
+      const btn = document.getElementById("savePaperLotsBtn");
+      lotImageUploads++; btn.disabled = true; input.disabled = true;
+      try {
+        const base64 = await new Promise((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(String(r.result).split(",")[1]); r.onerror = () => reject(new Error("Không đọc được tệp")); r.readAsDataURL(file); });
+        const res = await callApi({ action: "upload_image", imageType: "product", base64, mimeType: file.type, fileName: file.name });
+        if (!res.imageUrl) throw new Error(res.error || "Máy chủ không trả về ảnh");
+        setLotImage(input, res.imageUrl);
+      } catch (err) { showToast("Lỗi tải ảnh: " + err.message); }
+      finally { input.disabled = false; input.value = ""; if (!--lotImageUploads) btn.disabled = false; }
+    }
+
     function productUnitForLots() {
       const p = allProducts.find(item => String(item.id) === String(document.getElementById("paperLotsProdId")?.value || ""));
       return p?.baseUnit || "tờ";
@@ -11262,7 +11290,7 @@
         lotId:row.querySelector("[data-lot-id]").value.trim(), lotName:row.querySelector("[data-lot-name]").value.trim(),
         madeAt:row.querySelector("[data-lot-date]").value.trim(), readyStock:row.querySelector("[data-ready]").value.trim()===""?0:Number(row.querySelector("[data-ready]").value),
         unsizedStock:row.querySelector("[data-unsized]").value.trim()===""?0:Number(row.querySelector("[data-unsized]").value), notes:row.querySelector("[data-lot-notes]").value.trim(),
-        status:row.querySelector("[data-lot-status]").value
+        status:row.querySelector("[data-lot-status]").value, imageUrl:row.querySelector("[data-lot-image]").value
       }));
       if(!lots.length){showToast("Cần giữ ít nhất một mẻ trong danh sách.");return;}
       closePaperLotsModal();
