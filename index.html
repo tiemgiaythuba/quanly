@@ -11967,5 +11967,15 @@ function renderCustList() {
   }).join("") || "Không có khách phù hợp.";
 }
 </script>
+<style id="theme-kinh-chuan">
+  /* Một mặt kính duy nhất cho mọi menu và bảng chọn, giống menu ⋯ của trang khách */
+  .tg-select-menu, .order-more-menu, .admin-nav-menu, .cat-menu, .dt-card { background:rgba(255,252,247,.46) !important; -webkit-backdrop-filter:blur(7px) saturate(1.8) !important; backdrop-filter:blur(7px) saturate(1.8) !important; border:1px solid rgba(255,255,255,.9) !important; border-radius:14px !important; box-shadow:0 12px 32px rgba(43,36,32,.14) !important; }
+  .tg-select-menu, .order-more-menu, .cat-menu { padding:6px !important; }
+  .tg-select-menu { max-height:300px; }
+  .tg-select-trigger, .order-controls-wrap .tg-select-trigger { border-radius:999px !important; }
+  .tg-select-item, .order-more-item, .cat-menu button { flex-shrink:0; min-height:44px; padding:0 14px; border:0; border-radius:999px; font-size:14px; font-weight:400; color:#2B2420; }
+  .tg-select-item.selected { font-weight:600; color:#9A3822; }
+  .tg-select-item:hover:not(:disabled), .order-more-item:hover:not(:disabled), .cat-menu button:hover { background:rgba(181,72,47,.07); }
+</style>
 </body>
 </html>
