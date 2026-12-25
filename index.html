@@ -1791,6 +1791,39 @@
 <style id="theme-logo">
   .brand-logo, .topbar .brand img { background:transparent; border:0; border-radius:0; object-fit:contain; box-shadow:none; }
 </style>
+<style id="theme-dong-bo">
+  /* Menu xổ: luôn xổ xuống, cùng kiểu với menu của trang khách */
+  .tg-select-menu, .order-more-menu { top:calc(100% + 8px); bottom:auto; background:rgba(255,251,247,.97); border:var(--rim); border-radius:22px; padding:6px; box-shadow:0 12px 32px rgba(107,60,45,.18); scroll-margin-bottom:96px; }
+  .tg-select-item, .order-more-item { border-radius:999px; padding-left:14px; padding-right:14px; }
+  .tg-select-item:hover:not(:disabled), .order-more-item:hover:not(:disabled) { background:rgba(181,72,47,.07); color:var(--ink); }
+  .tg-select-item.selected, .tg-select-item[aria-selected="true"] { background:rgba(181,72,47,.11); color:var(--son-d); }
+  .order-more-btn:hover:not(:disabled) { border-color:transparent; }
+  /* Khối đang mở menu phải nằm trên khối kế tiếp */
+  :is(.card,.order-card,.voucher-item-card,.feedback-admin-card,.packing-panel):has(.tg-select.open, .order-more.open) { position:relative; z-index:30; }
+  /* Thông báo nổi: viên kính, biểu tượng theo loại (dùng chung trang khách và trang quản lý) */
+  div.toast { display:flex; align-items:center; gap:10px; width:max-content; max-width:min(440px,calc(100vw - 24px)); min-width:0; padding:9px 18px 9px 9px; border:1px solid #fff; border-radius:999px; background:rgba(255,251,247,.94); color:#2B2420; -webkit-backdrop-filter:blur(14px) saturate(1.8); backdrop-filter:blur(14px) saturate(1.8); box-shadow:0 0 0 1px rgba(120,90,70,.10),0 12px 32px rgba(107,60,45,.18); font-size:13px; font-weight:600; line-height:1.45; text-align:left; white-space:normal; overflow:visible; z-index:12000; }
+  div.toast::before { content:"i"; flex:none; display:grid; place-items:center; width:26px; height:26px; border-radius:50%; background:#574236; color:#fff; font-size:14px; font-weight:700; }
+  div.toast[data-kind="success"]::before { content:"✓"; background:#3F5E4A; }
+  div.toast[data-kind="warn"]::before { content:"!"; background:#A86A1F; }
+  div.toast[data-kind="error"]::before { content:"!"; background:#B5482F; }
+  div.toast[data-kind="error"] { background:rgba(253,237,232,.96); color:#7E2C1B; }
+  @media (max-width:768px) { div.toast { bottom:calc(env(safe-area-inset-bottom, 0px) + 92px); } }
+  /* Đang xử lý: chỉ còn vạch mảnh ở mép trên, không che nội dung (chữ vẫn có cho trình đọc màn hình) */
+  .api-activity { top:env(safe-area-inset-top, 0px); min-height:0; height:3px; padding:0; gap:0; font-size:0; background:transparent; box-shadow:none; transform:none; }
+  .api-activity::before { display:none; }
+  .api-activity-bar { top:0; height:3px; background:rgba(181,72,47,.14); }
+  .api-activity-bar::after { background:linear-gradient(90deg,rgba(181,72,47,0),#B5482F); border-radius:99px; }
+  @media (prefers-reduced-motion:reduce) { .api-activity-bar::after { width:100%; } }
+  /* Dải tải dữ liệu và hộp báo lỗi ghi chú: cùng mặt kính */
+  .admin-load-status, .admin-load-status.is-loading { background:rgba(255,255,255,.55); border:1px solid #fff; border-radius:18px; box-shadow:0 4px 16px rgba(107,60,45,.08); }
+  .admin-load-status.is-error { background:rgba(253,237,232,.9); }
+  .admin-note-error-card { border:var(--rim); border-radius:24px; background:rgba(255,251,247,.96); box-shadow:0 18px 52px rgba(107,60,45,.24); }
+  input[type="checkbox"], input[type="radio"] { accent-color:var(--son); }
+  /* Đầu trang: lướt xuống thì ẩn, lướt lên thì hiện (mọi cỡ màn hình) */
+  .topbar { transition:transform .25s ease; }
+  .topbar.is-away { transform:translateY(-105%); }
+  .topbar:focus-within { transform:none; }
+</style>
 </head>
 <body>
   <div class="api-activity" id="apiActivity" role="status" aria-live="polite" aria-hidden="true">Đang xử lý yêu cầu...<span class="api-activity-bar" aria-hidden="true"></span></div>
@@ -2310,10 +2343,17 @@
       <form onsubmit="saveVoucher(event)" style="display:flex; flex-direction:column; gap:10px;">
         <input type="hidden" id="vchId" />
         <div class="form-group">
+          <label for="vchType">Kiểu mã *</label>
+          <select id="vchType" class="select" onchange="onVoucherTypeChange()">
+            <option value="personal">Mã riêng từng khách (10 ký tự, 1 lượt)</option>
+            <option value="public">Mã dùng chung (tự đặt tên, nhiều lượt)</option>
+          </select>
+        </div>
+        <div class="form-group">
           <label for="vchCode">Mã voucher (chữ in hoa, không dấu cách) *</label>
           <div style="display:flex; gap:6px;">
             <input type="text" id="vchCode" class="input" style="text-transform:uppercase;" placeholder="VD: THUBA-10A8" required oninput="this.value=this.value.toUpperCase().replace(/\s+/g,'')" />
-            <button type="button" class="btn btn-soft btn-sm" style="white-space:nowrap;" onclick="generateRandomVoucherCode()">Tạo mã ngẫu nhiên</button>
+            <button type="button" id="vchRandomBtn" class="btn btn-soft btn-sm" style="white-space:nowrap;" onclick="generateRandomVoucherCode()">Tạo mã ngẫu nhiên</button>
           </div>
         </div>
         <div class="grid-2">
@@ -2322,14 +2362,14 @@
             <input type="text" id="vchCustomerName" class="input" placeholder="VD: Linh Nguyễn" />
           </div>
           <div class="form-group">
-            <label for="vchCustomerContact">Liên hệ (SĐT / IG / Threads)</label>
+            <label for="vchCustomerContact">Liên hệ (nhập SĐT thì mã riêng chỉ dùng cho số đó)</label>
             <input type="text" id="vchCustomerContact" class="input" placeholder="VD: 0905xxxxxx hoặc @linh" />
           </div>
         </div>
         <div class="grid-3">
           <div class="form-group">
             <label for="vchDiscountType">Loại giảm *</label>
-            <select id="vchDiscountType" class="select">
+            <select id="vchDiscountType" class="select" onchange="onVoucherTypeChange(false)">
               <option value="amount">Giảm tiền (VNĐ)</option>
               <option value="percent">Giảm phần trăm (%)</option>
             </select>
@@ -2342,6 +2382,10 @@
             <label for="vchMinOrder">Đơn tối thiểu (VNĐ)</label>
             <input type="number" id="vchMinOrder" min="0" step="10000" class="input" value="0" />
           </div>
+        </div>
+        <div class="form-group" id="vchMaxDiscountGroup">
+          <label for="vchMaxDiscount">Giảm tối đa (VNĐ, 0 = không giới hạn)</label>
+          <input type="number" id="vchMaxDiscount" min="0" step="1000" class="input" value="0" />
         </div>
         <div class="grid-3">
           <div class="form-group">
@@ -3927,17 +3971,26 @@
       if (event.target === event.currentTarget) resolveAdminConfirm(false);
     }
 
+    // Đoán loại thông báo từ nội dung để chọn biểu tượng.
+    function toastKind(text) {
+      if (/(^|\s)lỗi(\s|:|$)|thất bại|^không |^chưa (thể|lưu)/i.test(text)) return "error";
+      if (/^(đã |✓)|thành công/i.test(text)) return "success";
+      if (/^(vui lòng|hãy|bạn |chưa )/i.test(text)) return "warn";
+      return "info";
+    }
+
     function displayNextToast() {
       const el = document.getElementById("toast");
       if (!el || !toastQueue.length) { toastActive = false; return; }
       toastActive = true;
       el.textContent = toastQueue.shift();
+      el.dataset.kind = toastKind(el.textContent);
       el.classList.add("show");
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         el.classList.remove("show");
         toastTimer = setTimeout(() => { toastActive = false; displayNextToast(); }, 220);
-      }, 3000);
+      }, el.dataset.kind === "error" ? 5000 : 3000);
     }
 
     function fallbackCopyText(text, successMsg) {
@@ -5176,6 +5229,7 @@
         btnEl.setAttribute("aria-expanded", "true");
         const card = wrap.closest(".order-card");
         if (card) card.classList.add("menu-open");
+        wrap.querySelector(".order-more-menu")?.scrollIntoView({ block: "nearest" });
       }
     }
 
@@ -5256,13 +5310,8 @@
         ? boundaryEl.getBoundingClientRect()
         : { top: 64, bottom: window.innerHeight - 12, left: 10, right: window.innerWidth - 10 };
 
-      const spaceBelow = bounds.bottom - rect.bottom;
-      const spaceAbove = rect.top - bounds.top;
-      const menuHeight = Math.min(245, menu.scrollHeight || 190);
-
-      if (spaceBelow < menuHeight + 10 && spaceAbove > spaceBelow) {
-        wrap.classList.add("drop-up");
-      }
+      // Luôn xổ xuống; nếu sát đáy thì cuộn nhẹ để thấy trọn menu.
+      menu.scrollIntoView({ block: "nearest" });
 
       const menuWidth = Math.max(rect.width, menu.offsetWidth || 180);
       if (rect.left + menuWidth > bounds.right && rect.right - menuWidth >= bounds.left) {
@@ -7747,7 +7796,7 @@
             </div>
 
             <div class="card-actions">
-              ${isLotTracked ? `<button type="button" class="tool-chip with-ico ico-stock" onclick="openPaperLotsModal('${safeId}')">Tồn kho</button>` : `<span class="card-note">${p.visible ? "Đang hiện trên menu" : "Đang ẩn khỏi menu"}</span>`}
+              ${isLotTracked ? `<button type="button" class="tool-chip with-ico ico-stock" onclick="openPaperLotsModal('${safeId}')">Tồn kho mẻ</button>` : `<span class="card-note">${p.visible ? "Đang hiện trên menu" : "Đang ẩn khỏi menu"}</span>`}
               <span class="tool-gap"></span>
               <button type="button" class="tool-icon ico ${p.visible ? "ico-eye" : "ico-eyeoff"}" aria-label="${p.visible ? "Ẩn khỏi menu" : "Hiện trên menu"}" title="${p.visible ? "Ẩn khỏi menu" : "Hiện trên menu"}" onclick="toggleProdVis('${safeId}', ${!p.visible}, this)"></button>
               <button type="button" class="tool-icon ico ico-edit" aria-label="Sửa sản phẩm" title="Sửa sản phẩm" onclick="openProductModal('${safeId}')"></button>
@@ -9057,7 +9106,7 @@
         if (stFilter === "exhausted" && !(v.isExhausted || v.isExpired)) return false;
         if (stFilter === "inactive" && v.isActive) return false;
         if (q) {
-          if (!adminSearchMatches(q, [v, v.usedOrderIds, v.usedByOrders])) return false;
+          if (!adminSearchMatches(q, [v, v.usedByOrders])) return false;
         }
         return true;
       });
@@ -9112,7 +9161,7 @@
             <div style="font-size:12.5px; color:var(--text); display:flex; flex-direction:column; gap:2px;">
               <div>🎁 <strong>${escapeHtml(discountDesc)}</strong> • ${escapeHtml(minOrderDesc)}</div>
               <div>📊 Đã dùng: <strong>${v.usedCount}/${v.maxUses} lượt</strong> • Hạn dùng: <strong>${escapeHtml(expDesc)}</strong></div>
-              ${v.usedOrderIds ? `<div style="font-size:12px; color:var(--muted);">Đơn đã áp dụng: ${escapeHtml(v.usedOrderIds)}</div>` : ""}
+              ${v.usedByOrders ? `<div style="font-size:12px; color:var(--muted);">Đơn đã áp dụng: ${escapeHtml(v.usedByOrders)}</div>` : ""}
             </div>
 
             <div class="card-actions">
@@ -9153,26 +9202,47 @@
 
     function generateRandomVoucherCode() {
       const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      const isPublic = document.getElementById("vchType")?.value === "public";
       let suffix = "";
-      for (let i = 0; i < 4; i++) {
+      for (let i = 0; i < (isPublic ? 4 : 10); i++) {
         suffix += chars.charAt(Math.floor(Math.random() * chars.length));
       }
       const inp = document.getElementById("vchCode");
-      if (inp) inp.value = `THUBA-${suffix}`;
+      if (inp) inp.value = isPublic ? `THUBA${suffix}` : suffix;
+    }
+
+    let editingVoucherCode = "";
+
+    function onVoucherTypeChange(regenerate = true) {
+      const isPublic = document.getElementById("vchType").value === "public";
+      const lockCode = Boolean(editingVoucherCode) && !isPublic;
+      document.getElementById("vchType").disabled = Boolean(editingVoucherCode);
+      document.getElementById("vchCode").readOnly = lockCode;
+      document.getElementById("vchRandomBtn").disabled = lockCode;
+      const maxUses = document.getElementById("vchMaxUses");
+      maxUses.disabled = !isPublic;
+      if (!isPublic) maxUses.value = 1;
+      document.getElementById("vchMaxDiscountGroup").style.display =
+        document.getElementById("vchDiscountType").value === "percent" ? "" : "none";
+      if (regenerate && !editingVoucherCode) generateRandomVoucherCode();
     }
 
     function openVoucherModal(voucherIdOrCode = "") {
       const v = voucherIdOrCode
         ? allVouchers.find(item => String(item.voucherId || item.code) === String(voucherIdOrCode))
         : null;
+      if (voucherIdOrCode && !v) { showToast("Không tìm thấy mã cần sửa. Hãy tải lại dữ liệu."); return; }
+      editingVoucherCode = v ? String(v.code) : "";
 
       document.getElementById("voucherModalTitle").textContent = v ? `Chỉnh sửa mã: ${v.code}` : "Tạo mã voucher mới";
       document.getElementById("vchId").value = v ? (v.voucherId || "") : "";
+      document.getElementById("vchType").value = v && v.voucherType === "public" ? "public" : "personal";
       document.getElementById("vchCode").value = v ? (v.code || "") : "";
       document.getElementById("vchCustomerName").value = v ? (v.customerName || "") : "";
       document.getElementById("vchCustomerContact").value = v ? (v.customerContact || "") : "";
       document.getElementById("vchDiscountType").value = v ? (v.discountType || "amount") : "amount";
       document.getElementById("vchDiscountValue").value = v ? Number(v.discountValue || 0) : 15000;
+      document.getElementById("vchMaxDiscount").value = v ? Number(v.maxDiscount || 0) : 0;
       document.getElementById("vchMinOrder").value = v ? Number(v.minOrder || 0) : 0;
       document.getElementById("vchMaxUses").value = v ? Math.max(1, Number(v.maxUses || 1)) : 1;
 
@@ -9181,10 +9251,10 @@
       const isAct = v ? (v.active === true || String(v.active).toUpperCase() === "TRUE") : true;
       document.getElementById("vchActive").value = isAct ? "true" : "false";
 
-      if (!v) generateRandomVoucherCode();
-
       const modalEl = document.getElementById("voucherModal");
       initCustomSelects(modalEl);
+      modalEl.querySelectorAll("select.select").forEach(sel => sel._tgSyncUi && sel._tgSyncUi());
+      onVoucherTypeChange();
       modalEl.classList.add("open");
     }
 
@@ -9206,6 +9276,10 @@
       const voucherPayload = {
         voucherId: document.getElementById("vchId").value.trim(),
         code,
+        isEdit: Boolean(editingVoucherCode),
+        originalCode: editingVoucherCode,
+        voucherType: document.getElementById("vchType").value,
+        maxDiscount: Math.max(0, Number(document.getElementById("vchMaxDiscount").value || 0)),
         customerName: document.getElementById("vchCustomerName").value.trim(),
         customerContact: document.getElementById("vchCustomerContact").value.trim(),
         discountType: document.getElementById("vchDiscountType").value === "percent" ? "percent" : "amount",
@@ -9223,7 +9297,7 @@
         allVouchers = res.vouchers || [];
         closeVoucherModal();
         renderVouchers();
-        showToast(`Đã lưu mã voucher ${code}`);
+        showToast(`Đã lưu mã voucher ${res.code || code}`);
       } catch (err) {
         showToast("Lỗi lưu voucher: " + err.message);
       } finally {
@@ -9235,18 +9309,12 @@
     async function toggleVoucherActive(voucherIdOrCode, btn) {
       const v = allVouchers.find(item => String(item.voucherId || item.code) === String(voucherIdOrCode));
       if (!v || btn?.disabled) return;
-      const oldLabel = btn?.textContent || "Đổi trạng thái";
       const currentAct = v.active === true || String(v.active).toUpperCase() === "TRUE";
       v.active = !currentAct;
       renderVouchers();
       try {
-        const res = await callApi({
-          action: "save_voucher",
-          voucher: {
-            ...v,
-            active: !currentAct
-          }
-        });
+        // Chỉ đổi trạng thái đúng mã này, không gửi lại cả voucher.
+        const res = await callApi({ action: "toggle_voucher", code: v.code, active: !currentAct });
         allVouchers = res.vouchers || [];
         renderVouchers();
         showToast(!currentAct ? `Đã kích hoạt mã ${v.code}` : `Đã tạm khóa mã ${v.code}`);
@@ -9254,7 +9322,6 @@
         v.active = currentAct;
         renderVouchers();
         showToast("Lỗi cập nhật trạng thái mã: " + err.message);
-        if (btn) { btn.disabled = false; btn.removeAttribute("aria-busy"); btn.textContent = oldLabel; }
       }
     }
 
@@ -11378,16 +11445,16 @@
 })();
 </script>
 <script>
-// Điện thoại: lướt xuống thì ẩn thanh đầu trang, lướt lên thì hiện.
+// Lướt xuống thì ẩn thanh đầu trang, lướt lên thì hiện.
 (() => {
-  const head = document.querySelector(".topbar"), phone = matchMedia("(max-width:768px)");
+  const head = document.querySelector(".topbar");
   if (!head) return;
   let last = 0;
   addEventListener("scroll", () => {
     const y = Math.max(0, scrollY), dy = y - last;
     if (Math.abs(dy) < 8 && y > 10) return;
     last = y;
-    head.classList.toggle("is-away", phone.matches && dy > 0 && y > 80);
+    head.classList.toggle("is-away", dy > 0 && y > 80);
   }, { passive:true });
 })();
 </script>
