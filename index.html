@@ -1847,7 +1847,7 @@
   .order-lot-control.is-assigned, .product-preorder-check.done, .packing-check-row.checked, .packing-select-row:has(input:checked) { background:rgba(63,94,74,.11) !important; }
   .order-lot-control.is-waiting, .preorder-need-alert, .admin-note-sync-status { background:rgba(214,140,50,.13) !important; }
   .admin-note-item.overdue { background:rgba(181,72,47,.10) !important; }
-  .topbar-icon-btn, .tab-btn:not(.active), .order-action-grid .btn, .order-main-actions > .btn, .order-more-btn, .track-lookup-btn, .stats-collapse-toggle, .pill:not(.active), .mini-pill-btn { background:linear-gradient(rgba(255,253,250,.55),rgba(255,253,250,.55)) padding-box,var(--edge) border-box !important; border:1px solid transparent !important; box-shadow:var(--halo); border-radius:999px; }
+  .topbar-icon-btn, .tab-btn:not(.active):not(.admin-nav-item), .order-action-grid .btn, .order-main-actions > .btn, .order-more-btn, .track-lookup-btn, .stats-collapse-toggle, .pill:not(.active), .mini-pill-btn { background:linear-gradient(rgba(255,253,250,.55),rgba(255,253,250,.55)) padding-box,var(--edge) border-box !important; border:1px solid transparent !important; box-shadow:var(--halo); border-radius:999px; }
   .order-action-grid .btn.btn-danger { color:var(--son); }
   .order-payment-actions .btn, .mini-pill-btn.msg-btn { background:rgba(63,94,74,.11) !important; }
   .order-filter-select, .tg-select-trigger { background:rgba(255,255,255,.55); border-radius:999px; }
@@ -1855,6 +1855,10 @@
   [style*="background:#FFF4E5"] { background:rgba(214,140,50,.13) !important; border-color:#fff !important; }
   [style*="border-radius:10px"] { border-radius:14px !important; }
   #freeshipProgressBox [style*="height:100%"] { border-radius:999px; }
+  /* Menu nổi: chỉ biểu tượng, không vòng tròn, không màu nền */
+  .admin-nav-menu .admin-nav-item, .admin-nav-menu .admin-nav-item.active, .admin-nav-menu .admin-nav-item:hover { background:transparent !important; border-color:transparent !important; box-shadow:none !important; color:var(--muted); -webkit-backdrop-filter:none; backdrop-filter:none; }
+  .admin-nav-menu .admin-nav-item.active { color:var(--ink); }
+  .admin-nav-menu .admin-nav-item.active svg { stroke-width:2.4; }
 </style>
 </head>
 <body>
