@@ -994,6 +994,13 @@ body.auto-refreshing #apiActivity { display:none; }
 /* Thanh trạng thái nổi trên nội dung, ẩn đi không làm trang xê dịch */
 html #adminLoadStatus { position:fixed; top:calc(72px + env(safe-area-inset-top,0px)); left:12px; right:12px; max-width:640px; margin:0 auto; z-index:54; padding:10px 16px !important; }
 html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
+#voucherListBox > summary { display:flex; align-items:center; justify-content:space-between; width:100%; box-sizing:border-box; list-style:none; cursor:pointer; }
+#voucherListBox > summary::-webkit-details-marker { display:none; }
+#voucherListBox > summary svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; transition:transform .2s ease; }
+#voucherListBox[open] > summary { margin-bottom:10px; }
+#voucherListBox[open] > summary svg { transform:rotate(180deg); }
+.voucher-item-card .card-actions { flex-wrap:nowrap; }
+.voucher-item-card .card-actions .tool-icon { flex-shrink:0; }
 </style>
 
 
@@ -1377,6 +1384,8 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
           </div>
 
           <div style="border-top:1px dashed var(--border); padding-top:10px;">
+            <details id="voucherListBox">
+              <summary class="btn btn-soft"><span id="voucherListTitle">Danh sách voucher</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
             <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
               <div class="search-field"><input type="text" id="voucherSearchInput" aria-label="Tìm mã voucher" class="input" placeholder="Tìm mã voucher, tên khách, SĐT, mã đơn..." oninput="renderVouchers(); updateSearchClearButton(this)" /><button type="button" class="search-clear-btn" aria-label="Xóa tìm kiếm voucher" onclick="clearSearchInput('voucherSearchInput', renderVouchers)">×</button></div>
               <select id="voucherStatusFilter" aria-label="Lọc trạng thái voucher" class="select" style="width:175px;" onchange="renderVouchers()">
@@ -1387,6 +1396,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
               </select>
             </div>
             <div id="vouchersList"></div>
+            </details>
           </div>
         </div>
 
@@ -8781,6 +8791,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       const q = normalizeText(document.getElementById("voucherSearchInput")?.value || "");
       const stFilter = document.getElementById("voucherStatusFilter")?.value || "all";
       const now = Date.now();
+      document.getElementById("voucherListTitle").textContent = `Danh sách voucher (${allVouchers.length})`;
 
       const enriched = allVouchers.map(v => {
         const expMs = parseVnDateMs(v.expiresAt);
@@ -8857,7 +8868,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
             </div>
 
             <div class="card-actions">
-              <button type="button" class="tool-chip with-ico ico-send" onclick="copyVoucherGiftMessage('${safeId}')">Tin gửi khách</button>
+              <button type="button" class="tool-icon ico ico-send" aria-label="Tin gửi khách" title="Tin gửi khách" onclick="copyVoucherGiftMessage('${safeId}')"></button>
               <span class="tool-gap"></span>
               <button type="button" class="tool-icon ico ico-copy" aria-label="Copy mã" title="Copy mã" onclick="copyTextToClipboard('${safeCode}', 'Đã copy mã ${safeCode}')"></button>
               <button type="button" class="tool-icon ico ${v.isActive ? "ico-lock" : "ico-unlock"}" aria-label="${v.isActive ? "Khóa mã" : "Mở khóa mã"}" title="${v.isActive ? "Khóa mã" : "Mở khóa mã"}" onclick="toggleVoucherActive('${safeId}', this)"></button>
