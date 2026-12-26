@@ -982,6 +982,15 @@ html body :is(.modal-card,.admin-reminders-card,.modal-scroll,.tg-select-menu){s
 html body :is(.modal-card,.admin-reminders-card)::-webkit-scrollbar-thumb{background:rgba(var(--son-rgb),.3)}
 html body :is(input,textarea){caret-color:var(--son)}
 ::selection{background:rgba(var(--son-rgb),.22)}
+.topbar-actions { position:relative; }
+#accountMenu { position:absolute; top:calc(100% + 8px); right:0; z-index:90; min-width:220px; padding:6px; border-radius:18px; background:#FFFCF7; border:1px solid var(--border); box-shadow:0 12px 32px rgba(var(--son-rgb),.16); }
+#accountMenu[hidden], #accountWho[hidden] { display:none; }
+#accountWho { padding:10px 14px; margin-bottom:4px; border-bottom:1px solid var(--border); font-size:13px; color:var(--muted); }
+.account-item { display:flex; align-items:center; gap:10px; width:100%; min-height:44px; padding:0 14px; border:0; border-radius:999px; background:transparent; color:var(--text); font:inherit; font-size:14px; text-decoration:none; white-space:nowrap; cursor:pointer; }
+.account-item:hover { background:rgba(var(--son-rgb),.07); }
+.account-item:disabled { opacity:.5; }
+.account-item svg { width:18px; height:18px; flex-shrink:0; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+body.auto-refreshing #apiActivity { display:none; }
 </style>
 
 
@@ -1006,15 +1015,21 @@ html body :is(input,textarea){caret-color:var(--son)}
       <h1>Quản lý — Tiệm giấy Thứ Ba</h1>
     </div>
     <div class="topbar-actions">
-      <a href="index.html" target="_blank" class="topbar-icon-btn" title="Mở trang khách" aria-label="Mở trang khách">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16l1 13H3L4 7Z"></path><path d="M8 7a4 4 0 0 1 8 0"></path></svg>
+      <button type="button" id="accountBtn" class="topbar-icon-btn" title="Tài khoản" aria-label="Tài khoản" aria-expanded="false" aria-controls="accountMenu" onclick="toggleAccountMenu()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>
+      </button>
+      <div id="accountMenu" hidden>
+        <div id="accountWho" hidden></div>
+        <a href="index.html" target="_blank" class="account-item" title="Mở trang khách" aria-label="Mở trang khách">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16l1 13H3L4 7Z"></path><path d="M8 7a4 4 0 0 1 8 0"></path></svg><span>Xem trang khách</span>
       </a>
-      <button type="button" id="refreshBtn" class="topbar-icon-btn" title="Làm mới dữ liệu" aria-label="Làm mới dữ liệu" style="display:none;" onclick="loadAllData()">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.8-4L3 10"></path><path d="M3 5v5h5"></path><path d="M4 13a8 8 0 0 0 14.8 4L21 14"></path><path d="M21 19v-5h-5"></path></svg>
+        <button type="button" id="refreshBtn" class="account-item" title="Làm mới dữ liệu" aria-label="Làm mới dữ liệu" style="display:none;" onclick="loadAllData()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.8-4L3 10"></path><path d="M3 5v5h5"></path><path d="M4 13a8 8 0 0 0 14.8 4L21 14"></path><path d="M21 19v-5h-5"></path></svg><span>Làm mới dữ liệu</span>
       </button>
-      <button type="button" id="logoutBtn" class="topbar-icon-btn" title="Đăng xuất" aria-label="Đăng xuất" style="display:none;" onclick="handleLogout()">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5"></path><path d="M14 8l4 4-4 4"></path><path d="M18 12H8"></path></svg>
+        <button type="button" id="logoutBtn" class="account-item" title="Đăng xuất" aria-label="Đăng xuất" style="display:none;" onclick="handleLogout()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5"></path><path d="M14 8l4 4-4 4"></path><path d="M18 12H8"></path></svg><span>Đăng xuất</span>
       </button>
+      </div>
     </div>
   </header>
 
@@ -2915,8 +2930,8 @@ html body :is(input,textarea){caret-color:var(--son)}
     function setLoggedInUi(isLoggedIn) {
       document.getElementById("loginView").style.display = isLoggedIn ? "none" : "block";
       document.getElementById("dashboardView").style.display = isLoggedIn ? "block" : "none";
-      document.getElementById("refreshBtn").style.display = isLoggedIn ? "inline-block" : "none";
-      document.getElementById("logoutBtn").style.display = isLoggedIn ? "inline-block" : "none";
+      document.getElementById("refreshBtn").style.display = isLoggedIn ? "flex" : "none";
+      document.getElementById("logoutBtn").style.display = isLoggedIn ? "flex" : "none";
     }
 
     async function handleLogout() {
@@ -3300,16 +3315,21 @@ html body :is(input,textarea){caret-color:var(--son)}
       try { sessionStorage.setItem("admin_me", JSON.stringify(me)); } catch (e) {}
       document.body.classList.toggle("is-staff", me.role !== "owner");
       if (me.role !== "owner" && loadAdminTab() === "settings") switchTab("orders");
-      let chip = document.getElementById("adminMeChip");
-      if (!chip) {
-        chip = document.createElement("div"); chip.id = "adminMeChip";
-        chip.innerHTML = '<span></span><button type="button" class="btn btn-soft btn-sm" onclick="handleLogout()">Đổi người</button>';
-        document.getElementById("dashboardView").prepend(chip);
-      }
-      chip.firstChild.textContent = `Đang làm: ${me.name} · ${me.role === "owner" ? "Chủ tiệm" : "Quản trị viên"}`;
+      const who = document.getElementById("accountWho");
+      who.textContent = `${me.name} · ${me.role === "owner" ? "Chủ tiệm" : "Quản trị viên"}`;
+      who.hidden = false;
       const box = document.getElementById("accountBox");
       if (me.role === "owner" && !box) buildAccountBox();
     }
+    function toggleAccountMenu(open) {
+      const menu = document.getElementById("accountMenu");
+      menu.hidden = open === undefined ? !menu.hidden : !open;
+      document.getElementById("accountBtn").setAttribute("aria-expanded", String(!menu.hidden));
+    }
+    // Chọn xong một mục, bấm ra ngoài hoặc nhấn Esc thì đóng menu
+    document.addEventListener("click", e => { if (!e.target.closest("#accountBtn") && (!e.target.closest("#accountMenu") || e.target.closest(".account-item"))) toggleAccountMenu(false); }, true);
+    document.addEventListener("keydown", e => { if (e.key === "Escape") toggleAccountMenu(false); });
+
     function buildAccountBox() {
       const box = document.createElement("div"); box.id = "accountBox"; box.className = "card";
       box.innerHTML = `<div class="card-top"><strong style="font-size:14px; color:var(--primary);">Tài khoản</strong></div>
@@ -3654,23 +3674,47 @@ html body :is(input,textarea){caret-color:var(--son)}
       }
     }
 
+    // Tự cập nhật: khi quay lại trang (dữ liệu cũ hơn 30 giây) và mỗi 3 phút khi đang mở trang
+    const AUTO_EVERY_MS = 180000, AUTO_MIN_GAP_MS = 30000;
+    let lastLoadAt = Date.now(), lastTouchAt = 0;
+    ["pointerdown", "keydown", "input"].forEach(t => document.addEventListener(t, () => { lastTouchAt = Date.now(); }, true));
+    // Đang làm dở thì không tải, để không ghi đè nội dung đang nhập
+    function isAdminBusy() {
+      const el = document.activeElement;
+      return apiRequestsInFlight > 0 || loadAdminTab() === "settings" || Date.now() - lastTouchAt < 15000
+        || (el && el.matches("input, textarea, select, [contenteditable='true']"))
+        || !!document.querySelector(".modal-backdrop.open, .lightbox-backdrop.open, .tg-select.open, .order-more.open, #dtPicker, .admin-reminders-layer:not([hidden])");
+    }
+    async function autoRefresh(minGap) {
+      if (document.hidden || !navigator.onLine || document.getElementById("refreshBtn").style.display === "none") return;
+      if (Date.now() - lastLoadAt < minGap || isAdminBusy()) return;
+      document.body.classList.add("auto-refreshing");
+      try { await loadAllData("auto"); } finally { document.body.classList.remove("auto-refreshing"); }
+    }
+    document.addEventListener("visibilitychange", () => autoRefresh(AUTO_MIN_GAP_MS));
+    setInterval(() => autoRefresh(AUTO_EVERY_MS), 20000);
+
     async function loadAllData(silent = false) {
+      const auto = silent === "auto", startedAt = Date.now();
+      lastLoadAt = startedAt;
       const btn = document.getElementById("refreshBtn");
       if (btn) {
         btn.disabled = true;
         btn.classList.add("is-loading");
         btn.setAttribute("aria-busy", "true");
       }
-      setAdminLoadStatus("Đang tải dữ liệu mới nhất…");
+      if (!auto) setAdminLoadStatus("Đang tải dữ liệu mới nhất…");
       try {
         const data = await callApi({ action: "get_all", deferHeavyData: true });
         if (!isValidAdminCorePayload(data)) throw new Error("Máy chủ trả về dữ liệu quản trị thiếu hoặc sai định dạng.");
+        // Bạn vừa thao tác trong lúc đang tải thì bỏ lượt này, đợi lượt sau
+        if (auto && (lastTouchAt > startedAt || loadAdminTab() === "settings")) { lastLoadAt = 0; return; }
         saveAdminDataCache(data);
         setLoggedInUi(true);
         let hasDeferredData = false;
         try {
           hasDeferredData = applyAllData(data);
-          if (silent) showPendingNewLotLoginNotice(data.orders);
+          if (silent === true) showPendingNewLotLoginNotice(data.orders);
         } catch (renderErr) {
           throw new Error("Đã nhận dữ liệu nhưng lỗi dựng giao diện: " + renderErr.message);
         }
@@ -3687,7 +3731,7 @@ html body :is(input,textarea){caret-color:var(--son)}
           setLoggedInUi(false);
           setAdminLoadStatus("");
           showToast("Phiên không khôi phục được. Vui lòng đăng nhập lại.");
-        } else {
+        } else if (!auto) {
           setAdminLoadStatus("Không tải được dữ liệu mới nhất: " + err.message, "error", true);
           if (!silent) showToast("Lỗi tải dữ liệu: " + err.message);
         }
@@ -11479,7 +11523,6 @@ function renderCustList() {
   body.is-staff [onclick*="openEditOrderModal("], body.is-staff [onclick*="deleteOrderWithConfirm("], body.is-staff [onclick*="deleteProductWithConfirm("], body.is-staff [onclick*="deleteVoucherWithConfirm("], body.is-staff [onclick*="deleteFaqWithConfirm("], body.is-staff [onclick*="deleteChatSessionConfirm("], body.is-staff [onclick*="clearAllChatsConfirm("], body.is-staff [onclick*="deleteFeedback("], body.is-staff [onclick*="deleteAdminNote("], body.is-staff [onclick*="openProductModal("], body.is-staff [onclick*="toggleProdVis("], body.is-staff [onclick*="openPaperLotsModal("], body.is-staff [onclick*="openConvertUnsizedFromInventory("], body.is-staff [onclick*="openVoucherModal("], body.is-staff [onclick*="toggleVoucherActive("], body.is-staff [onclick*="openConsignmentLedger("], body.is-staff [onclick*="openFaqModal("], body.is-staff [onclick*="openFaqModalWithQuestion("], body.is-staff [onclick*="editFeedback("], body.is-staff [onclick*="toggleFeedbackStatus("], body.is-staff [onclick*="toggleOrderPayment("], body.is-staff [onclick*="addCustomItemToQuickOrder("], body.is-staff [onclick*="addQuickOrderEnvelopePair("], body.is-staff [onclick*="addQuickOrderLetterKit("], body.is-staff [onclick*="toggleQuickOrderShipManual("],
   body.is-staff #navSettings, body.is-staff #tabSettings, body.is-staff #qoDiscountType, body.is-staff #qoDiscountValue,
   body.is-staff [onclick*="changeOrderPaymentMethod("], body.is-staff [id^="shopShipInp_"], body.is-staff #feedbackForm, body.is-staff #qoCustomName, body.is-staff #qoCustomPrice, body.is-staff #qoCustomQty, body.is-staff #qoUnusedBundle { display:none !important; }
-  #adminMeChip { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; font-size:13px; }
   .account-hint { font-size:13px; color:var(--muted); }
   .account-row, .fx-row { font-size:13px; }
   .fx-row { padding-bottom:10px; margin-bottom:10px; border-bottom:1px solid var(--border); }
