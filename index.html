@@ -950,7 +950,7 @@ html .modal-backdrop > .modal-card { position:relative; isolation:isolate; displ
 html :is(.admin-reminders-card,.admin-note-error-card) { background:rgba(255,252,247,.46) !important; -webkit-backdrop-filter:blur(7px) saturate(1.8) !important; backdrop-filter:blur(7px) saturate(1.8) !important; }
 html .admin-notes-panel { background:transparent !important; }
 html .admin-notes-panel::before { background:rgba(255,252,247,.46) !important; -webkit-backdrop-filter:blur(7px) saturate(1.8) !important; backdrop-filter:blur(7px) saturate(1.8) !important; }
-html :is(.tg-select-menu,.order-more-menu,.cat-menu,.admin-nav-menu,.admin-floating-search) { background:rgba(255,252,247,.46) !important; -webkit-backdrop-filter:blur(7px) saturate(1.8) !important; backdrop-filter:blur(7px) saturate(1.8) !important; border:var(--rim) !important; border-radius:18px !important; padding:6px !important; box-shadow:0 12px 32px rgba(107,60,45,.16) !important; }
+html :is(.tg-select-menu,.order-more-menu,.cat-menu,.admin-nav-menu,.admin-floating-search,#accountMenu,#adminLoadStatus) { background:rgba(255,252,247,.46) !important; -webkit-backdrop-filter:blur(7px) saturate(1.8) !important; backdrop-filter:blur(7px) saturate(1.8) !important; border:var(--rim) !important; border-radius:18px !important; padding:6px !important; box-shadow:0 12px 32px rgba(107,60,45,.16) !important; }
 html :is(.tg-select-item,.order-more-item,.cat-menu button) { min-height:44px; padding:0 14px; border:0; border-radius:999px; font-size:14px; font-weight:400; color:#2B2420; }
 html :is(.tg-select-item,.order-more-item,.cat-menu button):not(:disabled):hover { background:rgba(var(--son-rgb),.07); }
 html :is(.tg-select-item.selected,.tg-select-item[aria-selected="true"]) { background:rgba(var(--son-rgb),.11); color:var(--son-d); font-weight:600; }
@@ -983,7 +983,7 @@ html body :is(.modal-card,.admin-reminders-card)::-webkit-scrollbar-thumb{backgr
 html body :is(input,textarea){caret-color:var(--son)}
 ::selection{background:rgba(var(--son-rgb),.22)}
 .topbar-actions { position:relative; }
-#accountMenu { position:absolute; top:calc(100% + 8px); right:0; z-index:90; min-width:220px; padding:6px; border-radius:18px; background:#FFFCF7; border:1px solid var(--border); box-shadow:0 12px 32px rgba(var(--son-rgb),.16); }
+#accountMenu { position:fixed; z-index:55; min-width:220px; }
 #accountMenu[hidden], #accountWho[hidden] { display:none; }
 #accountWho { padding:10px 14px; margin-bottom:4px; border-bottom:1px solid var(--border); font-size:13px; color:var(--muted); }
 .account-item { display:flex; align-items:center; gap:10px; width:100%; min-height:44px; padding:0 14px; border:0; border-radius:999px; background:transparent; color:var(--text); font:inherit; font-size:14px; text-decoration:none; white-space:nowrap; cursor:pointer; }
@@ -991,6 +991,9 @@ html body :is(input,textarea){caret-color:var(--son)}
 .account-item:disabled { opacity:.5; }
 .account-item svg { width:18px; height:18px; flex-shrink:0; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 body.auto-refreshing #apiActivity { display:none; }
+/* Thanh trạng thái nổi trên nội dung, ẩn đi không làm trang xê dịch */
+html #adminLoadStatus { position:fixed; top:calc(72px + env(safe-area-inset-top,0px)); left:12px; right:12px; max-width:640px; margin:0 auto; z-index:54; padding:10px 16px !important; }
+html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
 </style>
 
 
@@ -1018,6 +1021,8 @@ body.auto-refreshing #apiActivity { display:none; }
       <button type="button" id="accountBtn" class="topbar-icon-btn" title="Tài khoản" aria-label="Tài khoản" aria-expanded="false" aria-controls="accountMenu" onclick="toggleAccountMenu()">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>
       </button>
+    </div>
+  </header>
       <div id="accountMenu" hidden>
         <div id="accountWho" hidden></div>
         <a href="index.html" target="_blank" class="account-item" title="Mở trang khách" aria-label="Mở trang khách">
@@ -1030,8 +1035,7 @@ body.auto-refreshing #apiActivity { display:none; }
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5"></path><path d="M14 8l4 4-4 4"></path><path d="M18 12H8"></path></svg><span>Đăng xuất</span>
       </button>
       </div>
-    </div>
-  </header>
+  <div id="adminLoadStatus" class="admin-load-status is-loading" role="status" aria-live="polite" hidden></div>
 
   <main class="container">
     <!-- Màn hình đăng nhập -->
@@ -1049,7 +1053,7 @@ body.auto-refreshing #apiActivity { display:none; }
 
     <!-- Màn hình chính sau khi đăng nhập -->
     <div id="dashboardView" style="display:none;">
-      <div id="adminLoadStatus" class="admin-load-status is-loading" role="status" aria-live="polite" hidden></div>
+      
       <nav class="admin-nav-dock" id="adminNavDock" aria-label="Điều hướng quản trị">
         <div class="admin-nav-menu" id="adminNavMenu" aria-hidden="true">
           <button type="button" class="tab-btn admin-nav-item active" id="navOrders" onclick="switchTab('orders')" aria-label="Đơn hàng" title="Đơn hàng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
@@ -3324,6 +3328,11 @@ body.auto-refreshing #apiActivity { display:none; }
     function toggleAccountMenu(open) {
       const menu = document.getElementById("accountMenu");
       menu.hidden = open === undefined ? !menu.hidden : !open;
+      if (!menu.hidden) {
+        const r = document.getElementById("accountBtn").getBoundingClientRect();
+        menu.style.top = `${r.bottom + 8}px`;
+        menu.style.right = `${document.documentElement.clientWidth - r.right}px`;
+      }
       document.getElementById("accountBtn").setAttribute("aria-expanded", String(!menu.hidden));
     }
     // Chọn xong một mục, bấm ra ngoài hoặc nhấn Esc thì đóng menu
