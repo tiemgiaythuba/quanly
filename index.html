@@ -960,6 +960,28 @@ html .tg-select.open .tg-select-trigger { border-color:var(--primary); }
 .modal-scroll { flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:18px; scrollbar-width:thin; scrollbar-color:rgba(87,66,54,.28) transparent; }
 html :is(#tabOrders,#tabPackaging,#tabProducts,#tabFaqs,#tabChats,#tabFeedback,#tabSettings) { animation:none !important; }
 html .tg-select-menu { scrollbar-width:thin; scrollbar-color:rgba(87,66,54,.28) transparent; }
+#tabSettings .set-card>.card-top{min-height:34px;gap:10px}
+#tabSettings .set-card>.card-top>strong,#tabSettings .set-card>.card-top>h3{flex:1;min-width:0;margin:0;font-weight:400;line-height:1.35}
+#tabSettings .set-card.open>.card-top>strong,#tabSettings .set-card.open>.card-top>h3{font-weight:700}
+.set-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}
+.set-tools .btn{flex:1 1 160px}
+html body :is(.btn-primary,.btn-accent):hover:not(:disabled),html body .admin-nav-item.active:hover,html body .dt-card button.on{background:var(--son-d);color:#fff}
+html body .dt-card button.on{background:var(--son)}
+html body .dt-grid button.today{box-shadow:inset 0 0 0 1px var(--son)}
+html body .top-bar-fill,html body div.toast:not([data-kind="error"])::before{background:var(--son)}
+html :is(button,a,input,select,textarea,summary,[role="button"]):focus-visible{outline-color:var(--son)}
+html body :is(.input,.select,.textarea):focus{border-color:var(--son);box-shadow:0 0 0 3px rgba(var(--son-rgb),.14)}
+html body .tg-select.open .tg-select-trigger{border-color:var(--son)}
+html body :is(.topbar-icon-btn,.btn,.order-more-btn,.tg-select-trigger,.track-lookup-btn,.stats-collapse-toggle,.mini-pill-btn):not(.btn-primary,.btn-accent,.btn-danger,.btn-danger-confirm,.active):hover:not(:disabled){background:rgba(var(--son-rgb),.09);border-color:rgba(var(--son-rgb),.3)}
+html body :is(.order-card,.admin-action-item,.admin-reminder-item,.product-preorder-check):hover{border-color:rgba(var(--son-rgb),.35)}
+html body .admin-load-status.is-loading{border-color:rgba(var(--son-rgb),.3)}
+html body .scope-switch{background:rgba(var(--son-rgb),.08)}
+html body .admin-note-item.overdue{background:rgba(var(--son-rgb),.09)}
+html{--lift:0 4px 16px rgba(var(--son-rgb),.08)}
+html body :is(.modal-card,.admin-reminders-card,.modal-scroll,.tg-select-menu){scrollbar-color:rgba(var(--son-rgb),.3) transparent}
+html body :is(.modal-card,.admin-reminders-card)::-webkit-scrollbar-thumb{background:rgba(var(--son-rgb),.3)}
+html body :is(input,textarea){caret-color:var(--son)}
+::selection{background:rgba(var(--son-rgb),.22)}
 </style>
 
 
@@ -1226,7 +1248,7 @@ html .tg-select-menu { scrollbar-width:thin; scrollbar-color:rgba(87,66,54,.28) 
           <div id="accentList" role="radiogroup" aria-label="Màu nhấn"></div>
           <p style="font-size:13px; font-weight:600; margin:16px 0 10px;">Tông nền</p>
           <div id="toneList" class="acc-grid" role="radiogroup" aria-label="Tông nền"></div>
-          <div class="form-group" style="margin-top:14px;"><label for="uiFont">Cỡ chữ trang khách</label><select id="uiFont" class="input" onchange="saveShopUi({font:this.value},'Đã đổi cỡ chữ')"><option value="md">Vừa</option><option value="lg">Lớn</option></select></div>
+          <div class="form-group" style="margin-top:14px;"><label for="uiFont">Cỡ chữ trang khách</label><select id="uiFont" class="select" onchange="saveShopUi({font:this.value},'Đã đổi cỡ chữ')"><option value="md">Vừa</option><option value="lg">Lớn</option></select></div>
         </div>
           <div class="card" id="fxBox">
           <div class="card-top"><strong style="font-size:14px; color:var(--primary);">Hiệu ứng dịp lễ</strong></div>
@@ -3308,11 +3330,17 @@ html .tg-select-menu { scrollbar-width:thin; scrollbar-color:rgba(87,66,54,.28) 
           const row = document.createElement("div"); row.className = "account-row";
           const label = document.createElement("span");
           label.textContent = `${a.name} (${a.user})${a.active ? "" : " · đang khóa"}`;
-          const button = (text, run) => { const b = document.createElement("button"); b.type = "button"; b.className = "btn btn-soft btn-sm"; b.textContent = text; b.onclick = run; return b; };
+          const icons = {
+            key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M16 7l3 3"/>',
+            lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+            unlock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/>',
+            trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>'
+          };
+          const button = (icon, text, run) => { const b = document.createElement("button"); b.type = "button"; b.className = "btn btn-soft btn-sm account-btn"; b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${icons[icon]}</svg>`; b.title = text; b.setAttribute("aria-label", `${text} ${a.user}`); b.onclick = run; return b; };
           row.append(label,
-            button("Đổi mật khẩu", () => { form.elements.namedItem("name").value = a.name; form.user.value = a.user; form.password.focus(); }),
-            button(a.active ? "Khóa" : "Mở khóa", () => send({ action: "save_account", account: { user: a.user, active: !a.active } })),
-            button("Xóa", async () => { if (await showAdminConfirm(`Xóa tài khoản ${a.user}? Lịch sử thao tác vẫn được giữ.`, { title: "Xóa tài khoản", confirmText: "Xóa", cancelText: "Giữ lại" })) send({ action: "delete_account", user: a.user }); }));
+            button("key", "Đổi mật khẩu", () => { form.elements.namedItem("name").value = a.name; form.user.value = a.user; form.password.focus(); }),
+            button(a.active ? "lock" : "unlock", a.active ? "Khóa" : "Mở khóa", () => send({ action: "save_account", account: { user: a.user, active: !a.active } })),
+            button("trash", "Xóa", async () => { if (await showAdminConfirm(`Xóa tài khoản ${a.user}? Lịch sử thao tác vẫn được giữ.`, { title: "Xóa tài khoản", confirmText: "Xóa", cancelText: "Giữ lại" })) send({ action: "delete_account", user: a.user }); }));
           return row;
         }));
         if (!accounts.length) list.textContent = "Chưa có quản trị viên nào.";
@@ -11460,6 +11488,10 @@ function renderCustList() {
   .account-row { display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:8px 0; border-bottom:1px solid var(--border); }
   .account-row span { flex:1; min-width:140px; }
   #accountForm { margin-top:10px; }
+#accountList .account-row{flex-wrap:nowrap}
+#accountList .account-row span{flex:1;min-width:0;overflow-wrap:anywhere}
+#accountList .account-btn{flex:0 0 40px;width:40px;height:40px;min-height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+#accountList .account-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <script>
   (function () {
@@ -11611,31 +11643,5 @@ function drawAccents(cur){
   new MutationObserver(setup).observe(tab,{childList:true});
 })();
 </script>
-<style id="cai-dat-gon">
-#tabSettings .set-card>.card-top{min-height:34px;gap:10px}
-#tabSettings .set-card>.card-top>strong,#tabSettings .set-card>.card-top>h3{flex:1;min-width:0;margin:0;font-weight:400;line-height:1.35}
-#tabSettings .set-card.open>.card-top>strong,#tabSettings .set-card.open>.card-top>h3{font-weight:700}
-.set-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}
-.set-tools .btn{flex:1 1 160px}
-</style>
-<style id="mau-nhan-dong-bo">
-html body :is(.btn-primary,.btn-accent):hover:not(:disabled),html body .admin-nav-item.active:hover,html body .dt-card button.on{background:var(--son-d);color:#fff}
-html body .dt-card button.on{background:var(--son)}
-html body .dt-grid button.today{box-shadow:inset 0 0 0 1px var(--son)}
-html body .top-bar-fill,html body div.toast:not([data-kind="error"])::before{background:var(--son)}
-html :is(button,a,input,select,textarea,summary,[role="button"]):focus-visible{outline-color:var(--son)}
-html body :is(.input,.select,.textarea):focus{border-color:var(--son);box-shadow:0 0 0 3px rgba(var(--son-rgb),.14)}
-html body .tg-select.open .tg-select-trigger{border-color:var(--son)}
-html body :is(.topbar-icon-btn,.btn,.order-more-btn,.tg-select-trigger,.track-lookup-btn,.stats-collapse-toggle,.mini-pill-btn):not(.btn-primary,.btn-accent,.btn-danger,.btn-danger-confirm,.active):hover:not(:disabled){background:rgba(var(--son-rgb),.09);border-color:rgba(var(--son-rgb),.3)}
-html body :is(.order-card,.admin-action-item,.admin-reminder-item,.product-preorder-check):hover{border-color:rgba(var(--son-rgb),.35)}
-html body .admin-load-status.is-loading{border-color:rgba(var(--son-rgb),.3)}
-html body .scope-switch{background:rgba(var(--son-rgb),.08)}
-html body .admin-note-item.overdue{background:rgba(var(--son-rgb),.09)}
-html{--lift:0 4px 16px rgba(var(--son-rgb),.08)}
-html body :is(.modal-card,.admin-reminders-card,.modal-scroll,.tg-select-menu){scrollbar-color:rgba(var(--son-rgb),.3) transparent}
-html body :is(.modal-card,.admin-reminders-card)::-webkit-scrollbar-thumb{background:rgba(var(--son-rgb),.3)}
-html body :is(input,textarea){caret-color:var(--son)}
-::selection{background:rgba(var(--son-rgb),.22)}
-</style>
 </body>
 </html>
