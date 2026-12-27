@@ -2745,7 +2745,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
         return top.length ? `${label}, bán chạy nhất (không tính đơn hủy):\n${top.map(([n, c], i) => `${i + 1}. ${n}: ${c}`).join("\n")}` : `${label}: chưa có sản phẩm nào được bán.`;
       }
       const revenue = orders.filter(o => !isConsignmentOrder(o) && String(o.status || "") === "Hoàn thành" && inRange(getOrderRevenueRecordedAt(o)))
-        .reduce((sum, o) => sum + Math.max(0, Number(o.subtotal || 0) - Number(o.discountAmount || 0)), 0);
+        .reduce((sum, o) => sum + getOrderGross(o), 0);
       return `${label}: ${created.length} đơn tạo (${created.length - valid.length} đơn hủy); doanh thu bán trực tiếp đã hoàn thành ${fmtVND(revenue)}.${valid.length ? `\n${valid.slice(0, 8).map(adminAssistantOrderSummary).join("\n")}` : ""}${valid.length > 8 ? `\n… và ${valid.length - 8} đơn khác.` : ""}`;
     }
 
@@ -5430,7 +5430,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       const completedThisMonth = (Array.isArray(orders) ? orders : []).filter(o =>
         !isConsignmentOrder(o) && String(o.status || "") === "Hoàn thành" && extractOrderMonth(getOrderRevenueRecordedAt(o), o.orderId) === monthKey
       );
-      const directRevenue = completedThisMonth.reduce((sum, o) => sum + Math.max(0, Number(o.subtotal || 0) - Number(o.discountAmount || 0)), 0);
+      const directRevenue = completedThisMonth.reduce((sum, o) => sum + getOrderGross(o), 0);
       const monthDueEntries = allConsignmentEntries.filter(entry => entry.kind === "due" && getLedgerMonthKey(entry.date) === monthKey);
       const monthReceivedEntries = allConsignmentEntries.filter(entry => entry.kind === "received" && getLedgerMonthKey(entry.date) === monthKey);
       const totalDue = allConsignmentEntries.filter(entry => entry.kind === "due").reduce((sum, entry) => sum + Number(entry.amount || 0), 0);
@@ -5438,6 +5438,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       return {
         totalOrders: matching.length, activeOrders: activeOrders.length, canceledOrders,
         completedOrders: completedThisMonth.length, directRevenue,
+        netReceived: directRevenue - completedThisMonth.reduce((sum, o) => sum + getOrderCourierShip(o), 0),
         consignmentDue: monthDueEntries.reduce((sum, entry) => sum + Number(entry.amount || 0), 0),
         consignmentReceived: monthReceivedEntries.reduce((sum, entry) => sum + Number(entry.amount || 0), 0),
         consignmentReceivable: totalDue - totalReceived
@@ -5451,7 +5452,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       const statsEl = document.getElementById("monthlySummaryStats");
       if (monthEl) monthEl.textContent = formatMonthLabel(monthKey);
       if (statsEl) statsEl.innerHTML = `
-        <div class="month-summary-item"><span class="month-summary-label">Đơn</span><strong class="month-summary-value">${stats.activeOrders}</strong></div><div class="month-summary-item"><span class="month-summary-label">Doanh thu</span><strong class="month-summary-value">${fmtVND(stats.directRevenue)}</strong></div><div class="month-summary-item"><span class="month-summary-label">Ký gửi đã bán</span><strong class="month-summary-value">${fmtVND(stats.consignmentDue)}</strong></div><div class="month-summary-item"><span class="month-summary-label">Đơn hủy</span><strong class="month-summary-value">${stats.canceledOrders}</strong></div>`;
+        <div class="month-summary-item"><span class="month-summary-label">Đơn</span><strong class="month-summary-value">${stats.activeOrders}</strong></div><div class="month-summary-item"><span class="month-summary-label">Doanh thu</span><strong class="month-summary-value">${fmtVND(stats.directRevenue)}</strong></div><div class="month-summary-item"><span class="month-summary-label">Thực nhận</span><strong class="month-summary-value">${fmtVND(stats.netReceived)}</strong></div><div class="month-summary-item"><span class="month-summary-label">Ký gửi đã bán</span><strong class="month-summary-value">${fmtVND(stats.consignmentDue)}</strong></div><div class="month-summary-item"><span class="month-summary-label">Đơn hủy</span><strong class="month-summary-value">${stats.canceledOrders}</strong></div>`;
     }
 
     function renderOrderStats() {
@@ -5463,10 +5464,10 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       const matchesSearch = order => !searchQ || adminSearchMatches(searchQ, [order, getRelatedProductsForOrder(order)]);
       const completedOrders = allOrders.filter(o => !isConsignmentOrder(o) && String(o.status || "") === "Hoàn thành" &&
         (!monthFilter || extractOrderMonth(getOrderRevenueRecordedAt(o), o.orderId) === monthFilter) && matchesSearch(o));
-      const netGoodsRev = completedOrders.reduce((s, o) => s + Math.max(0, Number(o.subtotal || 0) - Number(o.discountAmount || 0)), 0);
+      const netGoodsRev = completedOrders.reduce((s, o) => s + getOrderGross(o), 0);
       const taxRev = allOrders.filter(o => !isConsignmentOrder(o) && String(o.status || "") === "Hoàn thành" &&
         (!monthFilter || extractOrderMonth(getOrderTaxDate(o), o.orderId) === monthFilter) && matchesSearch(o))
-        .reduce((s, o) => s + getConsignmentGoodsValue(o), 0);
+        .reduce((s, o) => s + getOrderGross(o), 0);
       const relevantLedger = allConsignmentEntries.filter(entry => {
         const order = allOrders.find(item => String(item.orderId) === String(entry.orderId));
         return Boolean(order) && matchesSearch(order);
@@ -5491,6 +5492,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       document.getElementById("orderStats").innerHTML = `
         <div class="stat-box"><div class="stat-label">Chờ xác nhận</div><div class="stat-val">${pendingCount}</div><div class="stat-sub">/ ${validOrders.length} đơn</div></div>
         <div class="stat-box"><div class="stat-label">Doanh thu</div><div class="stat-val">${fmtVND(netGoodsRev)}</div><div class="stat-sub">Tính thuế (ngày hoàn thành): ${fmtVND(taxRev)}</div></div>
+        <div class="stat-box"><div class="stat-label">Thực nhận</div><div class="stat-val">${fmtVND(netGoodsRev - completedOrders.reduce((sum, o) => sum + getOrderCourierShip(o), 0))}</div><div class="stat-sub">Doanh thu − ship tiệm trả hãng</div></div>
         <div class="stat-box"><div class="stat-label">Ship tiệm bù</div><div class="stat-val">${fmtVND(shopSubsidizedShip)}</div><div class="stat-sub">Hãng ${fmtVND(totalCourierShip)} · ${freeshipCount} freeship</div></div>
         <div class="stat-box consign-stat">
           <table><caption>Ký gửi</caption><tr><th></th><th>${escapeHtml(formatMonthLabel(cMonth))}</th><th>Tất cả</th></tr>
@@ -9394,6 +9396,11 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       return formatOrderCreatedAt(order?.createdAt, order?.orderId);
     }
 
+    // Doanh thu = số tiền cuối cùng của đơn (đã trừ giảm giá, gồm ship khách trả).
+    function getOrderGross(order) {
+      return Math.max(0, Number(order?.total || 0));
+    }
+
     // Sổ thuế: ghi nhận theo ngày HOÀN THÀNH đơn.
     function getOrderTaxDate(order) {
       const log = (Array.isArray(allAuditLogs) ? allAuditLogs : []).find(l =>
@@ -9424,7 +9431,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
 
       const headers = [
         "STT", "Ngày ghi nhận", "Loại ghi nhận", "Mã đơn hàng", "Khách hàng / điểm ký gửi",
-        "Kênh bán", "Diễn giải", "Doanh thu ghi nhận (VNĐ)", "Phí ship khách trả (VNĐ)",
+        "Kênh bán", "Diễn giải", "Doanh thu ghi nhận (VNĐ)", "Trong đó: ship khách trả (VNĐ)",
         "Tổng giá trị ghi nhận (VNĐ)", "Hình thức / nguồn", "Trạng thái", "Ngày tạo đơn"
       ];
       const escCsv = (val, isText = false) => {
@@ -9438,12 +9445,12 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       directOrders.forEach(order => {
         const subtotal = Math.max(0, Number(order.subtotal || 0));
         const discount = Math.max(0, Number(order.discountAmount || 0));
-        const revenue = Math.max(0, subtotal - discount);
+        const revenue = getOrderGross(order);
         const ship = Math.max(0, Number(order.shipFee || 0));
         totalRevenue += revenue; totalShip += ship; rowNumber++;
         csvRows.push([
           rowNumber, getOrderTaxDate(order), "Bán trực tiếp", order.orderId, order.customerName,
-          order.platform || "Website", order.itemsSummary, revenue, ship, Number(order.total || 0),
+          order.platform || "Website", order.itemsSummary, revenue, ship, revenue,
           order.paymentMethod || "COD", order.status, getOrderRevenueRecordedAt(order)
         ]);
       });
@@ -9461,7 +9468,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       });
       csvRows.sort((a, b) => parseVnDateMs(a[1]) - parseVnDateMs(b[1]));
       const rows = csvRows.map(row => row.map((value, col) => escCsv(value, [1,2,3,4,5,6,10,11].includes(col))).join(","));
-      rows.push(["", "", "", "", "", "", "TỔNG CỘNG", totalRevenue, totalShip, totalRevenue + totalShip, "", ""].map((value, col) => escCsv(value, [6].includes(col))).join(","));
+      rows.push(["", "", "", "", "", "", "TỔNG CỘNG", totalRevenue, totalShip, totalRevenue, "", ""].map((value, col) => escCsv(value, [6].includes(col))).join(","));
       if (consignRows.length) {
         rows.push("", escCsv("KÝ GỬI (không cộng vào tổng doanh thu ở trên)"));
         consignRows.forEach(row => rows.push(row.map((value, col) => escCsv(value, [1,2,3,4,5,6,10,11].includes(col))).join(",")));
