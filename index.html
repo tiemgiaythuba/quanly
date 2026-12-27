@@ -5464,6 +5464,9 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       const completedOrders = allOrders.filter(o => !isConsignmentOrder(o) && String(o.status || "") === "Hoàn thành" &&
         (!monthFilter || extractOrderMonth(getOrderRevenueRecordedAt(o), o.orderId) === monthFilter) && matchesSearch(o));
       const netGoodsRev = completedOrders.reduce((s, o) => s + Math.max(0, Number(o.subtotal || 0) - Number(o.discountAmount || 0)), 0);
+      const taxRev = allOrders.filter(o => !isConsignmentOrder(o) && String(o.status || "") === "Hoàn thành" &&
+        (!monthFilter || extractOrderMonth(getOrderTaxDate(o), o.orderId) === monthFilter) && matchesSearch(o))
+        .reduce((s, o) => s + getConsignmentGoodsValue(o), 0);
       const relevantLedger = allConsignmentEntries.filter(entry => {
         const order = allOrders.find(item => String(item.orderId) === String(entry.orderId));
         return Boolean(order) && matchesSearch(order);
@@ -5487,7 +5490,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       const cRows = [["Tiền hàng", "goods"], ["Đã bán", "due"], ["Đã nhận", "received"]];
       document.getElementById("orderStats").innerHTML = `
         <div class="stat-box"><div class="stat-label">Chờ xác nhận</div><div class="stat-val">${pendingCount}</div><div class="stat-sub">/ ${validOrders.length} đơn</div></div>
-        <div class="stat-box"><div class="stat-label">Doanh thu</div><div class="stat-val">${fmtVND(netGoodsRev)}</div></div>
+        <div class="stat-box"><div class="stat-label">Doanh thu</div><div class="stat-val">${fmtVND(netGoodsRev)}</div><div class="stat-sub">Tính thuế (ngày hoàn thành): ${fmtVND(taxRev)}</div></div>
         <div class="stat-box"><div class="stat-label">Ship tiệm bù</div><div class="stat-val">${fmtVND(shopSubsidizedShip)}</div><div class="stat-sub">Hãng ${fmtVND(totalCourierShip)} · ${freeshipCount} freeship</div></div>
         <div class="stat-box consign-stat">
           <table><caption>Ký gửi</caption><tr><th></th><th>${escapeHtml(formatMonthLabel(cMonth))}</th><th>Tất cả</th></tr>
@@ -9386,13 +9389,18 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
     // =========================================================================
 
     // 1. Xuất sổ doanh thu (.csv chuẩn Excel UTF-8 BOM)
+    // Doanh thu tính vào ngày TẠO đơn (chỉ cộng khi đơn đã Hoàn thành).
     function getOrderRevenueRecordedAt(order) {
-      const orderId = String(order?.orderId || "");
-      const completionLog = (Array.isArray(allAuditLogs) ? allAuditLogs : []).find(log =>
-        String(log.entityType || "") === "order" && String(log.entityId || "") === orderId &&
-        String(log.action || "") === "update_order_status" && String(log.details || "").includes("to=Hoàn thành")
+      return formatOrderCreatedAt(order?.createdAt, order?.orderId);
+    }
+
+    // Sổ thuế: ghi nhận theo ngày HOÀN THÀNH đơn.
+    function getOrderTaxDate(order) {
+      const log = (Array.isArray(allAuditLogs) ? allAuditLogs : []).find(l =>
+        String(l.entityType || "") === "order" && String(l.entityId || "") === String(order?.orderId || "") &&
+        String(l.action || "") === "update_order_status" && String(l.details || "").includes("to=Hoàn thành")
       );
-      return String(order?.completedAt || completionLog?.createdAt || order?.createdAt || "");
+      return String(order?.completedAt || log?.createdAt || getOrderRevenueRecordedAt(order));
     }
 
     function exportTaxRevenueCsv() {
@@ -9401,7 +9409,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       const searchQ = document.getElementById("orderSearchInput")?.value || "";
       const directOrders = (Array.isArray(allOrders) ? allOrders : []).filter(order =>
         !isConsignmentOrder(order) && String(order.status || "") === "Hoàn thành" &&
-        (!monthFilter || extractOrderMonth(getOrderRevenueRecordedAt(order), order.orderId) === monthFilter) &&
+        (!monthFilter || extractOrderMonth(getOrderTaxDate(order), order.orderId) === monthFilter) &&
         (!searchQ || adminSearchMatches(searchQ, [order, getRelatedProductsForOrder(order)]))
       );
       const consignmentDueEntries = allConsignmentEntries.filter(entry => {
@@ -9417,7 +9425,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       const headers = [
         "STT", "Ngày ghi nhận", "Loại ghi nhận", "Mã đơn hàng", "Khách hàng / điểm ký gửi",
         "Kênh bán", "Diễn giải", "Doanh thu ghi nhận (VNĐ)", "Phí ship khách trả (VNĐ)",
-        "Tổng giá trị ghi nhận (VNĐ)", "Hình thức / nguồn", "Trạng thái"
+        "Tổng giá trị ghi nhận (VNĐ)", "Hình thức / nguồn", "Trạng thái", "Ngày tạo đơn"
       ];
       const escCsv = (val, isText = false) => {
         let text = String(val ?? "");
@@ -9434,9 +9442,9 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
         const ship = Math.max(0, Number(order.shipFee || 0));
         totalRevenue += revenue; totalShip += ship; rowNumber++;
         csvRows.push([
-          rowNumber, getOrderRevenueRecordedAt(order), "Bán trực tiếp", order.orderId, order.customerName,
+          rowNumber, getOrderTaxDate(order), "Bán trực tiếp", order.orderId, order.customerName,
           order.platform || "Website", order.itemsSummary, revenue, ship, Number(order.total || 0),
-          order.paymentMethod || "COD", order.status
+          order.paymentMethod || "COD", order.status, getOrderRevenueRecordedAt(order)
         ]);
       });
       consignmentDueEntries.forEach(entry => {
@@ -9451,7 +9459,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
           "Phải thu ký gửi", receivable
         ]);
       });
-      csvRows.sort((a, b) => String(a[1]).localeCompare(String(b[1])));
+      csvRows.sort((a, b) => parseVnDateMs(a[1]) - parseVnDateMs(b[1]));
       const rows = csvRows.map(row => row.map((value, col) => escCsv(value, [1,2,3,4,5,6,10,11].includes(col))).join(","));
       rows.push(["", "", "", "", "", "", "TỔNG CỘNG", totalRevenue, totalShip, totalRevenue + totalShip, "", ""].map((value, col) => escCsv(value, [6].includes(col))).join(","));
       if (consignRows.length) {
