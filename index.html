@@ -2187,7 +2187,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       <form onsubmit="submitStock(event)" style="display:flex; flex-direction:column; gap:10px;">
         <input type="hidden" id="stockProdId" />
         <div id="stockCurrent" class="paste-helper"></div>
-        <select id="stockMode" class="input" aria-label="Cách cập nhật" onchange="updateStockPreview()">
+        <select id="stockMode" class="select" style="width:100%;" aria-label="Cách cập nhật" onchange="updateStockPreview()">
           <option value="add">Nhập thêm</option>
           <option value="subtract">Xuất bớt</option>
           <option value="set">Đặt lại số tồn (kiểm kho)</option>
@@ -5524,7 +5524,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       document.getElementById("orderStats").innerHTML = `
         <div class="stat-box"><div class="stat-label">Chờ xác nhận</div><div class="stat-val">${pendingCount}</div><div class="stat-sub">/ ${validOrders.length} đơn</div></div>
         <div class="stat-box"><div class="stat-label">Doanh thu</div><div class="stat-val">${fmtVND(netGoodsRev)}</div><div class="stat-sub">Thuế: ${fmtVND(taxRev)}</div></div>
-        <div class="stat-box"><div class="stat-label">Thực nhận</div><div class="stat-val">${fmtVND(netGoodsRev - completedOrders.reduce((sum, o) => sum + getOrderCourierShip(o), 0))}</div><div class="stat-sub">Đã trừ phí ship</div></div>
+        <div class="stat-box"><div class="stat-label">Thực nhận</div><div class="stat-val">${fmtVND(netGoodsRev - completedOrders.reduce((sum, o) => sum + getOrderCourierShip(o), 0))}</div><div class="stat-sub">Đã trừ vận chuyển</div></div>
         <div class="stat-box"><div class="stat-label">Ship tiệm trả</div><div class="stat-val">${fmtVND(shopSubsidizedShip)}</div><div class="stat-sub">Tổng ${fmtVND(totalCourierShip)} · ${freeshipCount} freeship</div></div>
         <div class="stat-box consign-stat">
           <table><caption>Ký gửi</caption><tr><th></th><th>${escapeHtml(formatMonthLabel(cMonth))}</th><th>Tất cả</th></tr>
@@ -10873,6 +10873,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       document.getElementById("stockMode").value = "add";
       document.getElementById("stockQty").value = "";
       updateStockPreview();
+      initCustomSelects(document.getElementById("stockModal"));
       document.getElementById("stockModal").classList.add("open");
     }
     function closeStockModal() { document.getElementById("stockModal").classList.remove("open"); }
