@@ -1696,7 +1696,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
           </div>
         </div>
         <div id="paperStockManagedNote" class="paste-helper" style="display:none;">
-          <strong>Tồn giấy được quản lý tại một nơi</strong>
+          <strong>Tồn kho được quản lý tại một nơi</strong>
           <div id="paperStockManagedSummary" style="margin-top:3px;"></div>
           <div id="paperStockManagedHint" style="margin-top:3px;">Nhập số lượng ở “Tồn kho” sau khi tạo.</div>
         </div>
@@ -2175,6 +2175,27 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
         <button type="button" id="adminQrCopyBtn" class="btn btn-primary" onclick="copyActiveQrImage()">Copy ảnh QR</button>
         <button type="button" id="adminQrSaveBtn" class="btn btn-soft" onclick="saveActiveQrImage()">Lưu ảnh PNG</button>
       </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="stockModal" onclick="if(event.target===this) closeStockModal()">
+    <div class="modal-card" style="max-width:420px;">
+      <div class="modal-header">
+        <strong id="stockTitle" style="font-family:'Lora',serif; font-size:16px; color:var(--primary);">Tồn kho</strong>
+        <button type="button" class="btn btn-soft btn-sm" onclick="closeStockModal()">Đóng</button>
+      </div>
+      <form onsubmit="submitStock(event)" style="display:flex; flex-direction:column; gap:10px;">
+        <input type="hidden" id="stockProdId" />
+        <div id="stockCurrent" class="paste-helper"></div>
+        <select id="stockMode" class="input" aria-label="Cách cập nhật" onchange="updateStockPreview()">
+          <option value="add">Nhập thêm</option>
+          <option value="subtract">Xuất bớt</option>
+          <option value="set">Đặt lại số tồn (kiểm kho)</option>
+        </select>
+        <input type="number" id="stockQty" class="input" min="0" step="1" required placeholder="Số lượng" aria-label="Số lượng" oninput="updateStockPreview()" />
+        <div id="stockPreview" class="paste-helper" aria-live="polite"></div>
+        <button type="submit" class="btn btn-primary" id="saveStockBtn">Lưu tồn kho</button>
+      </form>
     </div>
   </div>
 
@@ -5503,8 +5524,8 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       document.getElementById("orderStats").innerHTML = `
         <div class="stat-box"><div class="stat-label">Chờ xác nhận</div><div class="stat-val">${pendingCount}</div><div class="stat-sub">/ ${validOrders.length} đơn</div></div>
         <div class="stat-box"><div class="stat-label">Doanh thu</div><div class="stat-val">${fmtVND(netGoodsRev)}</div><div class="stat-sub">Thuế: ${fmtVND(taxRev)}</div></div>
-        <div class="stat-box"><div class="stat-label">Thực nhận</div><div class="stat-val">${fmtVND(netGoodsRev - completedOrders.reduce((sum, o) => sum + getOrderCourierShip(o), 0))}</div><div class="stat-sub">Đã trừ ship hãng</div></div>
-        <div class="stat-box"><div class="stat-label">Ship tiệm bù</div><div class="stat-val">${fmtVND(shopSubsidizedShip)}</div><div class="stat-sub">Hãng ${fmtVND(totalCourierShip)} · ${freeshipCount} freeship</div></div>
+        <div class="stat-box"><div class="stat-label">Thực nhận</div><div class="stat-val">${fmtVND(netGoodsRev - completedOrders.reduce((sum, o) => sum + getOrderCourierShip(o), 0))}</div><div class="stat-sub">Đã trừ phí ship</div></div>
+        <div class="stat-box"><div class="stat-label">Ship tiệm trả</div><div class="stat-val">${fmtVND(shopSubsidizedShip)}</div><div class="stat-sub">Tổng ${fmtVND(totalCourierShip)} · ${freeshipCount} freeship</div></div>
         <div class="stat-box consign-stat">
           <table><caption>Ký gửi</caption><tr><th></th><th>${escapeHtml(formatMonthLabel(cMonth))}</th><th>Tất cả</th></tr>
           ${cRows.map(([label, key]) => `<tr><th>${label}</th><td>${fmtVND(m[key])}</td><td>${fmtVND(all[key])}</td></tr>`).join("")}
@@ -7470,7 +7491,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
         const packsAvail = hasPack ? (!isLotTracked ? Math.floor(Math.max(0, Number(p.stock) || 0) / p.packSize) : p.lotsV2Active === true
           ? Math.max(0, ...(p.lots || []).filter(lot => lot.status !== "closed").map(lot => Math.floor(Number(lot.availableReady || 0) / p.packSize)))
           : Math.floor(Math.max(oldReadyFree, newReadyFree) / p.packSize)) : 0;
-        const actionCount = isLotTracked ? 4 : 3;
+        const actionCount = 4;
 
         const unitLabel = escapeHtml(p.baseUnit);
         const dynamicLotRows = (p.lots || []).map(lot => `<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--border);font-size:13px;"><span>${escapeHtml(lot.lotName || "Mẻ")}${lot.status === "closed" ? " · đã đóng" : ""}</span><strong>${formatPackingNumber(lot.availableReady ?? lot.readyStock ?? 0)} sẵn · ${formatPackingNumber(lot.availableUnsized ?? lot.unsizedStock ?? 0)} chờ keo</strong></div>`).join("");
@@ -7514,7 +7535,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
             </div>
 
             <div class="card-actions">
-              ${isLotTracked ? `<button type="button" class="tool-chip with-ico ico-stock" onclick="openPaperLotsModal('${safeId}')">Tồn kho</button>` : `<span class="card-note">${p.visible ? "Đang hiện trên menu" : "Đang ẩn khỏi menu"}</span>`}
+              ${isLotTracked ? `<button type="button" class="tool-chip with-ico ico-stock" onclick="openPaperLotsModal('${safeId}')">Tồn kho</button>` : `<button type="button" class="tool-chip with-ico ico-stock" onclick="openStockModal('${safeId}')">Tồn kho</button>`}
               <span class="tool-gap"></span>
               <button type="button" class="tool-icon ico ${p.visible ? "ico-eye" : "ico-eyeoff"}" aria-label="${p.visible ? "Ẩn khỏi menu" : "Hiện trên menu"}" title="${p.visible ? "Ẩn khỏi menu" : "Hiện trên menu"}" onclick="toggleProdVis('${safeId}', ${!p.visible}, this)"></button>
               <button type="button" class="tool-icon ico ico-edit" aria-label="Sửa sản phẩm" title="Sửa sản phẩm" onclick="openProductModal('${safeId}')"></button>
@@ -7557,14 +7578,20 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       const unsizedInput = document.getElementById("prodUnsizedStock");
       const managedNote = document.getElementById("paperStockManagedNote");
       const showUnsizedInput = isLotTracked && !isExistingPaper;
-      if (stockGroup) stockGroup.style.display = isExistingPaper ? "none" : "flex";
+      if (stockGroup) stockGroup.style.display = productId ? "none" : "flex";
       if (stockInput) {
-        stockInput.required = !isExistingPaper;
-        stockInput.disabled = isExistingPaper;
+        stockInput.required = !productId;
+        stockInput.disabled = Boolean(productId);
       }
       if (unsizedGroup) unsizedGroup.style.display = showUnsizedInput ? "flex" : "none";
       if (unsizedInput) unsizedInput.disabled = !showUnsizedInput;
-      if (managedNote) managedNote.style.display = isLotTracked ? "block" : "none";
+      if (managedNote) managedNote.style.display = isLotTracked || productId ? "block" : "none";
+      if (!isLotTracked && currentProduct) {
+        const summary = document.getElementById("paperStockManagedSummary");
+        const hint = document.getElementById("paperStockManagedHint");
+        if (summary) summary.textContent = `Hiện có ${Number(currentProduct.stock || 0)} ${currentProduct.baseUnit || ""}`;
+        if (hint) hint.textContent = "Cập nhật số tồn bằng nút “Tồn kho” trên thẻ sản phẩm.";
+      }
       const stockLabel = document.getElementById("lblStock");
       if (stockLabel) stockLabel.textContent = isLotTracked ? "Tồn ban đầu sẵn bán *" : "Tồn kho *";
       if (isLotTracked) {
@@ -10836,6 +10863,44 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       const day = new Intl.DateTimeFormat("vi-VN", {day:"2-digit",month:"2-digit",year:"numeric"}).format(new Date());
       list.insertAdjacentHTML("beforeend", paperLotRowHtml({ lotName: `${product?.name || "Mẻ giấy"} · ${day}`, madeAt: new Date(Date.now() + 7 * 3600000).toISOString().slice(0,10), readyStock: 0, unsizedStock: 0, status: "active" }, true));
       updatePaperLotsPreview();
+    }
+
+    function openStockModal(prodId) {
+      const p = allProducts.find(item => String(item.id) === String(prodId)); if (!p) return;
+      document.getElementById("stockProdId").value = p.id;
+      document.getElementById("stockTitle").textContent = `Tồn kho: ${p.name}`;
+      document.getElementById("stockCurrent").textContent = `Đang còn: ${formatPackingNumber(p.stock)} ${p.baseUnit || ""}`;
+      document.getElementById("stockMode").value = "add";
+      document.getElementById("stockQty").value = "";
+      updateStockPreview();
+      document.getElementById("stockModal").classList.add("open");
+    }
+    function closeStockModal() { document.getElementById("stockModal").classList.remove("open"); }
+    function updateStockPreview() {
+      const p = allProducts.find(item => String(item.id) === String(document.getElementById("stockProdId").value)); if (!p) return;
+      const raw = document.getElementById("stockQty").value, mode = document.getElementById("stockMode").value;
+      const now = Number(p.stock || 0), qty = Number(raw || 0);
+      const next = raw === "" ? now : mode === "set" ? qty : now + (mode === "add" ? qty : -qty);
+      document.getElementById("stockPreview").textContent = `Sau khi lưu: ${formatPackingNumber(next)} ${p.baseUnit || ""}`;
+    }
+    async function submitStock(e) {
+      e.preventDefault();
+      const btn = document.getElementById("saveStockBtn"), productId = document.getElementById("stockProdId").value;
+      const p = allProducts.find(item => String(item.id) === String(productId));
+      if (!p || btn.disabled) return;
+      btn.disabled = true;
+      try {
+        const res = await callApi({ action: "adjust_stock", productId, mode: document.getElementById("stockMode").value, qty: Number(document.getElementById("stockQty").value), baseStock: Number(p.stock || 0) });
+        if (!Array.isArray(res.products)) throw new Error("Máy chủ chưa hỗ trợ. Hãy cập nhật code.gs và triển khai lại.");
+        allProducts = res.products;
+        closeStockModal();
+        renderProducts();
+        showToast("Đã cập nhật tồn kho");
+      } catch (err) {
+        showToast("Lỗi cập nhật tồn: " + err.message);
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     function openPaperLotsModal(prodId) {
