@@ -1731,7 +1731,8 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
           </div>
           <div class="form-group">
             <label for="prodVisible">Hiển thị trên menu khách</label>
-            <select id="prodVisible" class="select">
+            <label style="display:flex;gap:6px;align-items:center;font-size:13px;margin-bottom:6px;"><input type="checkbox" id="prodKitPaper" /> Cho chọn làm giấy trong gói viết thư (giấy A5)</label>
+          <select id="prodVisible" class="select">
               <option value="true">Đang hiện trên trang khách</option>
               <option value="false">Tạm ẩn khỏi menu</option>
             </select>
@@ -5524,8 +5525,8 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       document.getElementById("orderStats").innerHTML = `
         <div class="stat-box"><div class="stat-label">Chờ xác nhận</div><div class="stat-val">${pendingCount}</div><div class="stat-sub">/ ${validOrders.length} đơn</div></div>
         <div class="stat-box"><div class="stat-label">Doanh thu</div><div class="stat-val">${fmtVND(netGoodsRev)}</div><div class="stat-sub">Thuế: ${fmtVND(taxRev)}</div></div>
-        <div class="stat-box"><div class="stat-label">Thực nhận</div><div class="stat-val">${fmtVND(netGoodsRev - completedOrders.reduce((sum, o) => sum + getOrderCourierShip(o), 0))}</div><div class="stat-sub">Đã trừ vận chuyển</div></div>
-        <div class="stat-box"><div class="stat-label">Ship tiệm trả</div><div class="stat-val">${fmtVND(shopSubsidizedShip)}</div><div class="stat-sub">Tổng ${fmtVND(totalCourierShip)} · ${freeshipCount} freeship</div></div>
+        <div class="stat-box"><div class="stat-label">Thực nhận</div><div class="stat-val">${fmtVND(netGoodsRev - completedOrders.reduce((sum, o) => sum + getOrderCourierShip(o), 0))}</div><div class="stat-sub">Đã trừ ship hãng</div></div>
+        <div class="stat-box"><div class="stat-label">Ship tiệm bù</div><div class="stat-val">${fmtVND(shopSubsidizedShip)}</div><div class="stat-sub">Hãng ${fmtVND(totalCourierShip)} · ${freeshipCount} freeship</div></div>
         <div class="stat-box consign-stat">
           <table><caption>Ký gửi</caption><tr><th></th><th>${escapeHtml(formatMonthLabel(cMonth))}</th><th>Tất cả</th></tr>
           ${cRows.map(([label, key]) => `<tr><th>${label}</th><td>${fmtVND(m[key])}</td><td>${fmtVND(all[key])}</td></tr>`).join("")}
@@ -6612,6 +6613,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
         const units = qty * (parent.bundleSourceMode === "pack" ? Math.max(1, Number(source.packSize || 1)) : 1);
         comps.push(line(source.id, `${source.name} (kèm bao thư đã chọn)`, source.category || "", source.baseUnit || "gói", units));
       }
+      (parent.paperParts || []).forEach(part => comps.push(line(part.id, `${part.name} (trong ${parent.name})`, "", "tờ", qty * part.units)));
       return comps;
     }
 
@@ -6635,7 +6637,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
           const type = allProducts.find(p => String(p.id) === partId);
           return { id: partId, name: type.name, units: ids.filter(v => v === partId).length, category: type.category || "", unit: type.baseUnit || "bao" };
         });
-        const parent = { id: "", name: `${source.name} (${parts.map(p => `${p.name} ×${p.units}`).join(", ")})`, category: source.category || "", buyMode: "custom", unitLabel: line.unitLabel || "gói", qty: line.qty, price: line.price, baseUnits: 0, bundleKind: kind, bundleSourceId: source.id, bundleSourceMode: mode, bundleParts: parts };
+        const parent = { id: "", paperParts: line.paperParts, name: `${source.name} (${parts.concat(line.paperParts || []).map(p => `${p.name} ×${p.units}`).join(", ")})`, category: source.category || "", buyMode: "custom", unitLabel: line.unitLabel || "gói", qty: line.qty, price: line.price, baseUnits: 0, bundleKind: kind, bundleSourceId: source.id, bundleSourceMode: mode, bundleParts: parts };
         next = [parent, ...buildEditComponents(parent, source)];
       }
       editingOrderItems.splice(idx, before.length, ...next);
@@ -6933,7 +6935,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
         renderOrders();
         renderProducts();
         renderChatLogs();
-        showToast(`Đã cập nhật đơn #${payload.orderId}`);
+        showToast(res.unassignedLines ? `Đã cập nhật đơn #${payload.orderId}, nhưng có dòng chưa gán lại được mẻ. Hãy kiểm tra.` : `Đã cập nhật đơn #${payload.orderId}`);
       } catch (err) {
         showToast("Lỗi lưu đơn: " + err.message);
       } finally {
@@ -7748,6 +7750,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       document.getElementById("prodHasPack").checked = Boolean(p && p.productType !== "item" && Number(p.packSize || 1) > 1 && Number(p.packPrice || 0) > 0);
       document.getElementById("prodUnitPrice").value = p ? Number(p.unitPrice || 0) : 0;
       document.getElementById("prodSalePercent").value = p ? Number(p.salePercent || 0) : 0;
+      document.getElementById("prodKitPaper").checked = String(p?.kitPaper).toLowerCase() === "true";
       document.getElementById("prodVisible").value = p ? (p.visible ? "true" : "false") : "true";
       document.getElementById("prodMixEligible").checked = Boolean(p && p.mixEligible !== false);
       document.getElementById("prodSpecs").value = p ? (p.specs || "") : "";
@@ -7810,6 +7813,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
         unitPrice: Number(document.getElementById("prodUnitPrice").value || 0),
         salePercent,
         visible: document.getElementById("prodVisible").value === "true",
+        kitPaper: document.getElementById("prodKitPaper").checked,
         mixEligible: document.getElementById("prodMixEligible").checked,
         specs: document.getElementById("prodSpecs").value.trim(),
         imageUrl: cleanImgs.join("\n"),
@@ -9983,8 +9987,19 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       const old = quickOrderEnvelopeDraft.key === key ? quickOrderEnvelopeDraft.ids : [];
       const fallback = String(choice.own || types[0].id);
       const ids = Array.from({ length: choice.slots }, (_, i) => types.some(t => String(t.id) === old[i]) ? old[i] : fallback);
-      quickOrderEnvelopeDraft = { key, ids };
+      quickOrderEnvelopeDraft = { key, ids, papers: quickOrderEnvelopeDraft.papers };
       root.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">${ids.map((chosen, i) => `<label style="flex:1;min-width:130px;font-size:13px;">Bao thư ${i + 1}<select class="select qo-envelope-slot" onchange="quickOrderEnvelopeDraft.ids[${i}]=this.value">${types.map(t => `<option value="${escapeHtml(t.id)}" ${String(t.id) === chosen ? "selected" : ""}>${escapeHtml(t.name)} (còn ${getAdminSingleLotAvailable(t)})</option>`).join("")}</select></label>`).join("")}</div>`;
+      renderQuickOrderKitPapers(root, choice.kind);
+    }
+
+    function getKitPaperProducts() { return allProducts.filter(p => String(p.kitPaper).toLowerCase() === "true"); }
+    function renderQuickOrderKitPapers(root, kind) {
+      const papers = kind === "letter_kit" ? getKitPaperProducts() : [];
+      if (!papers.length) return;
+      const draft = quickOrderEnvelopeDraft.papers || [];
+      quickOrderEnvelopeDraft.papers = [0, 1, 2].map(i => papers.some(p => String(p.id) === draft[i]) ? draft[i] : String(papers[0].id));
+      root.insertAdjacentHTML("beforeend", `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">${quickOrderEnvelopeDraft.papers.map((chosen, i) => `<label style="flex:1;min-width:130px;font-size:13px;">Giấy ${i + 1}<select class="select qo-paper-slot" onchange="quickOrderEnvelopeDraft.papers[${i}]=this.value">${papers.map(p => `<option value="${escapeHtml(p.id)}" ${String(p.id) === chosen ? "selected" : ""}>${escapeHtml(p.name)}</option>`).join("")}</select></label>`).join("")}</div>`);
+      initCustomSelects(root);
     }
 
     // Trả true nếu đã xử lý (gói có chọn bao); false để thêm như sản phẩm thường.
@@ -10005,8 +10020,12 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       }
       const price = getAdminProductPrice(p, mode === "pack" ? "pack" : "unit").sale;
       if (!(price > 0)) { showToast("Sản phẩm này chưa có giá bán."); return true; }
-      const names = parts.map(part => `${allProducts.find(x => String(x.id) === part.id).name} ×${part.units}`).join(", ");
-      quickOrderItems.push({ id: "", name: `${p.name} (${names})`, category: p.category || "", buyMode: "custom", unitLabel: "gói", qty, price, baseUnits: 0, bundleKind: kind, bundleSourceId: p.id, bundleSourceMode: mode, bundleParts: parts });
+      const paperIds = [...document.querySelectorAll("#qoEnvelopePick .qo-paper-slot")].map(el => String(el.value));
+      const paperParts = [...new Set(paperIds)].map(id => ({ id, name: allProducts.find(x => String(x.id) === id).name, units: paperIds.filter(x => x === id).length }));
+      const lack = paperParts.find(part => getAdminSingleLotAvailable(allProducts.find(x => String(x.id) === part.id)) - getQuickOrderDraftUnitsForProduct(part.id) < qty * part.units);
+      if (lack) { showToast(`${lack.name} không đủ tồn cho gói này.`); return true; }
+      const names = parts.map(part => `${allProducts.find(x => String(x.id) === part.id).name} ×${part.units}`).concat(paperParts.map(part => `${part.name} ×${part.units}`)).join(", ");
+      quickOrderItems.push({ id: "", name: `${p.name} (${names})`, category: p.category || "", buyMode: "custom", unitLabel: "gói", qty, price, baseUnits: 0, bundleKind: kind, bundleSourceId: p.id, bundleSourceMode: mode, paperParts, bundleParts: parts });
       renderQuickOrderItems();
       recalcQuickOrderTotals();
       return true;
@@ -10016,6 +10035,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       return quickOrderItems.reduce((sum, item) => {
         if (!item) return sum;
         const qty = Math.max(1, Number(item.qty || 1));
+        if (Array.isArray(item.paperParts)) sum += qty * Number(item.paperParts.find(row => String(row.id) === String(productId))?.units || 0);
         if (Array.isArray(item.bundleParts)) {
           const part = item.bundleParts.find(row => String(row.id) === String(productId));
           return sum + (part ? Math.max(1, Number(part.units || 1)) * qty : 0);
