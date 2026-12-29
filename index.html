@@ -1284,7 +1284,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
         </div>
         <div class="card" id="accentBox">
           <div class="card-top"><strong style="font-size:14px; color:var(--primary);">Màu sắc</strong></div>
-          <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">Áp dụng cho cả trang khách và trang quản lý. Trong dịp lễ đang bật, màu của dịp được ưu tiên.</p>
+          <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">Áp dụng cho cả hai trang. Màu dịp lễ được ưu tiên.</p>
           <div id="accentList" role="radiogroup" aria-label="Màu nhấn"></div>
           <p style="font-size:13px; font-weight:600; margin:16px 0 10px;">Tông nền</p>
           <div id="toneList" class="acc-grid" role="radiogroup" aria-label="Tông nền"></div>
@@ -1292,7 +1292,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
         </div>
           <div class="card" id="fxBox">
           <div class="card-top"><strong style="font-size:14px; color:var(--primary);">Hiệu ứng dịp lễ</strong></div>
-          <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">Giờ Việt Nam. Nếu trùng thời gian, dòng nằm trên được ưu tiên.</p>
+          <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">Giờ Việt Nam. Trùng giờ thì ưu tiên dòng trên.</p>
           <div id="fxRows"></div>
           <div class="fx-actions">
             <button type="button" class="btn btn-soft btn-sm" onclick="fxAddRow()">+ Thêm dịp</button>
@@ -1494,7 +1494,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
             <span id="freeshipStatusBadge" class="badge badge-ok">Đang bật Freeship</span>
           </div>
           <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">
-            Điều chỉnh phí vận chuyển thu khách, ngưỡng đơn được Freeship (VD: 200.000đ hoặc 150.000đ), ưu đãi Freeship Bộ kit hoặc tạm tắt toàn bộ Freeship.
+            Phí ship thu khách và điều kiện Freeship.
           </p>
           <div class="grid-2" style="margin-bottom:10px;">
             <div class="form-group">
@@ -1532,7 +1532,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
             <strong style="font-size:14px; color:var(--primary);">Chi phí vận chuyển</strong>
           </div>
           <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">
-            Dùng để tính phí vận chuyển tiệm trả cho đơn được Freeship (mặc định 15.000đ/đơn).
+            Phí tiệm trả hãng khi đơn chưa nhập phí riêng (mặc định 15.000đ).
           </p>
           <div style="display:flex; gap:8px; align-items:center;">
             <input type="number" id="shopShipCostInput" aria-label="Phí vận chuyển thực tế mỗi đơn" min="0" step="1000" class="input" style="max-width:180px;" value="15000" />
@@ -1668,10 +1668,10 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
         <div class="form-group">
           <label for="prodType">Loại sản phẩm *</label>
           <select id="prodType" class="select" onchange="toggleProductTypeFields()">
-            <option value="paper">Giấy / Bao thư (tồn kho theo tờ/bao; bán lẻ, có thể bật thêm bán theo gói)</option>
-            <option value="item">Bộ kit / Sổ tay / Dụng cụ (Bán trực tiếp theo từng cái/bộ)</option>
+            <option value="paper">Giấy / Bao thư</option>
+            <option value="item">Bộ kit / Sổ tay / Dụng cụ</option>
           </select>
-          <div style="margin-top:3px; color:var(--muted); font-size:13px; line-height:1.4;">Chỉ đổi khi thêm kit, sổ, dụng cụ.</div>
+          <div style="margin-top:3px; color:var(--muted); font-size:13px; line-height:1.4;"></div>
         </div>
         <div class="grid-2">
           <div class="form-group">
@@ -2006,7 +2006,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       </div>
       <form onsubmit="submitLinkChatOrder(event)" style="display:flex; flex-direction:column; gap:10px;">
         <p style="font-size:13px; color:var(--muted);">
-          Chọn đơn hàng tương ứng để gắn tên khách, SĐT và tài khoản mạng xã hội vào toàn bộ cuộc trò chuyện này:
+          Chọn đơn để gắn thông tin khách vào cuộc trò chuyện:
         </p>
         <div class="form-group">
           <label for="linkChatOrderSelect">Chọn đơn hàng</label>
@@ -2608,7 +2608,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       if (btn) btn.textContent = isQuestion ? "Tra cứu" : "Tìm";
       if (answer) { answer.hidden = true; answer.textContent = ""; }
       if (!isQuestion) applyAdminFloatingSearch(value);
-      else if (answer) { answer.hidden = false; answer.textContent = "Trợ lý đang tra cứu dữ liệu quản trị đã tải. Có thể hỏi theo tên sản phẩm/mã đơn hoặc về tồn, giá, trạng thái, doanh thu, cài đặt."; }
+      else if (answer) { answer.hidden = false; answer.textContent = "Hỏi theo tên sản phẩm, mã đơn, tồn kho, giá, doanh thu hoặc cài đặt."; }
     }
 
     function adminAssistantTokens(value) {
@@ -3414,7 +3414,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
     function buildAccountBox() {
       const box = document.createElement("div"); box.id = "accountBox"; box.className = "card";
       box.innerHTML = `<div class="card-top"><strong style="font-size:14px; color:var(--primary);">Tài khoản</strong></div>
-        <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">Quản trị viên xem được doanh thu và thống kê tháng, tạo và xử lý đơn; không xóa, không hủy đơn, không sửa giá, kho hay cài đặt.</p>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">Quản trị viên: xem thống kê, tạo và xử lý đơn. Không xóa/hủy đơn, không sửa giá, kho, cài đặt.</p>
         <div id="accountList"></div>
         <form id="accountForm">
           <div class="grid-3" style="margin-bottom:10px;">
@@ -6574,7 +6574,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
         opts += `<option value="pack">${escapeHtml(p.packUnit || "Gói")} (${p.packSize} ${escapeHtml(p.baseUnit)}) - ${escapeHtml(formatAdminOrderPrice(p, "pack"))}</option>`;
       }
       if (hasUnit || !hasPack) {
-        opts += `<option value="unit">Lẻ 1 ${escapeHtml(p.baseUnit)} - ${escapeHtml(formatAdminOrderPrice(p, "unit"))}</option>`;
+        opts += `<option value="unit">1 ${escapeHtml(p.baseUnit)} - ${escapeHtml(formatAdminOrderPrice(p, "unit"))}</option>`;
       }
       modeSel.innerHTML = opts;
     }
@@ -7478,7 +7478,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       renderWarehouseStockSummary();
       const q = normalizeText(document.getElementById("productSearchInput")?.value || "");
       const sortHint = document.getElementById("productSortHint");
-      if (sortHint) sortHint.textContent = "Trong tổng quan tồn kho: kéo tên để đổi vị trí trong nhóm, bấm tên để tới thẻ sản phẩm. “Dụng cụ & bộ kit” luôn nằm sau “Giấy”.";
+      if (sortHint) sortHint.textContent = "Kéo tên để sắp xếp, bấm tên để mở thẻ sản phẩm.";
       const preorderNeedsMap = computePreorderNeedsByProduct();
       const readyReservationsMap = computeReadyReservationsByProduct();
 
@@ -7539,7 +7539,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
         const lotSummary = "";
         const priceSummary = [
           hasPack ? formatAdminPriceRow(`Gói ${p.packSize} ${unitLabel}`, p, "pack") : "",
-          Number(p.unitPrice) > 0 ? formatAdminPriceRow(`Lẻ 1 ${unitLabel}`, p, "unit") : ""
+          Number(p.unitPrice) > 0 ? formatAdminPriceRow(`1 ${unitLabel}`, p, "unit") : ""
         ].filter(Boolean).join("");
 
         return `
@@ -7632,10 +7632,10 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
         const hint = document.getElementById("paperStockManagedHint");
         if (currentProduct) {
           if (summary) summary.innerHTML = `Hiện có <strong>${Number(currentProduct.stock || 0)} ${escapeHtml(currentProduct.baseUnit)}</strong> sẵn bán và <strong>${Number(currentProduct.unsizedStock || 0)} ${escapeHtml(currentProduct.baseUnit)}</strong> chờ gia keo.`;
-          if (hint) hint.textContent = "Để chỉnh số tồn hoặc phân bổ mẻ cũ/mới, dùng nút “Tồn kho” trên thẻ sản phẩm. Số ở đây chỉ để xem.";
+          if (hint) hint.textContent = "Chỉnh tồn bằng nút “Tồn kho” trên thẻ sản phẩm.";
         } else {
           if (summary) summary.textContent = "Tồn ban đầu nhập bên dưới sẽ được ghi nhận vào mẻ cũ.";
-          if (hint) hint.textContent = "Sau khi tạo sản phẩm, các lần cập nhật tồn thực hiện tại “Tồn kho”; không nhập lặp ở form Sửa.";
+          if (hint) hint.textContent = "Cập nhật tồn bằng nút “Tồn kho”.";
         }
       }
       document.getElementById("lblUnitPrice").textContent = isItem
@@ -9990,7 +9990,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
         opts += `<option value="pack">${escapeHtml(p.packUnit || "Gói")} (${p.packSize} ${escapeHtml(p.baseUnit)}) - ${escapeHtml(formatAdminOrderPrice(p, "pack"))}</option>`;
       }
       if (hasUnit || !hasPack) {
-        opts += `<option value="unit">Lẻ 1 ${escapeHtml(p.baseUnit)} - ${escapeHtml(formatAdminOrderPrice(p, "unit"))}</option>`;
+        opts += `<option value="unit">1 ${escapeHtml(p.baseUnit)} - ${escapeHtml(formatAdminOrderPrice(p, "unit"))}</option>`;
       }
       modeSel.innerHTML = opts;
       renderQuickOrderEnvelopeBundleBuilder();
@@ -10043,7 +10043,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
     function renderQuickOrderKitPapers(root, kind) {
       const papers = kind === "letter_kit" ? getKitPaperProducts() : [];
       if (!papers.length) {
-        if (kind === "letter_kit") root.insertAdjacentHTML("beforeend", `<div class="paste-helper" style="margin-top:6px;">Chưa có giấy nào để chọn. Vào Sửa từng loại giấy A5, tích “Cho chọn làm giấy trong gói viết thư” rồi lưu. Nếu đã tích, hãy cập nhật và triển khai lại code.gs.</div>`);
+        if (kind === "letter_kit") root.insertAdjacentHTML("beforeend", `<div class="paste-helper" style="margin-top:6px;">Chưa có giấy để chọn. Bật “Cho chọn làm giấy trong gói viết thư” ở giấy A5.</div>`);
         return;
       }
       const draft = quickOrderEnvelopeDraft.papers || [];
@@ -10983,7 +10983,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       const saveBtn = document.getElementById("savePaperLotsBtn");
       if (saveBtn) saveBtn.disabled = false;
       const preview = document.getElementById("paperLotsPreview");
-      if (p.lotsV2Active !== true && preview) preview.textContent = "Tạo mẻ đầu tiên sẽ bật quản lý mẻ mới. Sau khi lưu, tồn tổng được tính từ số lượng nhập và lượng đang giữ cho đơn.";
+      if (p.lotsV2Active !== true && preview) preview.textContent = "Lưu mẻ đầu tiên sẽ bật quản lý mẻ; tồn tổng tính từ mẻ và số đang giữ cho đơn.";
       const glueAction = document.getElementById("paperLotsGlueAction");
       const glueActionBtn = document.getElementById("paperLotsGlueActionBtn");
       const unsizedQty = (p.lots || []).reduce((sum, lot) => sum + Math.max(0, Number(lot.availableUnsized ?? lot.unsizedStock ?? 0)), 0);
