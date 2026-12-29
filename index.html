@@ -5553,9 +5553,9 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       const cRows = [["Tiền hàng", "goods"], ["Đã bán", "due"], ["Đã nhận", "received"]];
       document.getElementById("orderStats").innerHTML = `
         <div class="stat-box"><div class="stat-label">Chờ xác nhận</div><div class="stat-val">${pendingCount}</div><div class="stat-sub">/ ${validOrders.length} đơn</div></div>
-        <div class="stat-box"><div class="stat-label">Doanh thu</div><div class="stat-val">${fmtVND(netGoodsRev)}</div><div class="stat-sub">Thuế: ${fmtVND(taxRev)}</div></div>
-        <div class="stat-box"><div class="stat-label">Thực nhận</div><div class="stat-val">${fmtVND(netGoodsRev - completedOrders.reduce((sum, o) => sum + getOrderCourierShip(o), 0))}</div><div class="stat-sub">Đã trừ ship hãng</div></div>
-        <div class="stat-box"><div class="stat-label">Ship tiệm bù</div><div class="stat-val">${fmtVND(shopSubsidizedShip)}</div><div class="stat-sub">Hãng ${fmtVND(totalCourierShip)} · ${freeshipCount} freeship</div></div>
+        <div class="stat-box"><div class="stat-label">Doanh thu</div><div class="stat-val">${fmtVND(netGoodsRev)}</div><div class="stat-sub">Đơn hoàn : ${fmtVND(taxRev)}</div></div>
+        <div class="stat-box"><div class="stat-label">Thực nhận</div><div class="stat-val">${fmtVND(netGoodsRev - completedOrders.reduce((sum, o) => sum + getOrderCourierShip(o), 0))}</div><div class="stat-sub">Đã trừ vận chuyển</div></div>
+        <div class="stat-box"><div class="stat-label">Ship tiệm bù</div><div class="stat-val">${fmtVND(shopSubsidizedShip)}</div><div class="stat-sub">Tổng ${fmtVND(totalCourierShip)} · ${freeshipCount} freeship</div></div>
         <div class="stat-box consign-stat">
           <table><caption>Ký gửi</caption><tr><th></th><th>${escapeHtml(formatMonthLabel(cMonth))}</th><th>Tất cả</th></tr>
           ${cRows.map(([label, key]) => `<tr><th>${label}</th><td>${fmtVND(m[key])}</td><td>${fmtVND(all[key])}</td></tr>`).join("")}
