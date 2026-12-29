@@ -1532,7 +1532,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
             <strong style="font-size:14px; color:var(--primary);">Chi phí vận chuyển</strong>
           </div>
           <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">
-            Phí tiệm trả hãng khi đơn chưa nhập phí riêng (mặc định 15.000đ).
+            Phí tiệm trả khi đơn chưa nhập phí riêng (mặc định 15.000đ).
           </p>
           <div style="display:flex; gap:8px; align-items:center;">
             <input type="number" id="shopShipCostInput" aria-label="Phí vận chuyển thực tế mỗi đơn" min="0" step="1000" class="input" style="max-width:180px;" value="15000" />
@@ -1684,17 +1684,20 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
             <datalist id="categorySuggestions"></datalist>
           </div>
         </div>
-        <div class="grid-2">
-          <div class="form-group">
-            <label for="prodVariantGroup">Nhóm phân loại</label>
-            <input type="text" id="prodVariantGroup" class="input" placeholder="VD: Bookmark cung hoàng đạo" />
-          </div>
-          <div class="form-group">
-            <label for="prodVariantName">Tên phân loại</label>
+        <label class="product-pack-toggle" for="prodHasVariants">
+          <input type="checkbox" id="prodHasVariants" onchange="toggleProductTypeFields()" />
+          <span><strong>Sản phẩm có nhiều phân loại</strong><small>Mỗi phân loại có tồn kho riêng.</small></span>
+        </label>
+        <div id="prodVariantBox" style="display:none; flex-direction:column; gap:8px;">
+          <input type="hidden" id="prodVariantGroup" />
+          <div class="form-group" id="prodVariantNameGroup">
+            <label for="prodVariantName">Tên phân loại của sản phẩm này *</label>
             <input type="text" id="prodVariantName" class="input" placeholder="VD: Bạch Dương" />
           </div>
+          <div id="prodVariantSiblings" class="paste-helper"></div>
+          <div id="prodVariantRows" style="display:flex; flex-direction:column; gap:6px;"></div>
+          <button type="button" class="btn btn-soft btn-sm" onclick="addVariantRow()">+ Thêm phân loại</button>
         </div>
-        <button type="button" class="btn btn-soft btn-sm" id="cloneProdBtn" onclick="cloneProductForm()">Nhân bản thành phân loại mới</button>
         <div class="form-group">
           <label for="prodSpecs">Đặc điểm, thông số (ngăn cách bằng dấu chấm)</label>
           <textarea id="prodSpecs" rows="2" class="textarea" placeholder="VD: Kích thước 14.8x21cm. Định lượng 150gsm. Có hương vỏ quýt tự nhiên."></textarea>
@@ -7644,6 +7647,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       if (isItem && !document.getElementById("prodBaseUnit").value) {
         document.getElementById("prodBaseUnit").value = "bộ";
       }
+      toggleVariantFields();
     }
 
     function renderProductImagePreviews() {
@@ -7783,7 +7787,8 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       document.getElementById("prodSalePercent").value = p ? Number(p.salePercent || 0) : 0;
       document.getElementById("prodVariantGroup").value = p?.variantGroup || "";
       document.getElementById("prodVariantName").value = p?.variantName || "";
-      document.getElementById("cloneProdBtn").style.display = p ? "" : "none";
+      document.getElementById("prodHasVariants").checked = Boolean(p?.variantGroup);
+      document.getElementById("prodVariantRows").innerHTML = "";
       document.getElementById("prodKitPaper").checked = String(p?.kitPaper).toLowerCase() === "true";
       document.getElementById("prodVisible").value = p ? (p.visible ? "true" : "false") : "true";
       document.getElementById("prodMixEligible").checked = Boolean(p && p.mixEligible !== false);
@@ -7805,15 +7810,26 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       modalEl.classList.add("open");
     }
 
-    // Giữ nguyên thông tin đang có, chỉ tạo thành sản phẩm mới.
-    function cloneProductForm() {
-      document.getElementById("prodId").value = "";
-      document.getElementById("prodStock").value = "";
-      document.getElementById("prodVariantName").value = "";
-      document.getElementById("cloneProdBtn").style.display = "none";
-      document.getElementById("prodModalTitle").textContent = "Thêm phân loại mới";
-      toggleProductTypeFields();
-      showToast("Đổi tên, phân loại, ảnh và số lượng rồi bấm Lưu.");
+    function addVariantRow() {
+      document.getElementById("prodVariantRows").insertAdjacentHTML("beforeend", `<div class="variant-row" style="display:flex; gap:6px; align-items:center;"><input type="text" class="input variant-name" placeholder="Tên phân loại" aria-label="Tên phân loại" style="flex:2; min-width:0;" /><input type="number" class="input variant-stock" min="0" step="1" placeholder="Tồn kho" aria-label="Tồn kho" style="flex:1; min-width:0;" /><button type="button" class="btn btn-soft btn-sm" onclick="this.parentElement.remove()">Xóa</button></div>`);
+    }
+    function toggleVariantFields() {
+      const on = document.getElementById("prodHasVariants").checked;
+      const id = document.getElementById("prodId").value;
+      const group = document.getElementById("prodVariantGroup").value;
+      document.getElementById("prodVariantBox").style.display = on ? "flex" : "none";
+      document.getElementById("prodVariantNameGroup").style.display = id ? "" : "none";
+      const siblings = group ? allProducts.filter(p => String(p.variantGroup || "") === group && String(p.id) !== id) : [];
+      const box = document.getElementById("prodVariantSiblings");
+      box.style.display = siblings.length ? "" : "none";
+      box.innerHTML = siblings.map(p => `<div>${escapeHtml(p.variantName || p.name)}: <strong>${formatPackingNumber(p.stock)} ${escapeHtml(p.baseUnit || "")}</strong></div>`).join("");
+      if (on && !id) {
+        // Tồn kho nhập theo từng phân loại bên dưới.
+        const stock = document.getElementById("prodStock");
+        document.getElementById("prodStockGroup").style.display = "none";
+        stock.required = false;
+        if (!document.querySelector(".variant-row")) addVariantRow();
+      }
     }
 
     function closeProductModal() {
@@ -7859,13 +7875,30 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
         salePercent,
         visible: document.getElementById("prodVisible").value === "true",
         kitPaper: document.getElementById("prodKitPaper").checked,
-        variantGroup: document.getElementById("prodVariantGroup").value.trim(),
-        variantName: document.getElementById("prodVariantName").value.trim(),
+        variantGroup: "",
+        variantName: "",
         mixEligible: document.getElementById("prodMixEligible").checked,
         specs: document.getElementById("prodSpecs").value.trim(),
         imageUrl: cleanImgs.join("\n"),
         ...productFormBaseStock
       };
+
+      // Có phân loại: mỗi phân loại là một bản ghi riêng, cùng nhóm, tồn riêng.
+      const extraVariants = [];
+      if (document.getElementById("prodHasVariants").checked) {
+        const group = document.getElementById("prodVariantGroup").value || productPayload.name;
+        const ownName = document.getElementById("prodVariantName").value.trim();
+        const rows = [...document.querySelectorAll(".variant-row")].map(row => ({ row, name: row.querySelector(".variant-name").value.trim(), stock: Number(row.querySelector(".variant-stock").value || 0) })).filter(v => v.name);
+        if (productPayload.id ? !ownName : !rows.length) {
+          showToast("Nhập tên phân loại.");
+          btn.disabled = false; btn.textContent = "Lưu sản phẩm";
+          return;
+        }
+        Object.assign(productPayload, { variantGroup: group, variantName: ownName });
+        const base = { ...productPayload };
+        Object.keys(productFormBaseStock).forEach(key => delete base[key]);
+        rows.forEach(v => extraVariants.push({ row: v.row, product: { ...base, id: "", name: `${group} - ${v.name}`, variantName: v.name, stock: v.stock, unsizedStock: 0 } }));
+      }
 
       const priorProduct = productPayload.id ? allProducts.find(item => String(item.id) === String(productPayload.id)) : null;
       const priorSnapshot = priorProduct ? { ...priorProduct } : null;
@@ -7875,7 +7908,13 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
         renderOrders();
       }
       try {
-        const res = await callApi({ action: "save_product", product: productPayload });
+        let res = null;
+        if (productPayload.id || !extraVariants.length) res = await callApi({ action: "save_product", product: productPayload });
+        for (const variant of extraVariants) {
+          res = await callApi({ action: "save_product", product: variant.product });
+          allProducts = res.products || allProducts;
+          variant.row.remove(); // đã lưu thì không gửi lại nếu dòng sau bị lỗi
+        }
         allProducts = res.products || [];
         allOrders = res.orders || allOrders;
         populateCategorySuggestions();
