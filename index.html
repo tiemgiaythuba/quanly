@@ -70,6 +70,9 @@ body { font-family:"Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe U
 .btn-sm { padding:7px 10px; font-size:13px; border-radius:10px; min-height:34px; }
 .input, .select, .textarea { width:100%; max-width:100%; min-width:0; padding:9px 11px; border-radius:10px; font-family:inherit; font-size:14px; color:var(--text); outline:none; }
 .form-group { display:flex; flex-direction:column; gap:4px; min-width:0; }
+    .prod-section { display:flex; flex-direction:column; gap:10px; padding-top:12px; border-top:1px solid var(--border); }
+    .prod-section:first-of-type { padding-top:0; border-top:0; }
+    .prod-section-title { margin:0; font-family:'Lora', serif; font-size:14px; color:var(--primary); }
 .form-group label { font-size:13px; font-weight:600; color:var(--muted); }
 .grid-2 { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; }
 .grid-3 { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; }
@@ -1660,6 +1663,8 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       <form onsubmit="saveProduct(event)" style="display:flex; flex-direction:column; gap:10px;">
         <input type="hidden" id="prodId" />
 
+        <section class="prod-section">
+          <h4 class="prod-section-title">Thông tin chung</h4>
         <div class="form-group">
           <label for="prodType">Loại sản phẩm *</label>
           <select id="prodType" class="select" onchange="toggleProductTypeFields()">
@@ -1668,7 +1673,6 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
           </select>
           <div style="margin-top:3px; color:var(--muted); font-size:13px; line-height:1.4;">Chỉ đổi khi thêm kit, sổ, dụng cụ.</div>
         </div>
-
         <div class="grid-2">
           <div class="form-group">
             <label for="prodName">Tên sản phẩm *</label>
@@ -1680,7 +1684,29 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
             <datalist id="categorySuggestions"></datalist>
           </div>
         </div>
+        <div class="form-group">
+          <label for="prodSpecs">Đặc điểm, thông số (ngăn cách bằng dấu chấm)</label>
+          <textarea id="prodSpecs" rows="2" class="textarea" placeholder="VD: Kích thước 14.8x21cm. Định lượng 150gsm. Có hương vỏ quýt tự nhiên."></textarea>
+        </div>
+        </section>
 
+        <section class="prod-section">
+          <h4 class="prod-section-title">Ảnh sản phẩm</h4>
+        <div class="form-group">
+          <label>Tối đa 10 ảnh, 8 MB/ảnh</label>
+          <input type="file" id="productImageFiles" accept="image/*" multiple style="display:none;" onchange="handleProductImagesUpload(event)" />
+          <div class="product-image-toolbar">
+            <button type="button" class="btn btn-soft btn-sm product-image-picker-btn" id="chooseProductImagesBtn" onclick="document.getElementById('productImageFiles').click()">+ Chọn ảnh</button>
+            <span id="productImageCount" class="product-image-count" aria-live="polite">0 / 10 ảnh</span>
+          </div>
+          <div id="productImageHelper" style="margin-top:4px; color:var(--muted); font-size:13px; line-height:1.4;">Ảnh đầu là ảnh chính.</div>
+          <div id="productImagePreviews" class="product-image-grid"></div>
+          <span id="uploadStatus" role="status" aria-live="polite" style="display:block; margin-top:6px; font-size:13px; color:var(--accent);"></span>
+        </div>
+        </section>
+
+        <section class="prod-section">
+          <h4 class="prod-section-title">Đơn vị và tồn kho</h4>
         <div class="grid-3">
           <div class="form-group">
             <label for="prodBaseUnit" id="lblBaseUnit">Đơn vị gốc *</label>
@@ -1700,12 +1726,25 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
           <div id="paperStockManagedSummary" style="margin-top:3px;"></div>
           <div id="paperStockManagedHint" style="margin-top:3px;">Nhập số lượng ở “Tồn kho” sau khi tạo.</div>
         </div>
+        </section>
 
+        <section class="prod-section">
+          <h4 class="prod-section-title">Giá bán</h4>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="prodUnitPrice" id="lblUnitPrice">Giá bán lẻ 1 đơn vị gốc (VNĐ)</label>
+            <input type="number" id="prodUnitPrice" min="0" class="input" value="0" required />
+          </div>
+        <div class="form-group product-sale-form-group">
+          <label for="prodSalePercent">Giảm giá riêng cho sản phẩm (%)</label>
+          <input type="number" id="prodSalePercent" min="0" max="90" step="1" class="input" value="0" inputmode="numeric" />
+          <small class="product-sale-help">0 = không giảm.</small>
+        </div>
+        </div>
         <label class="product-pack-toggle" id="paperPackToggleGroup" for="prodHasPack">
           <input type="checkbox" id="prodHasPack" onchange="toggleProductTypeFields()" />
           <span><strong>Sản phẩm này có bán theo gói</strong><small>Tích để thêm giá theo gói.</small></span>
         </label>
-
         <div id="paperPackSection" style="background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:10px; display:none; flex-direction:column; gap:8px;">
           <div style="font-size:13px; font-weight:700; color:var(--primary);">Thông tin bán theo gói</div>
           <div class="grid-3">
@@ -1723,48 +1762,27 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
             </div>
           </div>
         </div>
+        </section>
 
-        <div class="grid-2">
-          <div class="form-group">
-            <label for="prodUnitPrice" id="lblUnitPrice">Giá bán lẻ 1 đơn vị gốc (VNĐ)</label>
-            <input type="number" id="prodUnitPrice" min="0" class="input" value="0" required />
-          </div>
+        <section class="prod-section">
+          <h4 class="prod-section-title">Hiển thị và tùy chọn</h4>
           <div class="form-group">
             <label for="prodVisible">Hiển thị trên menu khách</label>
-            <label style="display:flex;gap:6px;align-items:center;font-size:13px;margin-bottom:6px;"><input type="checkbox" id="prodKitPaper" /> Cho chọn làm giấy trong gói viết thư (giấy A5)</label>
           <select id="prodVisible" class="select">
               <option value="true">Đang hiện trên trang khách</option>
               <option value="false">Tạm ẩn khỏi menu</option>
             </select>
           </div>
-        </div>
-        <div class="form-group product-sale-form-group">
-          <label for="prodSalePercent">Giảm giá riêng cho sản phẩm (%)</label>
-          <input type="number" id="prodSalePercent" min="0" max="90" step="1" class="input" value="0" inputmode="numeric" />
-          <small class="product-sale-help">0 = không giảm.</small>
-        </div>
-
         <label class="product-pack-toggle" id="prodMixEligibleGroup" for="prodMixEligible">
           <input type="checkbox" id="prodMixEligible" />
           <span><strong>Cho phép dùng sản phẩm này trong gói Mix A5</strong><small>Bỏ chọn để không ghép vào Mix 10 tờ.</small></span>
         </label>
+        <label class="product-pack-toggle" id="prodKitPaperGroup" for="prodKitPaper">
+          <input type="checkbox" id="prodKitPaper" />
+          <span><strong>Cho chọn làm giấy trong gói viết thư</strong><small>Dành cho giấy A5.</small></span>
+        </label>
+        </section>
 
-        <div class="form-group">
-          <label for="prodSpecs">Đặc điểm, thông số (ngăn cách bằng dấu chấm)</label>
-          <textarea id="prodSpecs" rows="2" class="textarea" placeholder="VD: Kích thước 14.8x21cm. Định lượng 150gsm. Có hương vỏ quýt tự nhiên."></textarea>
-        </div>
-
-        <div class="form-group">
-          <label>Ảnh sản phẩm (tối đa 10 ảnh, 8 MB/ảnh)</label>
-          <input type="file" id="productImageFiles" accept="image/*" multiple style="display:none;" onchange="handleProductImagesUpload(event)" />
-          <div class="product-image-toolbar">
-            <button type="button" class="btn btn-soft btn-sm product-image-picker-btn" id="chooseProductImagesBtn" onclick="document.getElementById('productImageFiles').click()">+ Chọn ảnh</button>
-            <span id="productImageCount" class="product-image-count" aria-live="polite">0 / 10 ảnh</span>
-          </div>
-          <div id="productImageHelper" style="margin-top:4px; color:var(--muted); font-size:13px; line-height:1.4;">Ảnh đầu là ảnh chính.</div>
-          <div id="productImagePreviews" class="product-image-grid"></div>
-          <span id="uploadStatus" role="status" aria-live="polite" style="display:block; margin-top:6px; font-size:13px; color:var(--accent);"></span>
-        </div>
 
         <button type="submit" class="btn btn-primary" id="saveProdBtn">Lưu sản phẩm</button>
       </form>
@@ -7549,6 +7567,8 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
     }
 
     function toggleProductTypeFields() {
+      const kitPaperGroup = document.getElementById("prodKitPaperGroup");
+      if (kitPaperGroup) kitPaperGroup.style.display = document.getElementById("prodType").value === "item" ? "none" : "";
       const isItem = document.getElementById("prodType").value === "item";
       const productId = String(document.getElementById("prodId").value || "").trim();
       const currentProduct = allProducts.find(item => String(item.id) === productId);
@@ -9995,7 +10015,10 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
     function getKitPaperProducts() { return allProducts.filter(p => String(p.kitPaper).toLowerCase() === "true"); }
     function renderQuickOrderKitPapers(root, kind) {
       const papers = kind === "letter_kit" ? getKitPaperProducts() : [];
-      if (!papers.length) return;
+      if (!papers.length) {
+        if (kind === "letter_kit") root.insertAdjacentHTML("beforeend", `<div class="paste-helper" style="margin-top:6px;">Chưa có giấy nào để chọn. Vào Sửa từng loại giấy A5, tích “Cho chọn làm giấy trong gói viết thư” rồi lưu. Nếu đã tích, hãy cập nhật và triển khai lại code.gs.</div>`);
+        return;
+      }
       const draft = quickOrderEnvelopeDraft.papers || [];
       quickOrderEnvelopeDraft.papers = [0, 1, 2].map(i => papers.some(p => String(p.id) === draft[i]) ? draft[i] : String(papers[0].id));
       root.insertAdjacentHTML("beforeend", `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">${quickOrderEnvelopeDraft.papers.map((chosen, i) => `<label style="flex:1;min-width:130px;font-size:13px;">Giấy ${i + 1}<select class="select qo-paper-slot" onchange="quickOrderEnvelopeDraft.papers[${i}]=this.value">${papers.map(p => `<option value="${escapeHtml(p.id)}" ${String(p.id) === chosen ? "selected" : ""}>${escapeHtml(p.name)}</option>`).join("")}</select></label>`).join("")}</div>`);
