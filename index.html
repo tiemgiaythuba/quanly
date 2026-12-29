@@ -7239,7 +7239,18 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
     async function persistWarehouseSummaryGroupOrder(groupList, previousGroupIds, previousGlobalIds) {
       const reorderedGroupIds = getSortableIds(groupList, "product");
       if (reorderedGroupIds.length < 2 || reorderedGroupIds.every((id, index) => id === previousGroupIds[index])) return false;
-      const orderedIds = mergedWarehouseGroupOrder(previousGlobalIds, previousGroupIds, reorderedGroupIds);
+      // Mỗi dòng gộp đại diện cho mọi phân loại của nó: kéo dòng là chuyển cả nhóm.
+      const byId = new Map(allProducts.map(product => [String(product.id), product]));
+      const expand = id => {
+        const product = byId.get(id);
+        const variantGroup = String(product?.variantGroup || "").trim();
+        if (!variantGroup) return [id];
+        return previousGlobalIds.filter(other => {
+          const x = byId.get(other);
+          return String(x?.variantGroup || "").trim() === variantGroup && (x.productType === "item") === (product.productType === "item");
+        });
+      };
+      const orderedIds = mergedWarehouseGroupOrder(previousGlobalIds, previousGroupIds, reorderedGroupIds.flatMap(expand));
       await persistAdminSort(document.getElementById("productsList"), "product", previousGlobalIds, orderedIds);
       return true;
     }
@@ -7433,14 +7444,22 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
         { label: "Giấy", products: [] },
         { label: "Dụng cụ & bộ kit", products: [] }
       ];
+      // Sản phẩm nhiều phân loại: một dòng mang tên chung, tồn kho cộng dồn.
+      const variantRows = new Map();
       allProducts.forEach(product => {
         const stock = Math.max(0, Number(product.stock) || 0);
-        (product.productType === "item" ? groups[1] : groups[0]).products.push({
+        const group = product.productType === "item" ? groups[1] : groups[0];
+        const variantGroup = String(product.variantGroup || "").trim();
+        const key = `${group.label}|${variantGroup}`;
+        if (variantGroup && variantRows.has(key)) { variantRows.get(key).stock += stock; return; }
+        const row = {
           id: String(product.id || ""),
-          name: String(product.name || "Sản phẩm"),
+          name: variantGroup || String(product.name || "Sản phẩm"),
           stock,
           unit: String(product.baseUnit || "đơn vị")
-        });
+        };
+        if (variantGroup) variantRows.set(key, row);
+        group.products.push(row);
       });
       target.innerHTML = `<div class="warehouse-stock-summary-head">Tồn kho theo từng sản phẩm</div><div class="warehouse-stock-summary-grid">${groups.map(group => {
         const products = group.products.length
