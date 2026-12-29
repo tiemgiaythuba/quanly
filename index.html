@@ -1684,6 +1684,17 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
             <datalist id="categorySuggestions"></datalist>
           </div>
         </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="prodVariantGroup">Nhóm phân loại</label>
+            <input type="text" id="prodVariantGroup" class="input" placeholder="VD: Bookmark cung hoàng đạo" />
+          </div>
+          <div class="form-group">
+            <label for="prodVariantName">Tên phân loại</label>
+            <input type="text" id="prodVariantName" class="input" placeholder="VD: Bạch Dương" />
+          </div>
+        </div>
+        <button type="button" class="btn btn-soft btn-sm" id="cloneProdBtn" onclick="cloneProductForm()">Nhân bản thành phân loại mới</button>
         <div class="form-group">
           <label for="prodSpecs">Đặc điểm, thông số (ngăn cách bằng dấu chấm)</label>
           <textarea id="prodSpecs" rows="2" class="textarea" placeholder="VD: Kích thước 14.8x21cm. Định lượng 150gsm. Có hương vỏ quýt tự nhiên."></textarea>
@@ -7770,6 +7781,9 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       document.getElementById("prodHasPack").checked = Boolean(p && p.productType !== "item" && Number(p.packSize || 1) > 1 && Number(p.packPrice || 0) > 0);
       document.getElementById("prodUnitPrice").value = p ? Number(p.unitPrice || 0) : 0;
       document.getElementById("prodSalePercent").value = p ? Number(p.salePercent || 0) : 0;
+      document.getElementById("prodVariantGroup").value = p?.variantGroup || "";
+      document.getElementById("prodVariantName").value = p?.variantName || "";
+      document.getElementById("cloneProdBtn").style.display = p ? "" : "none";
       document.getElementById("prodKitPaper").checked = String(p?.kitPaper).toLowerCase() === "true";
       document.getElementById("prodVisible").value = p ? (p.visible ? "true" : "false") : "true";
       document.getElementById("prodMixEligible").checked = Boolean(p && p.mixEligible !== false);
@@ -7789,6 +7803,17 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       const modalEl = document.getElementById("productModal");
       initCustomSelects(modalEl);
       modalEl.classList.add("open");
+    }
+
+    // Giữ nguyên thông tin đang có, chỉ tạo thành sản phẩm mới.
+    function cloneProductForm() {
+      document.getElementById("prodId").value = "";
+      document.getElementById("prodStock").value = "";
+      document.getElementById("prodVariantName").value = "";
+      document.getElementById("cloneProdBtn").style.display = "none";
+      document.getElementById("prodModalTitle").textContent = "Thêm phân loại mới";
+      toggleProductTypeFields();
+      showToast("Đổi tên, phân loại, ảnh và số lượng rồi bấm Lưu.");
     }
 
     function closeProductModal() {
@@ -7834,6 +7859,8 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
         salePercent,
         visible: document.getElementById("prodVisible").value === "true",
         kitPaper: document.getElementById("prodKitPaper").checked,
+        variantGroup: document.getElementById("prodVariantGroup").value.trim(),
+        variantName: document.getElementById("prodVariantName").value.trim(),
         mixEligible: document.getElementById("prodMixEligible").checked,
         specs: document.getElementById("prodSpecs").value.trim(),
         imageUrl: cleanImgs.join("\n"),
