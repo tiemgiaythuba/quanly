@@ -1694,7 +1694,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
             <label for="prodVariantName">Tên phân loại của sản phẩm này *</label>
             <input type="text" id="prodVariantName" class="input" placeholder="VD: Bạch Dương" />
           </div>
-          <div id="prodVariantSiblings" class="paste-helper"></div>
+          <div id="prodVariantSiblings" style="flex-direction:column; gap:6px;"></div>
           <div id="prodVariantRows" style="display:flex; flex-direction:column; gap:6px;"></div>
           <button type="button" class="btn btn-soft btn-sm" onclick="addVariantRow()">+ Thêm phân loại</button>
         </div>
@@ -7789,10 +7789,12 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
     let productFormBaseStock = {};
     function openProductModal(prodId = "") {
       const p = prodId ? allProducts.find(item => item.id === prodId) : null;
-      document.getElementById("prodModalTitle").textContent = p ? `Chỉnh sửa: ${p.name}` : "Thêm sản phẩm mới";
+      document.getElementById("prodModalTitle").textContent = p ? `Chỉnh sửa: ${p.variantGroup || p.name}` : "Thêm sản phẩm mới";
       document.getElementById("prodId").value = p ? p.id : "";
       document.getElementById("prodType").value = p ? (p.productType || "paper") : "paper";
-      document.getElementById("prodName").value = p ? p.name : "";
+      document.getElementById("prodName").value = p ? (p.variantGroup || p.name) : "";
+      const siblingBox = document.getElementById("prodVariantSiblings");
+      siblingBox.innerHTML = ""; siblingBox.dataset.for = "";
       document.getElementById("prodCategory").value = p ? p.category : "";
       document.getElementById("prodBaseUnit").value = p ? p.baseUnit : "tờ";
       document.getElementById("prodStock").value = p ? Number(p.stock || 0) : 0;
@@ -7840,8 +7842,12 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       document.getElementById("prodVariantNameGroup").style.display = id ? "" : "none";
       const siblings = group ? allProducts.filter(p => String(p.variantGroup || "") === group && String(p.id) !== id) : [];
       const box = document.getElementById("prodVariantSiblings");
-      box.style.display = siblings.length ? "" : "none";
-      box.innerHTML = siblings.map(p => `<div>${escapeHtml(p.variantName || p.name)}: <strong>${formatPackingNumber(p.stock)} ${escapeHtml(p.baseUnit || "")}</strong></div>`).join("");
+      box.style.display = siblings.length ? "flex" : "none";
+      // Chỉ dựng một lần cho mỗi lần mở form, để không xóa mất nội dung đang sửa.
+      if (siblings.length && box.dataset.for !== id) {
+        box.dataset.for = id;
+        box.innerHTML = `<div class="product-image-count">Các phân loại khác (tên và tồn kho)</div>` + siblings.map(p => `<div class="variant-edit-row" data-id="${escapeHtml(p.id)}" data-base-stock="${Number(p.stock || 0)}" style="display:flex; gap:6px; align-items:center;"><input type="text" class="input variant-edit-name" value="${escapeHtml(p.variantName || p.name)}" aria-label="Tên phân loại" style="flex:3; min-width:0;" /><input type="number" class="input variant-edit-stock" min="0" step="any" value="${Number(p.stock || 0)}" aria-label="Tồn kho ${escapeHtml(p.variantName || p.name)}" style="flex:1; min-width:0;" /><button type="button" class="btn btn-soft btn-sm" onclick="toggleVariantRemoval(this)">Xóa</button></div>`).join("");
+      }
       if (on && !id) {
         // Tồn kho nhập theo từng phân loại bên dưới.
         const stock = document.getElementById("prodStock");
@@ -7849,6 +7855,16 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
         stock.required = false;
         if (!document.querySelector(".variant-row")) addVariantRow();
       }
+    }
+
+    // Đánh dấu xóa; chỉ xóa thật khi bấm "Lưu sản phẩm".
+    function toggleVariantRemoval(btn) {
+      const row = btn.parentElement;
+      const removing = row.dataset.remove !== "1";
+      row.dataset.remove = removing ? "1" : "";
+      row.querySelectorAll("input").forEach(input => { input.disabled = removing; input.style.opacity = removing ? ".45" : ""; input.style.textDecoration = removing ? "line-through" : ""; });
+      btn.textContent = removing ? "Hoàn tác" : "Xóa";
+      btn.title = btn.textContent; btn.setAttribute("aria-label", btn.textContent);
     }
 
     function closeProductModal() {
@@ -7904,8 +7920,11 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
 
       // Có phân loại: mỗi phân loại là một bản ghi riêng, cùng nhóm, tồn riêng.
       const extraVariants = [];
+      const siblingEdits = [];
+      const removedVariantIds = [];
       if (document.getElementById("prodHasVariants").checked) {
-        const group = document.getElementById("prodVariantGroup").value || productPayload.name;
+        const group = productPayload.name;
+        const oldGroup = document.getElementById("prodVariantGroup").value;
         const ownName = document.getElementById("prodVariantName").value.trim();
         const rows = [...document.querySelectorAll(".variant-row")].map(row => ({ row, name: row.querySelector(".variant-name").value.trim(), stock: Number(row.querySelector(".variant-stock").value || 0) })).filter(v => v.name);
         if (productPayload.id ? !ownName : !rows.length) {
@@ -7913,10 +7932,35 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
           btn.disabled = false; btn.textContent = "Lưu sản phẩm";
           return;
         }
-        Object.assign(productPayload, { variantGroup: group, variantName: ownName });
+        const editRows = [...document.querySelectorAll(".variant-edit-row")];
+        if (editRows.some(row => row.dataset.remove !== "1" && !row.querySelector(".variant-edit-name").value.trim())) {
+          showToast("Nhập tên phân loại.");
+          btn.disabled = false; btn.textContent = "Lưu sản phẩm";
+          return;
+        }
+        // Tên bản ghi luôn là "Tên chung - Phân loại".
+        Object.assign(productPayload, { variantGroup: group, variantName: ownName, name: ownName ? `${group} - ${ownName}` : group });
+        editRows.forEach(row => {
+          const item = allProducts.find(x => String(x.id) === row.dataset.id);
+          if (!item) return;
+          if (row.dataset.remove === "1") { removedVariantIds.push(item.id); return; }
+          const variantName = row.querySelector(".variant-edit-name").value.trim();
+          const stock = Number(row.querySelector(".variant-edit-stock").value || 0);
+          const baseStock = Number(row.dataset.baseStock);
+          if (group === oldGroup && variantName === String(item.variantName || item.name) && stock === baseStock) return;
+          const images = Array.isArray(item.imageUrls) && item.imageUrls.length ? item.imageUrls.join("\n") : String(item.imageUrl || "");
+          siblingEdits.push({ ...item, imageUrl: images, variantGroup: group, variantName, name: `${group} - ${variantName}`, stock, baseStock, baseUnsizedStock: Number(item.unsizedStock || 0) });
+        });
         const base = { ...productPayload };
         Object.keys(productFormBaseStock).forEach(key => delete base[key]);
         rows.forEach(v => extraVariants.push({ row: v.row, product: { ...base, id: "", name: `${group} - ${v.name}`, variantName: v.name, stock: v.stock, unsizedStock: 0 } }));
+      }
+
+      // Bỏ đánh dấu "nhiều phân loại" mà không đổi tên: giữ tên đầy đủ để khỏi trùng tên nhóm.
+      else {
+        const group = document.getElementById("prodVariantGroup").value;
+        const ownName = document.getElementById("prodVariantName").value.trim();
+        if (productPayload.id && group && ownName && productPayload.name === group) productPayload.name = `${group} - ${ownName}`;
       }
 
       const priorProduct = productPayload.id ? allProducts.find(item => String(item.id) === String(productPayload.id)) : null;
@@ -7934,7 +7978,16 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
           allProducts = res.products || allProducts;
           variant.row.remove(); // đã lưu thì không gửi lại nếu dòng sau bị lỗi
         }
-        allProducts = res.products || [];
+        for (const item of siblingEdits) {
+          res = await callApi({ action: "save_product", product: item });
+          allProducts = res.products || allProducts;
+        }
+        for (const id of removedVariantIds) {
+          res = await callApi({ action: "delete_product", id });
+          allProducts = res.products || allProducts;
+          document.querySelector(`.variant-edit-row[data-id="${CSS.escape(String(id))}"]`)?.remove();
+        }
+        allProducts = res.products || allProducts;
         allOrders = res.orders || allOrders;
         populateCategorySuggestions();
         closeProductModal();
