@@ -13261,11 +13261,13 @@ html,body{overscroll-behavior-x:none}
 .wss>summary{cursor:pointer;min-height:36px;display:flex;align-items:center;justify-content:space-between;list-style:none}
 .wss>summary::-webkit-details-marker{display:none}
 .wss>summary::after{content:"Mở rộng";font-weight:400} .wss[open]>summary::after{content:"Thu gọn"}
-.sticky-foot{position:sticky;bottom:0;z-index:6;padding:10px 0}
-html body .sticky-foot{background:rgba(255,252,247,var(--ga,.46));-webkit-backdrop-filter:blur(var(--gb,7px)) saturate(1.8);backdrop-filter:blur(var(--gb,7px)) saturate(1.8)}
+html body .sticky-foot{position:sticky;bottom:0;z-index:6;padding:22px 0 14px;background:transparent!important;border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body .sticky-foot::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(transparent,rgba(255,255,255,.82) 34%,rgba(255,255,255,.94));-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);-webkit-mask-image:linear-gradient(transparent,#000 34%);mask-image:linear-gradient(transparent,#000 34%)}
+html body #tabSettings .set-card.open:has(.sticky-foot){padding-bottom:0!important;overflow-x:hidden}
+html body #tabSettings .set-card .sticky-foot::before{left:-18px;right:-18px}
 #tabSettings{animation:none!important}
 html body #tabSettings .set-card.open{background:rgba(255,252,247,var(--ga,.46))!important;-webkit-backdrop-filter:blur(var(--gb,7px)) saturate(1.8)!important;backdrop-filter:blur(var(--gb,7px)) saturate(1.8)!important}
-.modal-scroll .sticky-foot{bottom:-18px;margin:8px -18px -18px;padding:10px 18px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--border)}
+html body .modal-scroll .sticky-foot{bottom:-18px;margin:0 -18px -18px;padding:22px 18px calc(14px + env(safe-area-inset-bottom))}
 .sticky-foot>.btn:only-child{width:100%}
 @media (prefers-reduced-motion:reduce){html body .card.open .od-body{animation:none!important}}
 </style>
