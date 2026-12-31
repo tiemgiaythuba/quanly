@@ -13129,7 +13129,7 @@ document.addEventListener('click',function(e){if(e.target.id==='lgReset'){v=Obje
 /* Đổi tab: trang mới trượt vào từ phía của nút vừa bấm */
 var last=0;document.addEventListener('click',function(e){var btn=e.target.closest('.dock-btn');if(!btn)return;var all=[].slice.call(document.querySelectorAll('.dock-btn')),i=all.indexOf(btn);if(i===last)return;var dir=i>last?1:-1;last=i;
 if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-requestAnimationFrame(function(){var t=[].find.call(document.querySelectorAll('section[id^=tab]'),function(x){return x.offsetParent});if(t)t.animate([{translate:(24*dir)+'px 0'},{translate:'0 0'}],{duration:280,easing:'cubic-bezier(.22,1,.36,1)'})})},true);
+requestAnimationFrame(function(){var t=[].find.call(document.querySelectorAll('section[id^=tab]'),function(x){return x.offsetParent});if(t)t.animate([{translate:(14*dir)+'px 0'},{translate:'0 0'}],{duration:200,easing:'cubic-bezier(.22,1,.36,1)'})})},true);
 sync();apply();
 })();
 </script>
@@ -13241,22 +13241,30 @@ var m=document.getElementById('bellMenu');if(m)document.body.appendChild(m);
 <style>
 @media (max-width:719px){
  html body{--dw:min(340px,calc(100vw - 148px))}
- html body #adminNavDock .admin-dock{left:var(--dc);width:var(--dw);margin:0;box-sizing:border-box;translate:none}
- html body .admin-notes-dock:not(.open){left:calc(var(--dc) - var(--dw)/2 - 62px)!important;margin:0;translate:none}
+ html body{--sh:31px} html body.dock-plus{--sh:0px}
+ html body #adminNavDock .admin-dock{left:50%;width:var(--dw);margin:0;box-sizing:border-box;translate:var(--sh) 0;transition:translate .3s cubic-bezier(.22,1,.36,1),transform .3s,visibility .3s}
+ html body .admin-notes-dock{left:calc(50% - var(--dw)/2 - 62px)!important;margin:0;translate:var(--sh) 0;transition:translate .3s cubic-bezier(.22,1,.36,1),transform .3s,visibility .3s}
+ html body .admin-notes-dock.open{left:12px!important;right:12px;width:auto;translate:none;transition:none}
+ html body .admin-notes-dock.open .admin-notes-fab{margin-left:calc(50vw - var(--dw)/2 - 74px + var(--sh))}
+ html body .admin-notes-dock.open .admin-notes-panel{left:0;right:0;width:100%!important;max-width:440px;margin:0 auto}
  html body #adminNavDock .quick-order-fab{left:calc(50% + var(--dw)/2 + 10px)!important;margin:0;translate:none}
- html body{--dc:calc(50% + 31px)} html body.dock-plus{--dc:50%}
- html body .card.open .od-body{animation:sheetUp .32s cubic-bezier(.22,1,.36,1)}
- html body .modal-backdrop>:first-child{animation:sheetUp .32s cubic-bezier(.22,1,.36,1)!important}
+ html body .modal-backdrop:not(#adminConfirmModal){align-items:flex-end;justify-content:center;padding:0}
+ html body .modal-backdrop:not(#adminConfirmModal)>.modal-card{margin:0;border-radius:24px 24px 0 0}
+ #tabOrders,#tabPackaging,#tabProducts,#tabFaqs,#tabChats,#tabFeedback{animation:none!important}
+ html body .card.open .od-body{animation:sheetUp .34s cubic-bezier(.22,1,.36,1)}
+ html body .modal-backdrop>:first-child{animation:sheetUp .34s cubic-bezier(.22,1,.36,1)!important}
 }
-@keyframes sheetUp{from{transform:translateY(40px)}}
+@keyframes sheetUp{from{transform:translateY(100%)}}
 @keyframes adminTabEnter{from{opacity:0}to{opacity:1}}
 html,body{overscroll-behavior-x:none}
 #productsList .admin-product-card{margin:0 0 12px!important}
 .wss>summary{cursor:pointer;min-height:36px;display:flex;align-items:center;justify-content:space-between;list-style:none}
 .wss>summary::-webkit-details-marker{display:none}
 .wss>summary::after{content:"Mở rộng";font-weight:400} .wss[open]>summary::after{content:"Thu gọn"}
-.sticky-foot{position:sticky;bottom:0;z-index:6;padding:10px 0;background:rgba(255,252,247,.46);-webkit-backdrop-filter:blur(7px) saturate(1.8);backdrop-filter:blur(7px) saturate(1.8)}
-#tabSettings .set-card .sticky-foot{background:var(--tone,#F8F4EE)}
+.sticky-foot{position:sticky;bottom:0;z-index:6;padding:10px 0}
+html body .sticky-foot{background:rgba(255,252,247,var(--ga,.46));-webkit-backdrop-filter:blur(var(--gb,7px)) saturate(1.8);backdrop-filter:blur(var(--gb,7px)) saturate(1.8)}
+#tabSettings{animation:none!important}
+html body #tabSettings .set-card.open{background:rgba(255,252,247,var(--ga,.46))!important;-webkit-backdrop-filter:blur(var(--gb,7px)) saturate(1.8)!important;backdrop-filter:blur(var(--gb,7px)) saturate(1.8)!important}
 .modal-scroll .sticky-foot{bottom:-18px;margin:8px -18px -18px;padding:10px 18px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--border)}
 .sticky-foot>.btn:only-child{width:100%}
 @media (prefers-reduced-motion:reduce){html body .card.open .od-body{animation:none!important}}
@@ -13272,6 +13280,12 @@ html,body{overscroll-behavior-x:none}
    el.classList.add('sticky-foot');
   });
  }
+ /* Bấm ra ngoài cửa sổ thiết lập: chỉ đóng, không bấm xuyên xuống dưới */
+ addEventListener('click',e=>{
+  const c=$('#tabSettings .set-card.open');
+  if(!c||!e.target.isConnected||c.contains(e.target)||e.target.closest('.tg-select-menu,.modal-backdrop,#dtPicker,.toast'))return;
+  e.preventDefault();e.stopImmediatePropagation();c.querySelector('.set-close')?.click();
+ },true);
  addEventListener('load',stick); addEventListener('click',()=>setTimeout(stick,50),true);
  /* Vuốt / nút quay lại: đóng lớp trên cùng, rồi về tab trước */
  const tabs=[]; let going=false, orig=window.switchTab;
