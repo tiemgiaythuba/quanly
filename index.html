@@ -4078,7 +4078,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       }
 
       fxLoad(data.holidayEffects);
-      loadShopUi(data.shopUi); drawAccents(data.accentColor); fxTheme(data.holidayEffects || [], Number(data.serverNowMs || 0));
+      window.applyAdminLook?.(data.adminLook); loadShopUi(data.shopUi); drawAccents(data.accentColor); fxTheme(data.holidayEffects || [], Number(data.serverNowMs || 0));
       const policySrc = data.shipConfig || data.shippingPolicy || data;
       const custShipFee = policySrc.customerShipFee !== undefined
         ? Math.max(0, Number(policySrc.customerShipFee))
@@ -13121,7 +13121,8 @@ var a=document.createElementNS(NS,'feImage');a.setAttribute('result','m');a.setA
 var b=document.createElementNS(NS,'feDisplacementMap');b.setAttribute('in','SourceGraphic');b.setAttribute('in2','m');b.setAttribute('xChannelSelector','R');b.setAttribute('yChannelSelector','G');
 F.append(a,b);svg.appendChild(F);seen.set(el,{node:F});ro.observe(el)})}
 var wait;new MutationObserver(function(){clearTimeout(wait);wait=setTimeout(scan,80)}).observe(document.body,{childList:true,subtree:true});scan();
-function apply(save){var s=document.documentElement.style;s.setProperty('--ga',(100-v.c)/100);s.setProperty('--gb',v.b+'px');seen.forEach(function(f,el){draw(el)});if(save)try{localStorage.setItem('tg_glass',JSON.stringify(v))}catch(e){}}
+function apply(save){var s=document.documentElement.style;s.setProperty('--ga',(100-v.c)/100);s.setProperty('--gb',v.b+'px');seen.forEach(function(f,el){draw(el)});if(save)try{localStorage.setItem('tg_glass',JSON.stringify(v));window.pushAdminLook&&window.pushAdminLook()}catch(e){}}
+window.setAdminGlass=function(o){v=Object.assign({},d,o);apply(false);paint();try{localStorage.setItem('tg_glass',JSON.stringify(v))}catch(e){}};
 var ids={lgClear:'c',lgBlur:'b',lgBend:'r'};
 function paint(){for(var i in ids){var e=document.getElementById(i);if(!e)continue;e.style.setProperty('--p',(e.value-e.min)/(e.max-e.min)*100+'%');document.getElementById(i+'O').textContent=e.value+(i==='lgClear'?'%':'px')}}
 function sync(){for(var i in ids){var e=document.getElementById(i);if(e)e.value=v[ids[i]]}paint()}
@@ -13234,8 +13235,9 @@ function paint(){var s=document.documentElement.style;var m=document.querySelect
 [].forEach.call(list.children,function(b,i){b.setAttribute('aria-checked',String(P[i].slice(1).join()===cur.join()))})}
 P.forEach(function(t){var b=document.createElement('button');b.type='button';b.setAttribute('role','radio');var i=document.createElement('i');i.style.background='linear-gradient(135deg,'+t[2]+','+t[3]+','+t[4]+')';b.append(i,t[0]);b.onclick=function(){cur=t.slice(1);paint()};list.appendChild(b)});
 inputs.forEach(function(e,i){e.oninput=function(){cur=cur.slice();cur[i]=e.value;paint()}});
-document.getElementById('bgSave').onclick=function(){try{localStorage.setItem('tg_bg',JSON.stringify(cur));if(window.adminPend)applyAccent(window.adminPend);showToast('Đã lưu màu trang quản lý')}catch(e){showToast('Máy này không cho lưu')}};
+document.getElementById('bgSave').onclick=function(){try{localStorage.setItem('tg_bg',JSON.stringify(cur));if(window.adminPend)applyAccent(window.adminPend);showToast('Đã lưu màu trang quản lý');window.pushAdminLook&&window.pushAdminLook()}catch(e){showToast('Máy này không cho lưu')}};
 paint();
+window.setAdminBg=function(a){cur=a.slice();window.adminPend=null;paint();try{localStorage.setItem('tg_bg',JSON.stringify(cur))}catch(e){}};
 var m=document.getElementById('bellMenu');if(m)document.body.appendChild(m);
 })();
 </script>
@@ -13610,5 +13612,38 @@ html body #monthRev[hidden]{display:none}
 html body #monthRev b{font-size:16px} html body #monthRev b.tax{color:var(--son)}
 html body .scope-row{margin-bottom:12px}
 </style>
+<style>
+html body #tabOrders .scope-row{align-items:stretch}
+html body #tabOrders .scope-row>.scope-switch,html body #tabOrders .scope-row>#monthRev{margin:0!important;box-sizing:border-box}
+html body #tabOrders .scope-row>#monthRev{align-items:center;align-content:center;padding-block:0;min-height:44px}
+@media (min-width:720px){
+ html body #tabOrders .tg-select:has(#orderMonthFilter),html body #tabOrders select#orderMonthFilter{width:220px!important;flex:0 0 220px}
+ html body #tabOrders .tg-select:has(#orderMonthFilter) .tg-select-trigger{width:100%}
+}
+</style>
+<script>
+/* Đồng bộ màu trang quản lý giữa các thiết bị */
+(()=>{
+ let timer, pending=false, last='';
+ const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+ window.pushAdminLook=()=>{
+  pending=true;clearTimeout(timer);
+  timer=setTimeout(async()=>{
+   const look={bg:read('tg_bg'),accent:localStorage.getItem('tg_accent_admin'),glass:read('tg_glass')};
+   try{const r=await callApi({action:'save_settings',adminLook:look});if(!r||r.ok===false)throw new Error(r?.error);}
+   catch(e){showToast('Màu mới chỉ lưu trên máy này, chưa đồng bộ được');}
+   pending=false;
+  },1200);
+ };
+ window.applyAdminLook=look=>{
+  const key=JSON.stringify(look||null);
+  if(!look||pending||key===last)return;
+  last=key;
+  if(look.bg)window.setAdminBg?.(look.bg);
+  if(look.accent)window.applyAccent?.(look.accent);
+  if(look.glass)window.setAdminGlass?.(look.glass);
+ };
+})();
+</script>
 </body>
 </html>
