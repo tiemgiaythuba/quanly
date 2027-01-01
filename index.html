@@ -1201,7 +1201,15 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
           <p style="font-size:12px;color:var(--muted);margin:10px 0">Lưu trên máy này. Khúc xạ chỉ hiện trên Chrome, Edge, Android.</p>
           <div class="lg-actions"><button type="button" class="btn btn-soft btn-sm" id="lgReset">Mặc định</button><button type="button" class="btn btn-primary btn-sm" id="lgSave">Lưu</button></div>
         </div>
-        <div class="card" id="accentBox">
+        <div class="card" id="shopGlassBox">
+<div class="card-top"><strong style="font-size:14px; color:var(--primary);">Kính mờ trang khách</strong></div>
+<label for="sgC" style="display:block;font-size:13px">Độ trong: <output id="sgCO">54</output></label><input type="range" id="sgC" min="10" max="90" value="54" style="width:100%" oninput="sgCO.value=this.value">
+<label for="sgB" style="display:block;font-size:13px;margin-top:8px">Độ mờ: <output id="sgBO">7</output></label><input type="range" id="sgB" min="0" max="24" value="7" style="width:100%" oninput="sgBO.value=this.value">
+<label for="sgR" style="display:block;font-size:13px;margin-top:8px">Độ khúc xạ: <output id="sgRO">0</output></label><input type="range" id="sgR" min="0" max="60" value="0" style="width:100%" oninput="sgRO.value=this.value">
+<p style="font-size:12px;color:var(--muted);margin:6px 0 0">Khúc xạ chỉ hiện trên Chrome, Edge, Android.</p>
+<button type="button" class="btn btn-primary btn-sm" style="margin-top:10px" onclick="saveShopUi({glass:{c:+sgC.value,b:+sgB.value,r:+sgR.value}},'Đã lưu kính mờ trang khách')">Lưu</button>
+</div>
+<div class="card" id="accentBox">
           <div class="card-top"><strong style="font-size:14px; color:var(--primary);">Màu trang khách</strong></div>
           <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">Chỉ đổi trang khách. Màu dịp lễ được ưu tiên.</p>
           <p class="look-h">Màu nền</p>
@@ -12170,6 +12178,7 @@ function renderWaitTool() {
   document.getElementById("toolBody").innerHTML = Object.entries(groups).map(([name, list]) => `<div ${TOOL_CARD}><strong>${escapeHtml(name)} · ${list.length} khách</strong>${list.map(w => `
     <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center">
       <span style="flex:1">${escapeHtml(w.contactType || "")}: ${escapeHtml(w.contactValue || "")}${w.note ? ` · ${escapeHtml(w.note)}` : ""}</span>
+          ${w.contactType === "Zalo" ? `<a class="btn btn-soft btn-sm" href="https://zalo.me/${encodeURIComponent(String(w.contactValue || "").replace(/\D/g, ""))}" target="_blank" rel="noopener">Mở Zalo</a>` : ""}
       <button type="button" class="btn btn-soft btn-sm" onclick="copyWaitMessage('${escapeAttrJs(w.waitId)}')">Chép tin nhắn</button>
       <button type="button" class="btn btn-primary btn-sm" onclick="markWaiter('${escapeAttrJs(w.waitId)}',this)">Đã báo</button>
     </div>`).join("")}</div>`).join("") || "Chưa có khách nào đang chờ.";
@@ -12403,6 +12412,7 @@ async function saveLook(btn){
 function loadShopUi(u){
   if(!u)return;drawTones(u.tone);
   uiFont.value=u.font||'md';uiNoticeOn.checked=!!u.noticeOn;uiPaused.checked=!!u.paused;uiNotice.value=u.notice||'';uiPauseMsg.value=u.pauseMsg||'';
+ if(u.glass){sgC.value=sgCO.value=u.glass.c;sgB.value=sgBO.value=u.glass.b;sgR.value=sgRO.value=u.glass.r||0;}
 }
 function accentGrid(id,cur,cols,pick){
   const sug=suggestAccents(cols),keys=[...sug,...Object.keys(ACCENTS).filter(k=>!sug.includes(k))];
