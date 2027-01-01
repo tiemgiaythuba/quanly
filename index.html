@@ -13459,21 +13459,26 @@ html body .ov-stats #orderStats .consign-stat{grid-column:1/-1}
 })();
 </script>
 <style>
+#tabOverview>.ov-stats,#ovMonth{display:none!important}
 #tabOverview>#ovBento{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0}
 #ovBento>*{min-width:0;margin:0!important}
-#ovSide{display:flex;flex-direction:column;gap:14px} #ovSide>*{margin:0!important}
-#ovMonth,#tabOverview .ov-stats>h3{display:none!important}
-#tabOverview>.ov-stats{display:none!important}
-html body #ovSide #monthlySummaryCard{background:linear-gradient(135deg,rgba(181,71,47,.13),rgba(255,255,255,.55))}
-html body #ovSide .month-summary-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 0}
-html body #ovSide .month-summary-grid>*:nth-child(2){grid-column:1/-1;order:-1;zoom:1.2;border:0}
-#ovBento .stats-collapse-toggle{display:none!important} #ovBento #orderStatsContent{display:block!important}
-html body #ovBento #orderStats.stats-bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0 0}
-html body #ovBento #orderStats .consign-stat{grid-column:1/-1}
-@media (min-width:1000px){#tabOverview>#ovBento{grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:stretch}#ovBento>.wide{grid-column:1/-1}html body #ovBento #orderStats.stats-bar{grid-template-columns:repeat(4,minmax(0,1fr))}}
-#ovChart svg{width:100%;height:auto;display:block;margin-top:8px} #ovChart text{font-size:11px;fill:var(--muted)}
-.lg{display:flex;gap:16px;margin-top:8px;font-size:13px}.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
-#ovTip{margin-top:8px;font-weight:700;font-size:14px}
+@media (min-width:1000px){#tabOverview>#ovBento{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}#ovBento>.wide{grid-column:1/-1}}
+#tabOverview .ov-range{display:flex;flex-wrap:wrap;max-width:100%} #tabOverview .ov-range button{white-space:nowrap;padding:0 12px}
+.lg{display:flex;flex-wrap:wrap;gap:8px 22px;margin:10px 0 14px}.lg small{display:block;color:var(--muted)}.lg b{font-size:20px}
+.lg i,.key{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.bars{display:flex;align-items:flex-end;gap:clamp(6px,2%,18px);height:210px;overflow-x:auto;border-bottom:1px solid var(--border)}
+.col{flex:1;min-width:26px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;border:0;background:none;padding:0;font:inherit;cursor:pointer}
+.col em{font-style:normal;font-size:11px;color:var(--muted);margin-bottom:4px}
+.col u{display:flex;align-items:flex-end;width:100%;max-width:46px;border-radius:12px 12px 4px 4px;background:rgba(181,71,47,.22);overflow:hidden;min-height:3px}
+.col u i{display:block;width:100%;background:linear-gradient(#CE7660,#B5472F);border-radius:10px 10px 0 0}
+.col:hover u,.col:focus-visible u{background:rgba(181,71,47,.36)}
+.xs{display:flex;gap:clamp(6px,2%,18px);font-size:11px;color:var(--muted);margin-top:6px}.xs span{flex:1;min-width:26px;text-align:center}
+#ovTip{margin-top:10px;font-size:13px;font-weight:700}
+.cs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.cs>div{padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.55);border:1px solid #fff}
+.cs small{display:block;color:var(--muted)}.cs b{font-size:18px}
+.cs>.hl{background:linear-gradient(135deg,rgba(181,71,47,.16),rgba(255,255,255,.5))}.cs>.hl b{color:var(--son)}
+.meter{height:10px;border-radius:9px;background:rgba(87,66,54,.1);overflow:hidden;margin:14px 0 6px}.meter i{display:block;height:100%;background:linear-gradient(90deg,#8FB59A,#5F8A6B)}
 #ovTop{padding:18px}
 .tp{display:grid;grid-template-columns:30px 48px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px;border-radius:16px}
 .tp:first-of-type{background:linear-gradient(100deg,rgba(181,71,47,.12),transparent)}
@@ -13489,47 +13494,74 @@ html body #ovBento #orderStats .consign-stat{grid-column:1/-1}
  const $=id=>document.getElementById(id), tab=$('tabOverview'), chart=$('ovChart');
  if(!tab||!chart)return;
  const el=(id,cls)=>{const d=document.createElement('div');d.id=id;d.className=cls||'';return d;};
- const bento=el('ovBento'), side=el('ovSide'), top=el('ovTop','card ov-card wide');
- const main=chart.closest('.card'), all=$('orderStatsSection');
- side.append($('monthlySummaryCard'),$('ovMix'));all.classList.add('wide');
- bento.append(main,side,all,top);tab.append(bento);
+ const bento=el('ovBento'), con=el('ovCon','card ov-card'), top=el('ovTop','card ov-card wide'), mix=$('ovMix');
+ const main=chart.closest('.card');mix.classList.add('wide');
+ bento.append(main,con,top,mix);tab.append(bento);
  main.querySelector('strong').textContent='Doanh thu và thực nhận';
+ const range=tab.querySelector('.ov-range');
+ let mode='30';
+ for(const [m,t] of [['month','Tháng này'],['all','Toàn thời gian']]){const b=document.createElement('button');b.type='button';b.dataset.days=m;b.textContent=t;range.append(b);}
  const DAY=864e5, dayOf=ms=>Math.floor((ms+7*36e5)/DAY);
- const done=()=>allOrders.filter(o=>!isConsignmentOrder(o)&&o.status==='Hoàn thành');
- function drawChart(){
-  const today=dayOf(Date.now()), step=ovDays>30?7:1, n=Math.ceil(ovDays/step), start=today-n*step+1;
-  const data=Array.from({length:n},(_,i)=>({d:start+i*step,r:0,t:0}));
-  for(const o of done()){const i=Math.floor((dayOf(parseVnDateMs(getOrderRevenueRecordedAt(o)))-start)/step);
-   if(data[i]){data[i].r+=getOrderGross(o);data[i].t+=getOrderGross(o)-getOrderCourierShip(o);}}
-  const max=Math.max(1,...data.map(x=>x.r)), W=640,H=250,L=46,B=24,w=(W-L)/n, y=v=>H-B-Math.max(0,v)/max*(H-B-10);
-  const short=v=>v>=1e6?(v/1e6).toFixed(1).replace('.',',')+'tr':Math.round(v/1e3)+'k';
-  const day=d=>{const x=new Date(d*DAY);return x.getUTCDate()+'/'+(x.getUTCMonth()+1);};
-  const tip=x=>`${step>1?'Tuần từ ':''}${day(x.d)} · Doanh thu ${fmtVND(x.r)} · Thực nhận ${fmtVND(x.t)}`;
-  let g=[0,.5,1].map(k=>`<line x1="${L}" x2="${W}" y1="${y(max*k)}" y2="${y(max*k)}" stroke="rgba(87,66,54,.12)"/><text x="0" y="${y(max*k)+4}">${short(max*k)}</text>`).join('');
-  data.forEach((x,i)=>{const X=L+i*w,b=w*.34;
-   g+=`<g data-tip="${tip(x)}"><rect x="${X}" y="0" width="${w}" height="${H-B}" fill="transparent"/><rect x="${X+w*.14}" y="${y(x.r)}" width="${b}" height="${H-B-y(x.r)}" rx="3" fill="#B5472F"/><rect x="${X+w*.52}" y="${y(x.t)}" width="${b}" height="${H-B-y(x.t)}" rx="3" fill="#5F8A6B"/></g>`;
-   if(i%Math.ceil(n/6)===0)g+=`<text x="${X}" y="${H-6}">${day(x.d)}</text>`;});
-  const sum=k=>data.reduce((t,x)=>t+x[k],0);
-  chart.innerHTML=`<div class="lg"><span><i style="background:#B5472F"></i>Doanh thu <b>${fmtVND(sum('r'))}</b></span><span><i style="background:#5F8A6B"></i>Thực nhận <b>${fmtVND(sum('t'))}</b></span></div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Doanh thu và thực nhận">${g}</svg><div id="ovTip">${tip(data[n-1])}</div>`;
+ const dayV=v=>dayOf(parseVnDateMs(v)||Date.parse(v));
+ const made=o=>dayV(getOrderRevenueRecordedAt(o));
+ const date=d=>new Date(d*DAY), dm=d=>date(d).getUTCDate()+'/'+(date(d).getUTCMonth()+1);
+ const short=v=>!v?'':v>=1e6?(v/1e6).toFixed(1).replace('.',',')+'tr':Math.round(v/1e3)+'k';
+ const within=(d,[a,b])=>d>=a&&d<=b;
+ function periods(){
+  const today=dayOf(Date.now()), x=date(today), y=x.getUTCFullYear(), m=x.getUTCMonth();
+  if(mode==='all'){const ds=allOrders.map(made).filter(Number.isFinite);return [[ds.reduce((a,b)=>Math.min(a,b),today),today],null];}
+  if(mode==='month'){const a=Date.UTC(y,m,1)/DAY,pa=Date.UTC(y,m-1,1)/DAY;return [[a,today],[pa,Math.min(a-1,pa+today-a)]];}
+  const n=Number(mode);return [[today-n+1,today],[today-2*n+1,today-n]];
  }
- chart.addEventListener('pointerover',e=>{const t=e.target.closest('[data-tip]');if(t)$('ovTip').textContent=t.dataset.tip;});
- chart.addEventListener('click',e=>{const t=e.target.closest('[data-tip]');if(t)$('ovTip').textContent=t.dataset.tip;});
- function drawTop(){
+ const sale=p=>allOrders.filter(o=>!isConsignmentOrder(o)&&within(made(o),p));
+ function stats(p){const all=sale(p),live=all.filter(o=>o.status!=='Đã hủy'),done=live.filter(o=>o.status==='Hoàn thành');
+  const rev=done.reduce((t,o)=>t+getOrderGross(o),0);
+  return {rev,net:rev-done.reduce((t,o)=>t+getOrderCourierShip(o),0),n:live.length,avg:done.length?rev/done.length:0,cancel:all.length-live.length,done};}
+ function draw(){
+  const [cur,prev]=periods(), c=stats(cur), q=prev&&stats(prev);
+  range.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.days===mode)));
+  const delta=k=>!q?'Từ trước đến nay':!q[k]?'Kỳ trước chưa có số liệu':(c[k]>=q[k]?'▲ Tăng ':'▼ Giảm ')+Math.abs(Math.round((c[k]/q[k]-1)*100))+'%';
+  $('ovKpis').innerHTML=[['Doanh thu',fmtVND(c.rev),delta('rev')],['Thực nhận',fmtVND(c.net),delta('net')],['Số đơn',c.n,c.cancel+' đơn hủy'],['Trung bình mỗi đơn hoàn thành',fmtVND(Math.round(c.avg)),delta('avg')]]
+   .map(([l,v,d])=>`<div class="card ov-card"><small>${l}</small><div style="font-size:24px;font-weight:800;margin:4px 0">${v}</div><small>${d}</small></div>`).join('');
+  /* Biểu đồ: cột nhạt = doanh thu, phần đậm = thực nhận */
+  const [a,b]=cur, buckets=[];
+  if(mode==='all'){for(let d=a;d<=b;){const x=date(d),next=Date.UTC(x.getUTCFullYear(),x.getUTCMonth()+1,1)/DAY;buckets.push({a:d,b:Math.min(b,next-1),l:'T'+(x.getUTCMonth()+1)+'/'+x.getUTCFullYear()%100});d=next;}}
+  else{const len=b-a+1,step=len<=10?1:len<=35?5:15;for(let d=a;d<=b;d+=step)buckets.push({a:d,b:Math.min(b,d+step-1),l:dm(d)});}
+  for(const k of buckets){k.r=0;k.t=0;for(const o of c.done)if(within(made(o),[k.a,k.b])){k.r+=getOrderGross(o);k.t+=getOrderGross(o)-getOrderCourierShip(o);}}
+  const max=Math.max(1,...buckets.map(k=>k.r));
+  const tip=k=>`${dm(k.a)}${k.b>k.a?' – '+dm(k.b):''}: doanh thu ${fmtVND(k.r)}, thực nhận ${fmtVND(k.t)}`;
+  chart.innerHTML=`<div class="lg"><div><small><i style="background:rgba(181,71,47,.3)"></i>Doanh thu</small><b>${fmtVND(c.rev)}</b></div><div><small><i style="background:#B5472F"></i>Thực nhận</small><b>${fmtVND(c.net)}</b></div></div><div class="bars">${buckets.map(k=>`<button type="button" class="col" data-tip="${tip(k)}" aria-label="${tip(k)}"><em>${short(k.r)}</em><u style="height:${k.r/max*85}%"><i style="height:${k.r?Math.max(0,k.t)/k.r*100:0}%"></i></u></button>`).join('')}</div><div class="xs">${buckets.map(k=>`<span>${k.l}</span>`).join('')}</div><div id="ovTip">Chạm vào cột để xem chi tiết</div>`;
+  /* Ký gửi */
+  const list=allOrders.filter(o=>isConsignmentOrder(o)&&o.status!=='Đã hủy'), ids=new Set(list.map(o=>String(o.orderId)));
+  const led=allConsignmentEntries.filter(e=>ids.has(String(e.orderId)));
+  const sum=(r,k)=>r.filter(e=>e.kind===k).reduce((t,e)=>t+Number(e.amount||0),0);
+  const inP=mode==='all'?led:led.filter(e=>within(dayV(e.date),cur));
+  const goods=(mode==='all'?list:list.filter(o=>within(made(o),cur))).reduce((t,o)=>t+getConsignmentGoodsValue(o),0);
+  const due=sum(inP,'due'),got=sum(inP,'received'),owe=sum(led,'due')-sum(led,'received'),paid=sum(led,'due')?Math.min(100,Math.round(sum(led,'received')/sum(led,'due')*100)):0;
+  con.innerHTML=`<strong>Ký gửi</strong><div class="cs"><div><small>Tiền hàng gửi</small><b>${fmtVND(goods)}</b></div><div><small>Đã bán</small><b>${fmtVND(due)}</b></div><div><small>Đã nhận</small><b>${fmtVND(got)}</b></div><div class="hl"><small>Còn phải thu</small><b>${fmtVND(owe)}</b></div></div><div class="meter"><i style="width:${paid}%"></i></div><small>${sum(led,'due')?'Đã thu '+paid+'% tiền hàng đã bán':'Chưa ghi nhận hàng đã bán'}</small>`;
+  /* Top mẫu và khách hàng theo cùng bộ lọc */
   const tally={};
   const add=(id,name,u,order)=>{const pr=allProducts.find(x=>id?x.id===id:x.name===name),k=pr?.id||id||name;if(!k||!(u>0))return;
    const t=tally[k]||(tally[k]={name:pr?.name||name,pr,u:0,o:new Set()});t.u+=u;t.o.add(order);};
-  for(const o of allOrders){if(o.status==='Đã hủy'||isConsignmentOrder(o))continue;let items=[];try{items=JSON.parse(o.itemsJson||'[]');}catch(e){}
-   for(const it of items){if(!it||it.buyMode==='custom')continue;const q=Math.max(1,Number(it.qty||1));
-    if(it.buyMode==='mix'&&Array.isArray(it.mixBreakdown))it.mixBreakdown.forEach(m=>add(m.id,m.name,Math.max(1,Number(m.units||0))*q,o.orderId));
-    else add(it.id,it.name,Number(it.baseUnits||q),o.orderId);}}
-  const list=Object.values(tally).sort((a,b)=>b.u-a.u), total=list.reduce((t,x)=>t+x.u,0);
-  top.innerHTML='<strong>Top mẫu đặt nhiều</strong> <small>· toàn thời gian, gồm đơn Mix</small>'+list.slice(0,5).map((x,i)=>{
+  for(const o of sale(cur)){if(o.status==='Đã hủy')continue;let items=[];try{items=JSON.parse(o.itemsJson||'[]');}catch(e){}
+   for(const it of items){if(!it||it.buyMode==='custom')continue;const n=Math.max(1,Number(it.qty||1));
+    if(it.buyMode==='mix'&&Array.isArray(it.mixBreakdown))it.mixBreakdown.forEach(m=>add(m.id,m.name,Math.max(1,Number(m.units||0))*n,o.orderId));
+    else add(it.id,it.name,Number(it.baseUnits||n),o.orderId);}}
+  const rank=Object.values(tally).sort((x,y)=>y.u-x.u), total=rank.reduce((t,x)=>t+x.u,0);
+  top.innerHTML='<strong>Top mẫu đặt nhiều</strong> <small>· gồm đơn Mix</small>'+(rank.slice(0,5).map((x,i)=>{
    const pr=x.pr||{},img=[pr.images?.[0]?.url||pr.images?.[0],pr.image,pr.imageUrl,pr.img].find(v=>typeof v==='string'&&v);
    const stock=pr.id&&Number(pr.stock||0)<=5?` · <b style="color:var(--son)">Còn ${Number(pr.stock||0)}</b>`:'';
-   return `<div class="tp"><span class="rk">${i+1}</span>${img?`<img src="${escapeHtml(img)}" alt="" loading="lazy">`:'<span class="ph"></span>'}<div><b>${escapeHtml(x.name)}</b> <small>${Math.round(x.u/total*100)}% lượng đặt${stock}</small><div class="tr"><i style="width:${x.u/list[0].u*100}%"></i></div></div><div class="v"><b>${x.u}</b><small>${escapeHtml(pr.baseUnit||'tờ')} · ${x.o.size} đơn</small></div></div>`;}).join('');
+   return `<div class="tp"><span class="rk">${i+1}</span>${img?`<img src="${escapeHtml(img)}" alt="" loading="lazy">`:'<span class="ph"></span>'}<div><b>${escapeHtml(x.name)}</b> <small>${Math.round(x.u/total*100)}% lượng đặt${stock}</small><div class="tr"><i style="width:${x.u/rank[0].u*100}%"></i></div></div><div class="v"><b>${x.u}</b><small>${escapeHtml(pr.baseUnit||'tờ')} · ${x.o.size} đơn</small></div></div>`;}).join('')||'<p>Chưa có đơn trong khoảng này.</p>');
+  const key=o=>String(o.phone||'').replace(/\D/g,'').replace(/^84/,'0');
+  const buyers=new Set(sale(cur).filter(o=>o.status!=='Đã hủy').map(key).filter(Boolean));
+  const before=new Set(sale([-Infinity,cur[0]-1]).filter(o=>o.status!=='Đã hủy').map(key));
+  const back=[...buyers].filter(k=>before.has(k)).length;
+  mix.innerHTML=`<strong>Khách hàng</strong><div class="cs"><div><small>${mode==='all'?'Tổng số khách':'Khách mới'}</small><b>${buyers.size-back}</b></div>${mode==='all'?'':`<div><small>Khách quay lại</small><b>${back}</b></div>`}</div>`;
  }
+ chart.addEventListener('click',e=>{const t=e.target.closest('[data-tip]');if(t)$('ovTip').textContent=t.dataset.tip;});
  const base=window.renderOverview;
- window.renderOverview=function(...a){const r=base.apply(this,a);drawChart();drawTop();return r;};
+ window.renderOverview=function(...x){const r=base.apply(this,x);draw();return r;};
+ range.querySelectorAll('button').forEach(b=>b.onclick=()=>{mode=b.dataset.days;if(Number(mode))ovDays=Number(mode);window.renderOverview();});
  window.renderOverview();
 })();
 </script>
