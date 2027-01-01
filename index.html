@@ -2050,6 +2050,16 @@ document.getElementById('shopGlassBox').addEventListener('input',paintShopGlass)
           <div id="qoPasteCustomerHint" class="paste-helper" role="status" aria-live="polite" style="display:none;"></div>
         </div>
 
+        <div class="form-group">
+          <div class="qo-title-chips" role="group" aria-label="Xưng hô">
+            <button type="button" class="qo-chip" data-title="Anh" aria-pressed="false" onclick="selectQoTitle(this)">Anh</button>
+            <button type="button" class="qo-chip" data-title="Chị" aria-pressed="false" onclick="selectQoTitle(this)">Chị</button>
+            <button type="button" class="qo-chip" data-title="Bạn" aria-pressed="false" onclick="selectQoTitle(this)">Bạn</button>
+            <button type="button" class="qo-chip" data-title="Khác" aria-pressed="false" onclick="selectQoTitle(this)">Tự nhập</button>
+          </div>
+          <input type="text" id="qoCustTitleCustom" class="input" maxlength="20" placeholder="Nhập cách xưng hô (vd: em, cô, chú...)" style="margin-top:6px; display:none;" />
+        </div>
+
         <div class="grid-3">
           <div class="form-group">
             <label for="qoChannel">Kênh bán *</label>
@@ -9660,13 +9670,15 @@ ${auditHtml}
         : "";
       const expDisplay = formatVnDateDisplay(v.expiresAt);
       const expDesc = expDisplay ? `\n• Hạn sử dụng: đến ${expDisplay}` : "";
-      const greeting = v.customerName ? `Chào ${v.customerName}, ` : "Chào bạn, ";
+      const sourceOrder = v.sourceOrderId ? allOrders.find(o => String(o.orderId) === String(v.sourceOrderId)) : null;
+      const { pronoun, pronounCap, greeting } = formatSalutation(v.customerTitle || sourceOrder?.customerTitle, v.customerName);
+      const greetingLine = v.customerName || v.customerTitle || sourceOrder?.customerTitle ? `Chào ${greeting}, ` : "Chào bạn, ";
 
       const msg = layoutMessage([
-        `${greeting}Tiệm giấy Thứ Ba gửi tặng bạn mã ưu đãi riêng cho lần đặt giấy tiếp theo ạ:`,
+        `${greetingLine}Tiệm giấy Thứ Ba gửi tặng ${pronoun} mã ưu đãi riêng cho lần đặt giấy tiếp theo ạ:`,
         `• Mã voucher: ${v.code}`,
         `• Ưu đãi: ${discountDesc}${minDesc}${expDesc}`,
-        `Bạn chỉ cần nhập mã ${v.code} tại mục Giỏ hàng trên trang đặt giấy của tiệm nhé. Cảm ơn bạn thật nhiều!`
+        `${pronounCap} chỉ cần nhập mã ${v.code} tại mục Giỏ hàng trên trang đặt giấy của tiệm nhé. Cảm ơn ${pronoun} thật nhiều!`
       ]);
 
       copyTextToClipboard(msg, `Đã copy tin nhắn tặng mã ${v.code}`);
@@ -10293,33 +10305,35 @@ ${auditHtml}
       }
 
       if (tplType === "confirm") {
+        const { pronoun, pronounCap, greeting } = formatSalutation(o.customerTitle, o.customerName);
         const msg = layoutMessage([
-          `Chào ${o.customerName}, Tiệm giấy Thứ Ba xác nhận đơn hàng #${o.orderId} của bạn ạ:`,
+          `Chào ${greeting}, Tiệm giấy Thứ Ba xác nhận đơn hàng #${o.orderId} của ${pronoun} ạ:`,
           `• Sản phẩm: ${o.itemsSummary}`,
           `• Người nhận: ${o.customerName} — ${cleanPhone}`,
           `• Địa chỉ: ${o.address}`,
           `• Thanh toán: ${payText}`,
           hasPreorder ? `• Thời gian hoàn thiện: Đơn có sản phẩm đặt trước, tiệm sẽ hoàn thiện và giao chung sau 1–3 tuần ạ.` : "",
           o.trackingCode ? `• Mã vận đơn: ${o.trackingCode}` : "",
-          `Bạn kiểm tra lại thông tin giúp tiệm để tiệm gói gửi đi sớm nhé! Cảm ơn bạn đã ghé Tiệm giấy Thứ Ba.`
+          `${pronounCap} kiểm tra lại thông tin giúp tiệm để tiệm gói gửi đi sớm nhé! Cảm ơn ${pronoun} đã ghé Tiệm giấy Thứ Ba.`
         ]);
         copyTextToClipboard(msg, `Đã copy mẫu xác nhận đơn #${o.orderId}`);
         return;
       }
 
       if (tplType === "shipped") {
+        const { pronoun, greeting } = formatSalutation(o.customerTitle, o.customerName);
         const trackCode = (document.getElementById("trackInp_" + o.orderId)?.value || o.trackingCode || "").trim();
         const carrierInfo = trackCode ? detectTrackingCarrier(trackCode) : null;
         const groupLink = document.getElementById("zaloGroupLinkInput")?.value.trim() || "";
         const groupQrUrl = document.getElementById("zaloGroupQrInput")?.value.trim() || "";
         const msg = layoutMessage([
-          `Chào ${o.customerName}, Tiệm giấy Thứ Ba đã gói và gửi đơn #${o.orderId} qua bưu cục rồi ạ!`,
+          `Chào ${greeting}, Tiệm giấy Thứ Ba đã gói và gửi đơn #${o.orderId} qua bưu cục rồi ạ!`,
           trackCode
             ? `• Mã vận đơn (${carrierInfo.carrier}): ${trackCode}\n• Link theo dõi hành trình: ${carrierInfo.url}`
             : `• Tiệm sẽ cập nhật mã vận đơn ngay khi bưu cục quét kiện hàng nhé.`,
           `• ${getOrderPaymentSummaryText(o)}`,
-          `Khi nhận được giấy bạn quay video mở hộp giúp tiệm để được hỗ trợ tốt nhất nhé. Cảm ơn bạn thật nhiều!`,
-          groupLink ? `Mời bạn tham gia nhóm Zalo cộng đồng Tiệm giấy Thứ Ba để nhận thông báo mẫu giấy mới & ưu đãi dành riêng thành viên: ${groupLink}` : "",
+          `Khi nhận được giấy ${pronoun} quay video mở hộp giúp tiệm để được hỗ trợ tốt nhất nhé. Cảm ơn ${pronoun} thật nhiều!`,
+          groupLink ? `Mời ${pronoun} tham gia nhóm Zalo cộng đồng Tiệm giấy Thứ Ba để nhận thông báo mẫu giấy mới & ưu đãi dành riêng thành viên: ${groupLink}` : "",
           groupQrUrl ? `Mã QR tham gia nhóm Zalo: ${groupQrUrl}` : ""
         ]);
         copyTextToClipboard(msg, `Đã copy tin nhắn gửi bưu cục #${o.orderId}`);
@@ -10327,6 +10341,7 @@ ${auditHtml}
       }
 
       if (tplType === "remind_qr") {
+        const { pronoun, greeting } = formatSalutation(o.customerTitle, o.customerName);
         const transfer = getOrderTransferReminderDetails(o);
         if (transfer.amount <= 0) { showToast(transfer.label === "Đã thanh toán đủ" ? "Đơn này đã thanh toán đủ." : "Phần còn lại của đơn này thu COD, không cần nhắc chuyển khoản."); return; }
         const bankId = String(document.getElementById("bankIdInput")?.value || "").trim().toUpperCase();
@@ -10338,12 +10353,12 @@ ${auditHtml}
           : "";
 
         const msg = layoutMessage([
-          `Chào ${o.customerName}, tiệm gửi thông tin chuyển khoản cho đơn #${o.orderId} của bạn ạ:`,
+          `Chào ${greeting}, tiệm gửi thông tin chuyển khoản cho đơn #${o.orderId} của ${pronoun} ạ:`,
           `• Số tiền ${transfer.label}: ${fmtVND(transfer.amount)}`,
           qrConfigValid ? `• Ngân hàng: ${bankId} — STK: ${accNo}${accName ? ` (${accName})` : ""}` : "",
           `• Nội dung chuyển khoản: ${o.orderId}`,
           qrLink ? `• Link mã QR quét nhanh: ${qrLink}` : "",
-          `Sau khi chuyển khoản xong bạn nhắn tiệm để tiệm xác nhận và gói hàng ngay nhé!`
+          `Sau khi chuyển khoản xong ${pronoun} nhắn tiệm để tiệm xác nhận và gói hàng ngay nhé!`
         ]);
         copyTextToClipboard(msg, `Đã copy thông tin chuyển khoản đơn #${o.orderId}`);
       }
@@ -10352,6 +10367,7 @@ ${auditHtml}
     async function copyOrderTransferReminder(orderId) {
       const o = allOrders.find(item => String(item.orderId) === String(orderId));
       if (!o) return;
+      const { pronoun, greeting } = formatSalutation(o.customerTitle, o.customerName);
       const transfer = getOrderTransferReminderDetails(o);
       if (transfer.amount <= 0) { showToast(transfer.label === "Đã thanh toán đủ" ? "Đơn này đã thanh toán đủ." : "Phần còn lại của đơn này thu COD, không cần nhắc chuyển khoản."); return; }
       const bankId = String(document.getElementById("bankIdInput")?.value || "").trim().toUpperCase();
@@ -10364,13 +10380,13 @@ ${auditHtml}
         : "";
       const cleanPhone = String(o.phone || "").replace(/^'/, "");
       const text = layoutMessage([
-        `Chào ${o.customerName}, tiệm gửi thông tin chuyển khoản cho đơn #${o.orderId} của bạn ạ:`,
+        `Chào ${greeting}, tiệm gửi thông tin chuyển khoản cho đơn #${o.orderId} của ${pronoun} ạ:`,
         `• Số tiền ${transfer.label}: ${fmtVND(transfer.amount)}`,
         qrConfigValid ? `• Ngân hàng: ${bankId} — STK: ${accountNo}${accountName ? ` (${accountName})` : ""}` : "",
         `• Nội dung chuyển khoản: ${transferContent}`,
         qrUrl ? `• Link mã QR quét nhanh: ${qrUrl}` : "",
         `• SĐT liên hệ: ${cleanPhone}`,
-        `Sau khi chuyển khoản xong bạn nhắn tiệm để tiệm xác nhận và gói hàng ngay nhé!`
+        `Sau khi chuyển khoản xong ${pronoun} nhắn tiệm để tiệm xác nhận và gói hàng ngay nhé!`
       ]);
       if (!qrUrl || !navigator.clipboard?.write || !window.ClipboardItem) {
         copyTextToClipboard(text, `Đã copy thông tin chuyển khoản đơn #${o.orderId}`);
@@ -10502,7 +10518,34 @@ ${auditHtml}
       updatePasteCustomerHint(warnings, warnings.length ? "warn" : "info");
     }
 
+    let qoSelectedTitle = "";
+    function selectQoTitle(btn) {
+      const value = btn.dataset.title || "";
+      const already = btn.getAttribute("aria-pressed") === "true";
+      qoSelectedTitle = already ? "" : value;
+      document.querySelectorAll(".qo-chip").forEach(el => {
+        el.setAttribute("aria-pressed", el === btn && !already ? "true" : "false");
+      });
+      const customInp = document.getElementById("qoCustTitleCustom");
+      if (customInp) {
+        if (qoSelectedTitle === "Khác") {
+          customInp.style.display = "block";
+          customInp.focus();
+        } else {
+          customInp.style.display = "none";
+        }
+      }
+    }
+    function getQoTitle() {
+      if (qoSelectedTitle === "Khác") return (document.getElementById("qoCustTitleCustom")?.value || "").trim().slice(0, 20);
+      return qoSelectedTitle;
+    }
+
     function resetQuickOrderDraft() {
+      qoSelectedTitle = "";
+      document.querySelectorAll(".qo-chip").forEach(el => el.setAttribute("aria-pressed", "false"));
+      const qoCustomTitle = document.getElementById("qoCustTitleCustom");
+      if (qoCustomTitle) { qoCustomTitle.value = ""; qoCustomTitle.style.display = "none"; }
       try {
         quickOrderRequestId = crypto.randomUUID().replace(/-/g, "");
       } catch (e) {
@@ -11405,8 +11448,17 @@ ${auditHtml}
 
       const itemsSummary = quickOrderItems.map(i => `${i.name} (${i.qty} ${i.unitLabel || "phần"})`).join("; ");
 
+      const custTitle = getQoTitle();
+      if (qoSelectedTitle === "Khác" && !custTitle) {
+        btn.disabled = false;
+        btn.textContent = "Lưu & Tạo đơn";
+        showToast("Bạn nhập cách xưng hô hoặc chọn mục khác nhé.");
+        document.getElementById("qoCustTitleCustom")?.focus();
+        return;
+      }
       const orderPayload = {
         requestId: quickOrderRequestId || (quickOrderRequestId = `ADM${Date.now()}${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`),
+        customerTitle: custTitle,
         customerName: custName,
         phone: custPhone,
         address: custAddr,
@@ -11484,15 +11536,16 @@ ${auditHtml}
           ? `https://img.vietqr.io/image/${encodeURIComponent(bankId)}-${encodeURIComponent(accNo)}-compact2.png?amount=${Math.round(qrAmount)}&addInfo=${encodeURIComponent(qrInfo)}&accountName=${encodeURIComponent(accName)}`
           : "";
 
+        const { pronoun, pronounCap, greeting } = formatSalutation(created.customerTitle || custTitle, created.customerName);
         const confirmMsg = layoutMessage([
-          `Chào ${created.customerName}, Tiệm giấy Thứ Ba đã lên đơn #${created.orderId} cho bạn ạ:`,
+          `Chào ${greeting}, Tiệm giấy Thứ Ba đã lên đơn #${created.orderId} cho ${pronoun} ạ:`,
           `• Sản phẩm: ${created.itemsSummary}`,
           `• Tổng đơn: ${fmtVND(created.total)}`,
           depositAmount > 0 ? `• Tiền cọc cần chuyển khoản${created.depositMode === "amount" ? "" : ` (${Number(created.depositPercent || 0)}%)`}: ${fmtVND(depositAmount)} — Còn lại ${fmtVND(Math.max(0, Number(created.total || 0) - depositAmount))} thu bằng ${created.balancePaymentMethod === "COD" ? "COD" : "chuyển khoản"}.` : (created.paymentMethod === "Đã thanh toán CK" ? "• Đơn đã thanh toán chuyển khoản." : (created.paymentMethod === "COD" ? `• Thu hộ COD: ${fmtVND(created.total)}` : `• Chuyển khoản: ${fmtVND(created.total)}`)),
           ((depositAmount > 0 || payMethod === "Chuyển khoản trước") && bankId && accNo)
             ? `• Thông tin chuyển khoản${depositAmount > 0 ? " tiền cọc" : ""}: ${bankId} — STK ${accNo}${accName ? ` (${accName})` : ""} — Nội dung: ${qrInfo}`
             : "",
-          `Bạn kiểm tra lại giúp tiệm nhé. Cảm ơn bạn đã ủng hộ Tiệm giấy Thứ Ba!`
+          `${pronounCap} kiểm tra lại giúp tiệm nhé. Cảm ơn ${pronoun} đã ủng hộ Tiệm giấy Thứ Ba!`
         ]);
 
         const resultBox = document.getElementById("quickOrderResultBox");
@@ -11960,11 +12013,14 @@ ${auditHtml}
               <strong style="color:var(--warn-text); font-size:13px;">🔔 Có ${matchedWaiters.length} khách đang đợi mẫu này:</strong>
               <div style="display:flex; flex-direction:column; gap:6px; margin-top:7px;">
                 ${matchedWaiters.map(w => {
-                  const notifyMsg = `Chào bạn, mẫu ${p.name} tại Tiệm giấy Thứ Ba vừa gia keo xong và có hàng sẵn rồi ạ! Bạn ghé web hoặc nhắn tiệm để tiệm giữ hàng cho bạn nhé.`;
+                  const customerLabel = formatWaitCustomerLabel(w);
+                  const { pronoun, greeting } = formatWaitSalutation(w);
+                  const notifyMsg = `Chào ${greeting}, mẫu ${p.name} tại Tiệm giấy Thứ Ba vừa gia keo xong và có hàng sẵn rồi ạ! ${pronoun.charAt(0).toUpperCase() + pronoun.slice(1)} ghé web hoặc nhắn tiệm để tiệm giữ hàng cho ${pronoun} nhé.`;
                   const contactLabel = [w.contactType, w.contactValue].filter(Boolean).join(": ");
+                  const displayLabel = [customerLabel, contactLabel].filter(Boolean).join(" · ");
                   return `
                     <div style="background:var(--d31,#fff); border:1px solid var(--border); border-radius:10px; padding:7px 9px; font-size:13px;">
-                      <div><strong>${escapeHtml(contactLabel || "Khách chờ")}</strong>${w.note ? ` — ${escapeHtml(w.note)}` : ""}</div>
+                      <div><strong>${escapeHtml(displayLabel || "Khách chờ")}</strong>${w.note ? ` — ${escapeHtml(w.note)}` : ""}</div>
                       <div style="margin-top:4px; display:flex; gap:6px;">
                         <button type="button" class="mini-pill-btn msg-btn" onclick="copyTextToClipboard('${escapeAttrJs(notifyMsg)}', 'Đã copy tin báo có hàng')">Copy tin báo có hàng</button>
                         ${w.contactType === "Zalo" ? `<a class="mini-pill-btn msg-btn" href="https://zalo.me/${String(w.contactValue || "").replace(/\D/g, "")}" target="_blank" rel="noopener">Mở Zalo</a>` : ""}
@@ -12227,20 +12283,42 @@ function openTool(kind) {
   ({ wait: renderWaitTool, cust: renderCustTool })[kind]();
   document.getElementById("toolModal").classList.add("open");
 }
+function formatSalutation(titleRaw, nameRaw) {
+  const title = String(titleRaw || "").trim();
+  const name = String(nameRaw || "").trim();
+  const pronoun = title ? title.toLowerCase() : "bạn";
+  const pronounCap = pronoun.charAt(0).toUpperCase() + pronoun.slice(1);
+  const greeting = name ? (title ? `${pronoun} ${name}` : name) : pronoun;
+  return { title, name, pronoun, pronounCap, greeting };
+}
+function formatWaitSalutation(w) {
+  return formatSalutation(w?.customerTitle, w?.customerName);
+}
+function formatWaitCustomerLabel(w) {
+  const title = String(w?.customerTitle || "").trim();
+  const name = String(w?.customerName || "").trim();
+  return [title, name].filter(Boolean).join(" ");
+}
 function renderWaitTool() {
   const groups = {};
   allWaitlist.filter(w => !String(w.status || "").startsWith("Đã báo")).forEach(w => (groups[w.productName || "Khác"] ||= []).push(w));
-  document.getElementById("toolBody").innerHTML = Object.entries(groups).map(([name, list]) => `<div ${TOOL_CARD}><strong>${escapeHtml(name)} · ${list.length} khách</strong>${list.map(w => `
+  document.getElementById("toolBody").innerHTML = Object.entries(groups).map(([name, list]) => `<div ${TOOL_CARD}><strong>${escapeHtml(name)} · ${list.length} khách</strong>${list.map(w => {
+    const customerLabel = formatWaitCustomerLabel(w);
+    const contactLabel = [w.contactType, w.contactValue].filter(Boolean).join(": ");
+    return `
     <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center">
-      <span style="flex:1">${escapeHtml(w.contactType || "")}: ${escapeHtml(w.contactValue || "")}${w.note ? ` · ${escapeHtml(w.note)}` : ""}</span>
+      <span style="flex:1">${customerLabel ? `<strong>${escapeHtml(customerLabel)}</strong> · ` : ""}${escapeHtml(contactLabel)}${w.note ? ` · ${escapeHtml(w.note)}` : ""}</span>
           ${w.contactType === "Zalo" ? `<a class="btn btn-soft btn-sm" href="https://zalo.me/${encodeURIComponent(String(w.contactValue || "").replace(/\D/g, ""))}" target="_blank" rel="noopener">Mở Zalo</a>` : ""}
       <button type="button" class="btn btn-soft btn-sm" onclick="copyWaitMessage('${escapeAttrJs(w.waitId)}')">Chép tin nhắn</button>
       <button type="button" class="btn btn-primary btn-sm" onclick="markWaiter('${escapeAttrJs(w.waitId)}',this)">Đã báo</button>
-    </div>`).join("")}</div>`).join("") || "Chưa có khách nào đang chờ.";
+    </div>`;
+  }).join("")}</div>`).join("") || "Chưa có khách nào đang chờ.";
 }
 function copyWaitMessage(id) {
   const w = allWaitlist.find(x => String(x.waitId) === id);
-  if (w) copyTextToClipboard(`Tiệm giấy Thứ Ba chào bạn, mẫu ${w.productName} bạn chờ đã có hàng rồi nhé!`, "Đã chép tin nhắn");
+  if (!w) return;
+  const { pronoun, greeting } = formatWaitSalutation(w);
+  copyTextToClipboard(`Tiệm giấy Thứ Ba chào ${greeting}, mẫu ${w.productName} ${pronoun} chờ đã có hàng rồi nhé!`, "Đã chép tin nhắn");
 }
 async function markWaiter(id, button) {
   button.disabled = true;
@@ -14313,5 +14391,11 @@ html body .admin-reminders-layer:not([hidden]) .admin-reminders-card { position:
   schedule();
 })();
 </script>
+<style id="xung-ho-style">
+.qo-title-chips { display:flex; flex-wrap:wrap; gap:6px; }
+.qo-chip { min-height:34px; padding:0 13px; border-radius:999px; border:1px solid var(--border); background:var(--card,#fff); color:var(--text); font:inherit; font-size:13px; font-weight:500; cursor:pointer; transition:background-color .16s ease, border-color .16s ease, color .16s ease; }
+.qo-chip:hover { border-color:var(--primary); }
+.qo-chip[aria-pressed="true"] { background:var(--primary); border-color:var(--primary); color:#fff; font-weight:600; }
+</style>
 </body>
 </html>
