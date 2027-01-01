@@ -12092,9 +12092,26 @@ new MutationObserver(records => {
         const d = new Date(y, m, n).toDateString();
         cells += `<button type="button" data-day="${n}" class="${picked?.toDateString() === d ? "on" : today.toDateString() === d ? "today" : ""}">${n}</button>`;
       }
+      cells += "<button type=\"button\" style=\"visibility:hidden\" tabindex=\"-1\">0</button>".repeat(42 - blanks - days);
+      // Đã có thẻ thì chỉ thay tiêu đề và lưới ngày, không dựng lại cả bảng (dựng lại sẽ nháy).
+      const grid = layer.querySelector(".dt-grid");
+      if (grid) {
+        const title = layer.querySelector(".dt-head b"), next = `Tháng ${m + 1}/${y}`;
+        const dir = title.textContent === next ? 0 : (y * 12 + m > Number(grid.dataset.month) ? 1 : -1);
+        title.textContent = next;
+        grid.parentElement.querySelectorAll(".dt-old").forEach(n => n.remove());
+        const old = grid.cloneNode(true);
+        grid.innerHTML = cells; grid.dataset.month = y * 12 + m;
+        if (!dir || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        old.classList.add("dt-old"); old.inert = true; grid.after(old);
+        const timing = { duration: 260, easing: "cubic-bezier(.22,1,.36,1)" };
+        grid.animate([{ transform: `translateX(${dir * 100}%)` }, { transform: "none" }], timing);
+        old.animate([{ transform: "none" }, { transform: `translateX(${-dir * 100}%)` }], { ...timing, fill: "forwards" }).onfinish = () => old.remove();
+        return;
+      }
       layer.innerHTML = `<div class="dt-card" role="dialog" aria-label="Chọn ngày">
         <div class="dt-head"><button type="button" data-move="-12" aria-label="Năm trước">«</button><button type="button" data-move="-1" aria-label="Tháng trước">‹</button><b>Tháng ${m + 1}/${y}</b><button type="button" data-move="1" aria-label="Tháng sau">›</button><button type="button" data-move="12" aria-label="Năm sau">»</button></div>
-        <div class="dt-grid">${cells}</div>
+        <div class="dt-slide"><div class="dt-grid" data-month="${y * 12 + m}">${cells}</div></div>
         ${mode === "datetime-local" ? `<div class="dt-time">Giờ <input class="input" type="number" min="0" max="23" data-hour value="${hour}"> : <input class="input" type="number" min="0" max="59" data-minute value="${minute}"></div>` : ""}
         <div class="dt-foot"><button type="button" data-act="clear">Xoá</button><button type="button" data-act="close">Đóng</button><button type="button" data-act="today">Hôm nay</button>${mode === "datetime-local" ? '<button type="button" class="on" data-act="ok">Xong</button>' : ""}</div></div>`;
     };
@@ -14062,6 +14079,48 @@ window.softFrames = (panel, origin) => {
     const was = /(^|\s)open(\s|$)/.test(m.oldValue || ""), is = el.classList.contains("open");
     if (was !== is) (is ? opened : closed)(el);
   })).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["class"], attributeOldValue: true });
+})();
+</script>
+<style>
+.dt-slide { position:relative; overflow:hidden; margin:8px 0; }
+.dt-slide > .dt-grid { margin:0; }
+.dt-slide > .dt-old { position:absolute; inset:0; pointer-events:none; }
+html { overflow-x:clip; }
+#tabOrders, #tabProducts, #tabChats, #tabSettings { transition:none !important; }
+</style>
+<script>
+// Đổi tab, chế độ xem, bộ lọc: nội dung mới trượt vào theo hướng bấm. Chỉ dịch chuyển, không đổi độ mờ để kính không nháy.
+(() => {
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const slide = (els, dir) => {
+    if (calm.matches || !dir) return;
+    els.forEach(el => {
+      if (!el.offsetParent || getComputedStyle(el).position === "fixed") return;
+      el.animate([{ translate: `${dir * 36}px 0` }, { translate: "0 0" }], { duration: 280, easing: "cubic-bezier(.22,1,.36,1)" });
+    });
+  };
+  const BARS = ".ov-range, .scope-switch, .set-view, #productStatusFilters, #chatFilterPills, #ordTiles, #kgCards";
+  const active = list => list.findIndex(b => b.matches('[aria-pressed="true"], .active'));
+  document.addEventListener("click", e => {
+    const btn = e.target.closest("button"), bar = btn && btn.closest(BARS);
+    if (!bar) return;
+    const list = [...bar.querySelectorAll("button")], from = active(list), to = list.indexOf(btn);
+    if (from === to) return;
+    requestAnimationFrame(() => {
+      const head = bar.closest(".scope-row") || bar, els = [];
+      for (let n = head.nextElementSibling; n; n = n.nextElementSibling) els.push(n);
+      slide(els, from < 0 || to > from ? 1 : -1);
+    });
+  }, true);
+  const original = window.switchTab;
+  window.switchTab = function (tab, ...rest) {
+    const shown = () => [...document.querySelectorAll('section[id^="tab"]')].find(s => s.offsetParent);
+    const before = shown();
+    const result = original.call(this, tab, ...rest);
+    const after = shown();
+    if (before && after && before !== after) slide([...after.children], before.compareDocumentPosition(after) & 4 ? 1 : -1);
+    return result;
+  };
 })();
 </script>
 </body>
