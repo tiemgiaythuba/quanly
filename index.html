@@ -14253,8 +14253,65 @@ html body :is(input:not([type="checkbox"],[type="radio"],[type="range"],[type="f
 #productSearch:focus, #hdSearch:focus, #adminFloatingSearchInput:focus { box-shadow:none !important; }
 </style>
 <style id="menu-khuc-xa">
-/* Cửa sổ thiết lập và chi tiết đơn/sản phẩm: đặt lớp kính trực tiếp trên khung để không bị trượt mất khi cuộn nội dung. */
-html body :is(#tabSettings .set-card.open, .card.open .od-body) { background:var(--d158,rgba(255,252,247,var(--ga,.46))) !important; -webkit-backdrop-filter:blur(var(--gb,7px)) saturate(1.8) !important; backdrop-filter:blur(var(--gb,7px)) saturate(1.8) !important; will-change:translate; }
+/* Cửa sổ thiết lập, chi tiết đơn/sản phẩm, nhắc việc: đưa lớp kính ra phần tử nền đứng sau khung
+   để vừa không bị trượt/mất kính khi cuộn, vừa cho menu xổ bên trong khúc xạ/làm mờ đúng như "Tất cả các tháng". */
+html body :is(#tabSettings .set-card.open, .card.open .od-body) { background:transparent !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; will-change:auto !important; box-shadow:none !important; }
+html body .admin-reminders-layer:not([hidden]) .admin-reminders-card { position:relative; z-index:1; background:transparent !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; box-shadow:none !important; }
+.lg-panel-bg { position:fixed; z-index:50; pointer-events:none; background:var(--d158,rgba(255,252,247,var(--ga,.46))); -webkit-backdrop-filter:blur(var(--gb,7px)) saturate(1.8); backdrop-filter:blur(var(--gb,7px)) saturate(1.8); box-shadow:0 14px 44px var(--d175,rgba(46,41,35,.22)), 0 0 0 1px var(--d176,rgba(46,41,35,.08)); }
 </style>
+<script id="lg-panel-bg-js">
+(() => {
+  const SEL = '#tabSettings .set-card.open, .card.open .od-body, .admin-reminders-layer:not([hidden]) .admin-reminders-card';
+  const map = new Map();
+  let raf = 0;
+  const ro = new ResizeObserver(() => schedule());
+  function sync() {
+    raf = 0;
+    const active = new Set(document.querySelectorAll(SEL));
+    for (const [panel, bg] of map) {
+      if (!active.has(panel) || !panel.isConnected) {
+        ro.unobserve(panel);
+        bg.remove();
+        map.delete(panel);
+      }
+    }
+    for (const panel of active) {
+      const r = panel.getBoundingClientRect();
+      if (!r.width || !r.height) {
+        const old = map.get(panel);
+        if (old) old.style.display = 'none';
+        continue;
+      }
+      let bg = map.get(panel);
+      const isRem = panel.classList.contains('admin-reminders-card');
+      const host = isRem ? panel.parentElement : document.body;
+      if (!bg) {
+        bg = document.createElement('div');
+        bg.className = 'lg-panel-bg';
+        bg.setAttribute('aria-hidden', 'true');
+        map.set(panel, bg);
+        ro.observe(panel);
+      }
+      if (bg.parentElement !== host) {
+        isRem ? host.insertBefore(bg, panel) : host.appendChild(bg);
+      }
+      const cs = getComputedStyle(panel);
+      const z = isRem ? '0' : String(Math.max(1, (parseInt(cs.zIndex, 10) || 51) - 1));
+      bg.style.cssText = `display:block;position:fixed;z-index:${z};pointer-events:none;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:${cs.borderRadius};`;
+    }
+  }
+  function schedule() {
+    if (!raf) raf = requestAnimationFrame(sync);
+  }
+  new MutationObserver(schedule).observe(document.body, {
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['class', 'hidden', 'style']
+  });
+  addEventListener('resize', schedule, { passive: true });
+  addEventListener('scroll', schedule, { passive: true, capture: true });
+  schedule();
+})();
+</script>
 </body>
 </html>
