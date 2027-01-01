@@ -5073,8 +5073,17 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
         ? boundaryEl.getBoundingClientRect()
         : { top: 64, bottom: window.innerHeight - 12, left: 10, right: window.innerWidth - 10 };
 
-      // Luôn xổ xuống; nếu sát đáy thì cuộn nhẹ để thấy trọn menu.
-      menu.scrollIntoView({ block: "nearest" });
+      menu.style.top = menu.style.bottom = menu.style.maxHeight = menu.style.transformOrigin = "";
+      const scroller = wrap.closest(".modal-scroll, .modal-card, .od-body, .set-card.open");
+      if (!scroller) menu.scrollIntoView({ block: "nearest" });
+      else if (!wrap.closest(".order-controls-wrap")) {
+        // Trong hộp thoại: menu tự thu vừa chỗ trống, không làm hộp thoại dài thêm (nguyên nhân gây giật).
+        const box = scroller.getBoundingClientRect();
+        const below = Math.min(box.bottom, innerHeight) - rect.bottom - 18, above = rect.top - Math.max(box.top, 0) - 18;
+        const up = below < 200 && above > below;
+        menu.style.maxHeight = Math.max(96, Math.min(300, up ? above : below)) + "px";
+        if (up) { menu.style.top = "auto"; menu.style.bottom = "calc(100% + 8px)"; menu.style.transformOrigin = "bottom left"; }
+      }
 
       const menuWidth = Math.max(rect.width, menu.offsetWidth || 180);
       if (rect.left + menuWidth > bounds.right && rect.right - menuWidth >= bounds.left) {
@@ -13988,5 +13997,81 @@ html body #pfView .search-filter-bar > .btn { width:auto; margin:0; }
 html body.set-open::after { content:""; z-index:-1; }
 @media (max-width:999px) { body.set-open::before { content:""; position:fixed; inset:0; z-index:50; background:rgba(46,41,35,.26); } }
 </style>
+<style>
+/* Một kiểu chuyển động cho mọi hộp thoại và thẻ chi tiết: tắt các hiệu ứng cũ để không chồng nhau */
+@media (prefers-reduced-motion:no-preference) {
+  html body :is(#_a#_b, .card.open .od-body, .modal-backdrop.open > :first-child) { animation:none !important; }
+}
+@media (max-width:999px) { html body .modal-backdrop:not(#_a) { background:rgba(46,41,35,.26); } }
+</style>
+<script>
+(() => {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  let last = null;
+  const from = new WeakMap(), seen = new WeakMap();
+  addEventListener("pointerdown", e => {
+    const el = e.target.closest?.("button, [role='button'], a");
+    last = el ? { rect: el.getBoundingClientRect(), at: Date.now() } : null;
+  }, true);
+  const frames = (panel, origin) => {
+    const b = panel.getBoundingClientRect();
+    panel.style.transformOrigin = "0 0";
+    const start = origin
+      ? { translate: `${origin.left - b.left}px ${origin.top - b.top}px`, scale: `${origin.width / b.width} ${origin.height / b.height}`, opacity: 0.4 }
+      : { translate: `${b.width * 0.03}px ${b.height * 0.03}px`, scale: "0.94 0.94", opacity: 0 };
+    return [start, { translate: "0px 0px", scale: "1 1", opacity: 1 }];
+  };
+  const parts = el => el.matches(".modal-backdrop")
+    ? { panel: el.firstElementChild, shade: el }
+    : { panel: el.querySelector(":scope > .od-body"), shade: el.querySelector(":scope > .od-backdrop") };
+  const fade = (el, shade, back) => {
+    if (!shade || getComputedStyle(shade).display === "none") return null;
+    const list = el === shade
+      ? [{ backgroundColor: "transparent" }, { backgroundColor: getComputedStyle(shade).backgroundColor }]
+      : [{ opacity: 0 }, { opacity: 1 }];
+    return shade.animate(back ? list.reverse() : list, { duration: back ? 220 : 300, easing: "ease", fill: back ? "forwards" : "none" });
+  };
+  function opened(el) {
+    seen.get(el)?.stop?.();
+    const { panel, shade } = parts(el);
+    if (!panel) return;
+    const origin = last && Date.now() - last.at < 900 ? last.rect : null;
+    from.set(el, origin);
+    panel.animate(frames(panel, origin), { duration: 300, easing: "cubic-bezier(.22,1,.36,1)" });
+    fade(el, shade, false);
+    // Ghi lại khung sau khi mở để lúc đóng còn thu về đúng chỗ.
+    setTimeout(() => {
+      if (!el.classList.contains("open")) return;
+      const css = getComputedStyle(panel), r = panel.getBoundingClientRect();
+      seen.set(el, { r, pad: css.padding, radius: css.borderRadius, bg: css.backgroundColor });
+    }, 320);
+  }
+  function closed(el) {
+    const { panel, shade } = parts(el), info = seen.get(el);
+    if (!panel || !info || !el.isConnected) return;
+    const keep = [el, panel, shade].filter(Boolean).map(node => [node, node.getAttribute("style")]);
+    // Giữ hộp thoại hiện thêm một nhịp (không nhận thao tác) trong lúc thu về.
+    if (el === shade) el.style.cssText += ";display:flex;pointer-events:none";
+    else {
+      const r = info.r;
+      panel.style.cssText += `;display:block;position:fixed;z-index:51;overflow:hidden;pointer-events:none;margin:0;left:${r.left}px;top:${r.top}px;right:auto;bottom:auto;width:${r.width}px;height:${r.height}px;max-height:none;box-sizing:border-box;padding:${info.pad};border-radius:${info.radius};background-color:${info.bg}`;
+    }
+    const move = panel.animate(frames(panel, from.get(el)).reverse(), { duration: 220, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" });
+    const dim = el === shade ? fade(el, shade, true) : null;
+    const stop = () => {
+      keep.forEach(([node, style]) => style === null ? node.removeAttribute("style") : node.setAttribute("style", style));
+      move.cancel(); dim?.cancel(); info.stop = null;
+    };
+    info.stop = stop;
+    move.onfinish = stop;
+  }
+  new MutationObserver(list => list.forEach(m => {
+    const el = m.target;
+    if (!el.matches(".modal-backdrop, .admin-product-card, .order-card")) return;
+    const was = /(^|\s)open(\s|$)/.test(m.oldValue || ""), is = el.classList.contains("open");
+    if (was !== is) (is ? opened : closed)(el);
+  })).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["class"], attributeOldValue: true });
+})();
+</script>
 </body>
 </html>
