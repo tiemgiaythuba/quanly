@@ -1058,6 +1058,8 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
         <div class="scope-switch" role="group" aria-label="Loại đơn">
         <button type="button" data-scope="sale" aria-pressed="true" onclick="setOrderScope('sale')">Đơn bán</button>
         <button type="button" data-scope="consign" aria-pressed="false" onclick="setOrderScope('consign')">Ký gửi</button>
+<button type="button" onclick="openConsignHub()">Sổ địa điểm</button>
+<button type="button" onclick="openPlatformRevenue()">Doanh thu sàn</button>
       </div>
       <div class="order-filter-row">
           <label class="sr-only" for="orderStatusFilterSelect">Lọc đơn theo trạng thái</label>
@@ -2230,15 +2232,44 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
         </div>
         <div id="convLotAvailabilityHint" class="paste-helper" aria-live="polite"></div>
         <div class="form-group">
-          <label for="convMoveQty">Số lượng đạt chuẩn chuyển sang Sẵn bán *</label>
+          <label for="convMoveQty">Tổng số vừa gia keo xong (gồm cả phần đơn đang giữ) *</label>
           <input type="number" id="convMoveQty" min="1" step="1" class="input" required />
         </div>
-        <button type="submit" class="btn btn-accent" id="saveConvertUnsizedBtn">Xác nhận nhập kho sẵn bán</button>
+        <button type="submit" class="btn btn-accent" id="saveConvertUnsizedBtn">Xác nhận gia keo xong</button>
       </form>
       <div id="convWaitlistResultBox" style="margin-top:12px;"></div>
     </div>
   </div>
 
+  <div class="modal-backdrop" id="platformModal" onclick="if(event.target===this) this.classList.remove('open')">
+    <div class="modal-card" style="max-width:440px;">
+      <div class="modal-header"><strong style="font-family:'Lora',serif;color:var(--primary);">Doanh thu Shopee, TikTok</strong><button type="button" class="btn btn-soft btn-sm" onclick="document.getElementById('platformModal').classList.remove('open')">Đóng</button></div>
+      <div style="display:grid;gap:9px;">
+        <select id="pfName" class="select" onchange="pfFill()"><option>Shopee</option><option>TikTok</option></select>
+        <input id="pfMonth" class="input" type="month" onchange="pfFill()">
+        <input id="pfGross" class="input" type="number" min="0" placeholder="Doanh thu (nhập 0 để xóa)">
+        <input id="pfNet" class="input" type="number" min="0" placeholder="Thực nhận sau phí sàn">
+        <div id="pfWarn" style="font-size:13px;color:var(--warn-text);"></div>
+        <button type="button" class="btn btn-accent" id="pfSave" onclick="pfSave()">Lưu</button>
+        <div id="pfList" style="font-size:13px;"></div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop" id="consignHub" onclick="if(event.target===this) this.classList.remove('open')">
+    <div class="modal-card" style="max-width:560px;">
+      <div class="modal-header"><strong style="font-family:'Lora',serif;color:var(--primary);">Ký gửi theo địa điểm</strong><button type="button" class="btn btn-soft btn-sm" onclick="document.getElementById('consignHub').classList.remove('open')">Đóng</button></div>
+      <div style="display:grid;gap:9px;">
+        <input id="kgPlace" class="input" list="kgPlaces" placeholder="Địa điểm (chọn hoặc gõ tên mới)" onchange="kgRender()"><datalist id="kgPlaces"></datalist>
+        <div id="kgSummary" style="font-size:13px;"></div>
+        <select id="kgType" class="select" onchange="kgForm()"><option value="report">Chỗ ký gửi báo bán / trả hàng</option><option value="pay">Nhận tiền</option><option value="send">Đợt gửi hàng (nhập tay, đơn cũ)</option><option value="order">Lấy đợt gửi từ đơn Ký gửi</option></select>
+        <input id="kgDate" class="input" type="date">
+        <div id="kgFields" style="display:grid;gap:7px;"></div>
+        <input id="kgNote" class="input" placeholder="Ghi chú">
+        <button type="button" class="btn btn-accent" id="kgSave" onclick="kgSave()">Lưu</button>
+        <div id="kgHistory" style="font-size:13px;"></div>
+      </div>
+    </div>
+  </div>
   <div class="modal-backdrop" id="consignmentLedgerModal" onclick="if(event.target===this) closeConsignmentLedgerModal()">
     <div class="modal-card" style="max-width:500px;">
       <div class="modal-header">
@@ -2315,6 +2346,8 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
     let allFaqs = [];
     let allOrders = [];
     let allConsignmentEntries = [];
+    let allConsignLog = [];
+    let allPlatformRevenue = [];
     let activeConsignmentOrderId = "";
     let packingSelectedOrderIds = new Set();
     const packingMutationsInFlight = new Map();
@@ -3073,6 +3106,14 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
         .replace(/'/g, "&#39;");
     }
 
+    // Chừa dòng trống giữa lời chào, phần thông tin và lời kết.
+    function layoutMessage(lines) {
+      return lines.filter(Boolean).join("\n").split("\n").reduce((out, line, i, all) => {
+        if (i && (line.startsWith("• ") !== all[i - 1].startsWith("• ") || line.startsWith("Mời bạn"))) out.push("");
+        return out.concat(line);
+      }, []).join("\n");
+    }
+
     function escapeAttrJs(str) {
       // HTML-attribute encoding first prevents entity decoding from creating JS quotes.
       return String(str ?? "")
@@ -3082,7 +3123,8 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
         .replace(/"/g, "&quot;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
-        .replace(/[\r\n\u2028\u2029]/g, " ");
+        .replace(/\r\n|\r|\n/g, "\\n")
+        .replace(/[\u2028\u2029]/g, " ");
     }
 
     function fmtVND(amount) {
@@ -3415,7 +3457,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
     }
 
     // ===== Người đang đăng nhập và quyền =====
-    const STAFF_ACTIONS = new Set(["admin_ai_intent","admin_login","admin_restore","admin_logout","get_all","get_admin_deferred","get_vietqr_image","create_admin_order","update_order_status","update_order_quick_fields","create_packing_session","update_packing_checklist","complete_packing_order","confirm_glue_order_line","paper_lot_work_status","save_admin_note","toggle_admin_note","save_order_draft","delete_order_draft","update_waitlist_status","link_chat_to_order","paper_lot_order_action"]);
+    const STAFF_ACTIONS = new Set(["admin_ai_intent","admin_login","admin_restore","admin_logout","get_all","get_admin_deferred","get_vietqr_image","create_admin_order","update_order_status","update_order_quick_fields","create_packing_session","update_packing_checklist","complete_packing_order","paper_lot_work_status","save_admin_note","toggle_admin_note","save_order_draft","delete_order_draft","update_waitlist_status","link_chat_to_order","paper_lot_order_action"]);
     let adminMe = null;
     function assertAllowed(action) {
       if (!adminMe || adminMe.role === "owner" || STAFF_ACTIONS.has(action)) return;
@@ -3905,6 +3947,8 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       allFaqs = data.faqs || [];
       allOrders = data.orders || [];
       allConsignmentEntries = Array.isArray(data.consignmentEntries) ? data.consignmentEntries : [];
+      allConsignLog = Array.isArray(data.consignLog) ? data.consignLog : [];
+      allPlatformRevenue = Array.isArray(data.platformRevenue) ? data.platformRevenue : [];
       if (Array.isArray(data.chatLogs)) allChatLogs = data.chatLogs;
       if (Array.isArray(data.feedbacks)) allFeedbacks = data.feedbacks;
       if (Array.isArray(data.chatLogs) && Array.isArray(data.feedbacks)) deferredAdminDataLoaded = true;
@@ -5351,7 +5395,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
             const lotStateClass = lotState === "assigned" ? "is-assigned" : (lotState === "waiting_new_lot" ? "is-waiting" : "is-unassigned");
             const activeLots = (paperProd.lots || []).filter(lot => lot.status !== "closed" && lot.status !== "deleted");
             const lotButtons = paperProd.lotsV2Active === true
-              ? activeLots.map(lot => `<button type="button" class="mini-pill-btn" onclick="submitPaperLotAction('${safeOrderIdForLot}',${items.indexOf(it)},'assign','${escapeAttrJs(lot.lotId)}')">${actionPrefix} ${escapeHtml(lot.lotName || "Mẻ")} · ${formatPackingNumber(Number(lot.availableReady || lot.readyStock || 0) + Number(lot.availableUnsized || lot.unsizedStock || 0))}</button>`).join("")
+              ? activeLots.map(lot => `<button type="button" class="mini-pill-btn" onclick="submitPaperLotAction('${safeOrderIdForLot}',${items.indexOf(it)},'assign','${escapeAttrJs(lot.lotId)}')">${actionPrefix} ${escapeHtml(lot.lotName || "Mẻ")} · ${formatPackingNumber(Number(lot.availableReady ?? lot.readyStock ?? 0) + Number(lot.availableUnsized ?? lot.unsizedStock ?? 0))}</button>`).join("")
               : `<button type="button" class="mini-pill-btn" onclick="submitPaperLotAction('${safeOrderIdForLot}',${items.indexOf(it)},'assign','old')">${actionPrefix} mẻ cũ</button><button type="button" class="mini-pill-btn" onclick="submitPaperLotAction('${safeOrderIdForLot}',${items.indexOf(it)},'assign','new')">${actionPrefix} mẻ mới</button>`;
             lotActionHtml = `<div class="order-lot-control ${lotStateClass}">
               <div class="order-lot-control-head"><span class="order-lot-control-state">${lotLabel}</span></div>
@@ -5381,7 +5425,6 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
               <div class="order-item-name">• ${escapeHtml(it.name)}${subHtml}${preorderSubHtml}</div>
               <div class="order-item-qty">${qty} ${escapeHtml(uLabel)}</div>
               ${lotActionHtml}
-              ${glueButtonHtml(o, it, items.indexOf(it))}
             </div>
           `;
         }).join("") + `</div>`;
@@ -5492,6 +5535,152 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       return platform === "ky gui";
     }
 
+    const kgEl = id => document.getElementById(id);
+    // monthKey rỗng = tất cả các tháng.
+    function platformTotals(monthKey) {
+      const rows = allPlatformRevenue.filter(r => !monthKey || r.month === monthKey);
+      return { rows, gross: rows.reduce((s, r) => s + r.gross, 0), net: rows.reduce((s, r) => s + r.net, 0) };
+    }
+    // Ghi nhận theo địa điểm không gắn với đơn nào, dựng "đơn giả" để báo cáo đọc được.
+    function ledgerOrder(entry) {
+      return String(entry.entryId || "").startsWith("KGD-")
+        ? { orderId: entry.orderId, customerName: entry.orderId, platform: "Ký gửi", itemsJson: "[]" }
+        : allOrders.find(item => String(item.orderId) === String(entry.orderId));
+    }
+    function openPlatformRevenue() {
+      kgEl("pfMonth").value = currentVnMonthKey();
+      kgEl("platformModal").classList.add("open");
+      pfFill();
+    }
+    function pfFill() {
+      const name = kgEl("pfName").value, month = kgEl("pfMonth").value;
+      const row = allPlatformRevenue.find(r => r.platform === name && r.month === month);
+      kgEl("pfGross").value = row ? row.gross : "";
+      kgEl("pfNet").value = row ? row.net : "";
+      const dup = allOrders.filter(o => String(o.platform || "").toLowerCase().startsWith(name.toLowerCase()) && o.status === "Hoàn thành" && extractOrderMonth(getOrderRevenueRecordedAt(o), o.orderId) === month).length;
+      kgEl("pfWarn").textContent = dup ? `Tháng này đã có ${dup} đơn ${name} hoàn thành trong admin. Hãy trừ các đơn đó ra khỏi số nhập, kẻo tính hai lần.` : "";
+      kgEl("pfList").innerHTML = [...allPlatformRevenue].sort((x, y) => y.month.localeCompare(x.month)).map(r => `<div style="border-top:1px solid var(--border);padding:5px 0">${escapeHtml(formatMonthLabel(r.month))} • ${escapeHtml(r.platform)}: <b>${fmtVND(r.gross)}</b>, thực nhận ${fmtVND(r.net)}</div>`).join("");
+    }
+    async function pfSave() {
+      const btn = kgEl("pfSave"), gross = kgEl("pfGross").value, net = kgEl("pfNet").value;
+      if (gross === "" || (Number(gross) && net === "")) return showToast("Nhập cả doanh thu và thực nhận.");
+      btn.disabled = true;
+      try {
+        const res = await callApi({ action: "platform_revenue", entry: { platform: kgEl("pfName").value, month: kgEl("pfMonth").value, gross: Number(gross), net: Number(net) } });
+        if (!res.platformRevenue) throw new Error(res.error || "Hãy cập nhật code.gs và triển khai lại.");
+        allPlatformRevenue = res.platformRevenue;
+        pfFill(); renderOrders(); showToast("Đã lưu doanh thu sàn");
+      } catch (err) { showToast("Không lưu được: " + err.message); }
+      finally { btn.disabled = false; }
+    }
+    const kgName = () => kgEl("kgPlace").value.trim();
+    // Giá ký gửi là giá niêm yết, không tính khuyến mãi.
+    function kgPrice(id, pack) {
+      const p = allProducts.find(x => String(x.id) === String(id));
+      return p ? Number((pack ? p.packPrice : p.unitPrice) || 0) : 0;
+    }
+    function kgLastPrice(key) {
+      const sends = allConsignLog.filter(e => e.place === kgName() && e.type === "send").sort((a, b) => a.date.localeCompare(b.date));
+      for (let i = sends.length - 1; i >= 0; i--) {
+        const item = sends[i].items.find(it => it.key === key);
+        if (item) return item.price;
+      }
+      return null;
+    }
+    function kgRow(it, qtyHtml) {
+      return `<div data-kg data-key="${escapeHtml(it.key)}" data-name="${escapeHtml(it.name)}" style="display:grid;grid-template-columns:1fr ${qtyHtml.includes("data-back") ? "60px 60px" : "60px"} 90px;gap:6px;align-items:center;font-size:13px"><span>${escapeHtml(it.name)}${it.left ? ` (còn ${it.left})` : ""}</span>${qtyHtml}<input class="input" data-price-in type="number" min="0" aria-label="Giá ký gửi" value="${Number(kgLastPrice(it.key) ?? it.price)}"></div>`;
+    }
+    function kgStock(place) {
+      const map = {};
+      allConsignLog.filter(e => e.place === place && e.type !== "pay").sort((a, b) => a.date.localeCompare(b.date)).forEach(e => e.items.forEach(it => {
+        const r = map[it.key] = map[it.key] || { key: it.key, name: it.name, price: it.price, sent: 0, sold: 0, back: 0 };
+        if (e.type === "send") { r.sent += it.qty; r.price = it.price; } else { r.sold += it.qty; r.back += it.back || 0; }
+      }));
+      return Object.values(map).map(r => ({ ...r, left: r.sent - r.sold - r.back }));
+    }
+    function openConsignHub() {
+      kgEl("kgDate").value = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
+      kgEl("consignHub").classList.add("open");
+      kgRender();
+    }
+    function kgRender() {
+      const place = kgName(), log = allConsignLog.filter(e => e.place === place);
+      kgEl("kgPlaces").innerHTML = [...new Set(allConsignLog.map(e => e.place))].map(p => `<option value="${escapeHtml(p)}">`).join("");
+      const total = type => log.filter(e => e.type === type).reduce((s, e) => s + e.amount, 0);
+      const orderIds = new Set(log.map(e => String(e.orderId || "")).filter(Boolean));
+      const oldPaid = allConsignmentEntries.filter(e => e.kind === "received" && orderIds.has(String(e.orderId))).reduce((s, e) => s + Number(e.amount || 0), 0);
+      const due = total("report"), paid = total("pay") + oldPaid;
+      kgEl("kgSummary").innerHTML = !place ? "Chọn địa điểm để xem số liệu." :
+        `Đã gửi <b>${fmtVND(total("send"))}</b> • Đã bán <b>${fmtVND(due)}</b> • Đã nhận <b>${fmtVND(paid)}</b> • ${due >= paid ? "Còn phải thu" : "Nhận dư"} <b>${fmtVND(Math.abs(due - paid))}</b>` +
+        kgStock(place).map(r => `<div style="border-top:1px solid var(--border);padding:4px 0">${escapeHtml(r.name)}: gửi ${r.sent}, bán ${r.sold}, trả ${r.back}, <b>${r.left ? "còn " + r.left : (r.sold === r.sent ? "bán hết" : "đã hết")}</b></div>`).join("");
+      const label = { send: "Gửi", report: "Đã bán", pay: "Nhận tiền" };
+      kgEl("kgHistory").innerHTML = [...log].sort((x, y) => y.date.localeCompare(x.date)).map(e => `<div style="border-top:1px solid var(--border);padding:5px 0">${escapeHtml(e.date)} • ${label[e.type]} <b>${fmtVND(e.amount)}</b> ${escapeHtml(e.items.map(i => `${i.name} ×${i.qty}${i.back ? ` (trả ${i.back})` : ""}`).join(", "))} ${escapeHtml(e.note || "")} <button type="button" class="mini-pill-btn" onclick="kgRemove('${escapeAttrJs(e.entryId)}')">Xóa</button></div>`).join("");
+      kgForm();
+    }
+    function kgForm() {
+      const type = kgEl("kgType").value, box = kgEl("kgFields");
+      if (type === "pay") box.innerHTML = `<input id="kgAmount" class="input" type="number" min="1" placeholder="Số tiền nhận đợt này">`;
+      else if (type === "order") {
+        const used = new Set(allConsignLog.map(e => String(e.orderId)));
+        box.innerHTML = `<select id="kgOrder" class="select" onchange="kgOrderRows()">${allOrders.filter(o => isConsignmentOrder(o) && o.status !== "Đã hủy" && !used.has(String(o.orderId))).map(o => `<option value="${escapeHtml(o.orderId)}">#${escapeHtml(o.orderId)} • ${escapeHtml(o.customerName || "")} • ${escapeHtml(o.createdAt || "")}</option>`).join("")}</select><div id="kgOrderRows" style="display:grid;gap:6px"></div>`;
+        kgOrderRows();
+      } else if (type === "report") {
+        box.innerHTML = kgStock(kgName()).filter(r => r.left > 0).map(r => kgRow(r, `<input class="input" data-qty type="number" min="0" placeholder="Bán"><input class="input" data-back type="number" min="0" placeholder="Trả">`)).join("") || "Địa điểm này chưa có hàng đang gửi.";
+      } else {
+        box.innerHTML = `<button type="button" class="btn btn-soft btn-sm" onclick="kgAddRow()">Thêm mặt hàng</button>`;
+        kgAddRow();
+      }
+    }
+    function kgOrderRows() {
+      const order = allOrders.find(o => String(o.orderId) === kgEl("kgOrder").value);
+      kgEl("kgOrderRows").innerHTML = order ? kgItemsFromOrder(order).map(it => kgRow(it, `<input class="input" data-qty type="number" value="${it.qty}" readonly>`)).join("") : "";
+    }
+    function kgAddRow() {
+      const options = allProducts.flatMap(p => [[false, p.baseUnit, p.unitPrice], [true, p.packUnit, p.packPrice]]
+        .filter(([, unit, price]) => unit && Number(price) > 0)
+        .map(([, unit, price]) => `<option value="${escapeHtml(p.id + "|" + unit)}" data-name="${escapeHtml(`${p.name} (${unit})`)}" data-price="${Number(price)}">${escapeHtml(`${p.name} (${unit})`)}</option>`)).join("");
+      kgEl("kgFields").insertAdjacentHTML("afterbegin", `<div data-kg style="display:grid;grid-template-columns:1fr 70px 100px;gap:6px"><select class="select" onchange="this.parentNode.querySelector('[data-price-in]').value=kgLastPrice(this.value)??this.selectedOptions[0].dataset.price??''"><option value="">Chọn hàng</option>${options}</select><input class="input" data-qty type="number" min="0" placeholder="SL"><input class="input" data-price-in type="number" min="0" placeholder="Giá"></div>`);
+    }
+    function kgItemsFromOrder(order) {
+      let items = []; try { items = JSON.parse(order.itemsJson || "[]"); } catch (e) {}
+      const map = {};
+      items.forEach(it => {
+        const unit = it.unitLabel || "", key = `${it.id || it.name}|${unit}`;
+        const r = map[key] = map[key] || { key, name: `${it.name} (${unit})`, qty: 0, price: kgPrice(it.id, it.buyMode === "pack") || Number(it.price || 0) };
+        r.qty += Number(it.qty || 0);
+      });
+      return Object.values(map);
+    }
+    async function kgSend(payload, done) {
+      kgEl("kgSave").disabled = true;
+      try {
+        const res = await callApi({ action: "consign", ...payload });
+        if (!res.consignLog) throw new Error(res.error || "Hãy cập nhật code.gs và triển khai lại.");
+        allConsignLog = res.consignLog; allConsignmentEntries = res.consignmentEntries;
+        kgRender(); renderOrders(); showToast(done);
+      } catch (err) { showToast("Không lưu được: " + err.message); }
+      finally { kgEl("kgSave").disabled = false; }
+    }
+    function kgSave() {
+      let type = kgEl("kgType").value, items = [], orderId = "";
+      if (type === "order") {
+        orderId = kgEl("kgOrder").value;
+        if (!orderId) return showToast("Không còn đơn Ký gửi nào để lấy.");
+        type = "send";
+      }
+      if (type !== "pay") {
+        items = [...document.querySelectorAll("#kgFields [data-kg]")].map(row => {
+          const opt = row.querySelector("select")?.selectedOptions[0];
+          const d = opt ? { key: opt.value, name: opt.dataset.name } : row.dataset;
+          return { key: d.key, name: d.name, price: Number(row.querySelector("[data-price-in]").value), qty: Number(row.querySelector("[data-qty]").value), back: Number(row.querySelector("[data-back]")?.value || 0) };
+        }).filter(it => it.key && (it.qty || it.back));
+      }
+      kgSend({ entry: { place: kgName(), type, date: kgEl("kgDate").value, note: kgEl("kgNote").value, items, orderId, amount: Number(kgEl("kgAmount")?.value || 0) } }, "Đã lưu ký gửi");
+    }
+    async function kgRemove(id) {
+      if (await showAdminConfirm("Xóa ghi nhận này?", { title: "Ký gửi", confirmText: "Xóa" })) kgSend({ removeId: id }, "Đã xóa");
+    }
+
     function getLedgerMonthKey(dateValue) {
       const raw = String(dateValue || "").trim();
       const iso = raw.match(/^(\d{4})-(\d{2})/);
@@ -5513,7 +5702,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
     function summarizeConsignment(orders, monthKey) {
       const list = orders.filter(o => isConsignmentOrder(o) && String(o.status || "") !== "Đã hủy");
       const ids = new Set(list.map(o => String(o.orderId)));
-      const entries = allConsignmentEntries.filter(e => ids.has(String(e.orderId)));
+      const entries = allConsignmentEntries.filter(e => ids.has(String(e.orderId)) || (String(e.entryId || "").startsWith("KGD-") && !document.getElementById("orderSearchInput")?.value.trim()));
       const sum = (rows, kind) => rows.filter(e => e.kind === kind).reduce((s, e) => s + Number(e.amount || 0), 0);
       const inMonth = monthKey ? entries.filter(e => getLedgerMonthKey(e.date) === monthKey) : entries;
       const goodsAll = list.reduce((s, o) => s + getConsignmentGoodsValue(o), 0);
@@ -5550,8 +5739,8 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       const totalReceived = allConsignmentEntries.filter(entry => entry.kind === "received").reduce((sum, entry) => sum + Number(entry.amount || 0), 0);
       return {
         totalOrders: matching.length, activeOrders: activeOrders.length, canceledOrders,
-        completedOrders: completedThisMonth.length, directRevenue,
-        netReceived: directRevenue - completedThisMonth.reduce((sum, o) => sum + getOrderCourierShip(o), 0),
+        completedOrders: completedThisMonth.length, directRevenue: directRevenue + platformTotals(monthKey).gross,
+        netReceived: directRevenue + platformTotals(monthKey).net - completedThisMonth.reduce((sum, o) => sum + getOrderCourierShip(o), 0),
         consignmentDue: monthDueEntries.reduce((sum, entry) => sum + Number(entry.amount || 0), 0),
         consignmentReceived: monthReceivedEntries.reduce((sum, entry) => sum + Number(entry.amount || 0), 0),
         consignmentReceivable: totalDue - totalReceived
@@ -5582,7 +5771,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
         (!monthFilter || extractOrderMonth(getOrderTaxDate(o), o.orderId) === monthFilter) && matchesSearch(o))
         .reduce((s, o) => s + getOrderGross(o), 0);
       const relevantLedger = allConsignmentEntries.filter(entry => {
-        const order = allOrders.find(item => String(item.orderId) === String(entry.orderId));
+        const order = ledgerOrder(entry);
         return Boolean(order) && matchesSearch(order);
       });
       const filteredLedger = relevantLedger.filter(entry => !monthFilter || getLedgerMonthKey(entry.date) === monthFilter);
@@ -5590,6 +5779,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       const consignmentReceived = filteredLedger.filter(entry => entry.kind === "received").reduce((s, entry) => s + Number(entry.amount || 0), 0);
       const receivable = relevantLedger.filter(entry => entry.kind === "due").reduce((s, entry) => s + Number(entry.amount || 0), 0) -
         relevantLedger.filter(entry => entry.kind === "received").reduce((s, entry) => s + Number(entry.amount || 0), 0);
+      const pf = searchQ ? { rows: [], gross: 0, net: 0 } : platformTotals(monthFilter);
       const customerPaidShip = validOrders.reduce((s, o) => s + Number(o.shipFee || 0), 0);
       const totalCourierShip = validOrders.reduce((s, o) => s + getOrderCourierShip(o), 0);
       const shopSubsidizedShip = validOrders.reduce((s, o) => s + Math.max(0, getOrderCourierShip(o) - Number(o.shipFee || 0)), 0);
@@ -5604,8 +5794,8 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       const cRows = [["Tiền hàng", "goods"], ["Đã bán", "due"], ["Đã nhận", "received"]];
       document.getElementById("orderStats").innerHTML = `
         <div class="stat-box"><div class="stat-label">Chờ xác nhận</div><div class="stat-val">${pendingCount}</div><div class="stat-sub">/ ${validOrders.length} đơn</div></div>
-        <div class="stat-box"><div class="stat-label">Doanh thu</div><div class="stat-val">${fmtVND(netGoodsRev)}</div><div class="stat-sub">Đơn hoàn thành: ${fmtVND(taxRev)}</div></div>
-        <div class="stat-box"><div class="stat-label">Thực nhận</div><div class="stat-val">${fmtVND(netGoodsRev - completedOrders.reduce((sum, o) => sum + getOrderCourierShip(o), 0))}</div><div class="stat-sub">Đã trừ vận chuyển</div></div>
+        <div class="stat-box"><div class="stat-label">Doanh thu</div><div class="stat-val">${fmtVND(netGoodsRev + pf.gross)}</div><div class="stat-sub">Đơn hoàn thành: ${fmtVND(taxRev)}${pf.gross ? ` · Sàn: ${fmtVND(pf.gross)}` : ""}</div></div>
+        <div class="stat-box"><div class="stat-label">Thực nhận</div><div class="stat-val">${fmtVND(netGoodsRev + pf.net - completedOrders.reduce((sum, o) => sum + getOrderCourierShip(o), 0))}</div><div class="stat-sub">Đã trừ vận chuyển</div></div>
         <div class="stat-box"><div class="stat-label">Ship tiệm bù</div><div class="stat-val">${fmtVND(shopSubsidizedShip)}</div><div class="stat-sub">Tổng ${fmtVND(totalCourierShip)} · ${freeshipCount} freeship</div></div>
         <div class="stat-box consign-stat">
           <table><caption>Ký gửi</caption><tr><th></th><th>${escapeHtml(formatMonthLabel(cMonth))}</th><th>Tất cả</th></tr>
@@ -5873,7 +6063,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       if (!list.some(o => String(o.orderId) === openOrderId)) openOrderId = "";
       document.body.classList.toggle("od-open", !!openOrderId);
       if (openOrderId) expandedOrderDetailIds.add(openOrderId);
-      box.innerHTML = list.map(o => {
+      paintList(box, list.map(o => {
         const cleanPhone = String(o.phone || "").replace(/^'/, "");
         const isConsignment = isConsignmentOrder(o);
         const consignmentTotals = isConsignment ? getConsignmentTotals(o.orderId) : null;
@@ -5946,7 +6136,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
               <div class="ov-note">${escapeHtml(formatOrderCreatedAt(o.createdAt, o.orderId))} · ${escapeHtml(normPlatform)}</div>
               <div class="od-tags">${isConsignment ? `<span class="badge badge-info">Ký gửi</span>` : (isDone ? "" : `<span class="badge ${payBadgeClass}">${payBadgeLabel}</span>`)}<span class="badge ${badgeCls}">${escapeHtml(o.status)}</span>${lotStatusBadges}${hasPreorder && !lotStatusBadges ? `<span class="badge badge-warn">Đặt làm 1–3 tuần</span>` : ""}</div>
             </div>
-            ${isConsignment ? `<div class="consign-actions"><button type="button" class="btn btn-primary" onclick="openConsignmentLedger('${safeOrderId}','received')">Nhập tiền nhận</button><button type="button" class="btn btn-soft" onclick="openConsignmentLedger('${safeOrderId}','due')">Ghi hàng đã bán</button></div>` : ""}
+            ${isConsignment ? `<div class="consign-actions"><button type="button" class="btn btn-primary" onclick="openConsignHub()">Sổ ký gửi</button></div>` : ""}
 
             <h4>Sản phẩm</h4>
 <!-- Khung sản phẩm liệt kê xuống dòng -->
@@ -6073,7 +6263,7 @@ ${auditHtml}
             
           </div></div>
         `;
-      }).join("");
+      }).join(""));
 
       initCustomSelects(box);
       const odPanel = box.querySelector(".card.open .od-body");
@@ -7543,6 +7733,57 @@ ${auditHtml}
       return `<div class="product-price-row"><span class="product-price-label">${label}</span><strong class="product-price-value">${fmtVND(meta.base)}</strong></div>`;
     }
 
+    // Vẽ lại danh sách nhưng giữ nguyên thẻ cũ, chỉ đổi phần thực sự khác (không chạy lại hiệu ứng).
+    function paintList(box, html) {
+      const tpl = document.createElement("template");
+      tpl.innerHTML = html;
+      const key = el => el.dataset.key || el.dataset.productId || el.dataset.orderId || el.dataset.sortId || el.id || "";
+      const next = [...tpl.content.children];
+      const wanted = new Set(next.map(key));
+      const old = new Map();
+      [...box.children].forEach(el => { const k = key(el); if (k && wanted.has(k) && !old.has(k)) old.set(k, el); else el.remove(); });
+      let at = box.firstElementChild;
+      next.forEach(fresh => {
+        const cur = old.get(key(fresh));
+        if (!cur) { box.insertBefore(fresh, at); return; }
+        if (cur === at) at = at.nextElementSibling; else box.insertBefore(cur, at);
+        syncNode(cur, fresh);
+      });
+    }
+    function syncNode(cur, fresh) {
+      if (cur.nodeType !== 1) { if (cur.data !== fresh.data) cur.data = fresh.data; return; }
+      const picked = cur.classList.contains("picked");
+      [...cur.attributes].forEach(a => { if (!fresh.hasAttribute(a.name)) cur.removeAttribute(a.name); });
+      [...fresh.attributes].forEach(a => { if (cur.getAttribute(a.name) !== a.value) cur.setAttribute(a.name, a.value); });
+      if (picked) cur.classList.add("picked");
+      if (cur.tagName === "INPUT") cur.checked = fresh.hasAttribute("checked");
+      const a = [...cur.childNodes], b = [...fresh.childNodes];
+      if (a.length === b.length && a.every((n, i) => n.nodeName === b[i].nodeName)) a.forEach((n, i) => syncNode(n, b[i]));
+      else cur.replaceChildren(...b);
+    }
+
+    function variantGroupCard(members) {
+      const first = members[0], name = first.variantGroup;
+      const total = members.reduce((sum, x) => sum + Number(x.stock || 0), 0);
+      const hidden = members.filter(x => !x.visible).length;
+      const [tone, tag] = hidden === members.length ? ["badge-hidden", "Đang ẩn"]
+        : hidden ? ["badge-warn", `Ẩn ${hidden}/${members.length}`]
+        : total > 0 ? ["badge-ok", "Đang bán"] : ["badge-warn", "Đặt làm 1–3 tuần"];
+      const img = (Array.isArray(first.imageUrls) && first.imageUrls[0]) || String(first.imageUrl || "").split(/[\n,]+/)[0].trim();
+      return `<div class="card admin-product-card variant-group-card" data-key="group-${escapeHtml(`${first.productType}-${name}`)}">
+        <button type="button" class="od-row" aria-haspopup="dialog" onclick="openProductModal('${escapeAttrJs(first.id)}')">
+          ${img ? `<img class="od-ava" src="${escapeHtml(img)}" alt="" loading="lazy">` : `<span class="od-ava" aria-hidden="true">${escapeHtml(name.charAt(0))}</span>`}
+          <span class="od-who"><strong>${escapeHtml(name)}</strong><small>${escapeHtml(first.category)} • ${members.length} phân loại</small></span>
+          <span class="od-tags"><span class="badge ${tone}">${tag}</span></span>
+          <b class="od-total">${formatPackingNumber(total)} ${escapeHtml(first.baseUnit)}</b>
+        </button></div>`;
+    }
+
+    function openVariantDetail(id) {
+      closeProductModal();
+      openProductDetail(id);
+    }
+
     function renderProducts() {
       renderAdminActionList();
       renderWarehouseStockSummary();
@@ -7575,9 +7816,21 @@ ${auditHtml}
       }
 
       const pdScroll = box.querySelector(".admin-product-card.open .od-body")?.scrollTop || 0;
-      if (openProductId && !list.some(p => String(p.id) === openProductId)) closeOrderDetail();
+      if (openProductId && !list.some(p => String(p.id) === openProductId) && !allProducts.some(p => p.variantGroup && String(p.id) === openProductId)) closeOrderDetail();
       requestAnimationFrame(() => { const panel = box.querySelector(".admin-product-card.open .od-body"); if (panel) panel.scrollTop = pdScroll; });
-      box.innerHTML = list.map(p => {
+      // Các phân loại cùng tên chung chỉ hiện một dòng; thẻ từng phân loại vẫn còn (ẩn) để mở chi tiết.
+      const groupKey = p => p.variantGroup ? `${p.productType === "item"}|${p.variantGroup}` : "";
+      const shown = [], seen = new Set();
+      list.forEach(p => {
+        const key = groupKey(p);
+        const members = key ? allProducts.filter(x => groupKey(x) === key) : [];
+        if (members.length < 2) { shown.push(p); return; }
+        if (seen.has(key)) return;
+        seen.add(key);
+        shown.push({ groupMembers: members }, ...members.map(x => ({ ...x, isMember: true })));
+      });
+      paintList(box, shown.map(p => {
+        if (p.groupMembers) return variantGroupCard(p.groupMembers);
         const isItem = p.productType === "item";
         const isLotTracked = p.lotTracked === true;
         const hasPack = !isItem && Number(p.packPrice) > 0 && Number(p.packSize) > 1;
@@ -7598,7 +7851,12 @@ ${auditHtml}
         const actionCount = 4;
 
         const unitLabel = escapeHtml(p.baseUnit);
-        const dynamicLotRows = (p.lots || []).map(lot => `<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--border);font-size:13px;"><span>${escapeHtml(lot.lotName || "Mẻ")}${lot.status === "closed" ? " · đã đóng" : ""}</span><strong>${formatPackingNumber(lot.availableReady ?? lot.readyStock ?? 0)} sẵn · ${formatPackingNumber(lot.availableUnsized ?? lot.unsizedStock ?? 0)} chờ keo</strong></div>`).join("");
+        const closedLots = (p.lots || []).filter(lot => lot.status === "closed" || lot.status === "deleted");
+        const closedReady = closedLots.reduce((n, lot) => n + Number(lot.availableReady ?? lot.readyStock ?? 0), 0);
+        const closedUnsized = closedLots.reduce((n, lot) => n + Number(lot.availableUnsized ?? lot.unsizedStock ?? 0), 0);
+        const dynamicLotRows = (p.lots || []).filter(lot => !closedLots.includes(lot)).map(lot => `<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--border);font-size:13px;"><span>${escapeHtml(lot.lotName || "Mẻ")}</span><strong>${formatPackingNumber(lot.availableReady ?? lot.readyStock ?? 0)} sẵn · ${formatPackingNumber(lot.availableUnsized ?? lot.unsizedStock ?? 0)} chờ keo</strong></div>`).join("")
+          // Mẻ đã đóng mà còn hàng thì nhắc một dòng, để tổng tồn không bị khó hiểu.
+          + (closedReady || closedUnsized ? `<span class="product-stock-note">Mẻ đã đóng còn ${formatPackingNumber(closedReady)} sẵn · ${formatPackingNumber(closedUnsized)} chờ keo</span>` : "");
         const inventorySummary = `<div class="product-inventory-panel">
           <span class="product-info-heading">${isItem ? "Tồn kho" : "Tồn kho"}</span>
           ${!isLotTracked ? `<div class="product-stock-row"><span class="product-stock-label">Số lượng</span><strong class="product-stock-value">${formatPackingNumber(p.stock)} ${unitLabel}</strong></div>${isEnvelopeGlueProduct(p) ? `<div class="product-stock-row"><span class="product-stock-label">Chờ gia keo</span><strong class="product-stock-value">${formatPackingNumber(p.unsizedStock || 0)} ${unitLabel}</strong></div>` : ""}` : p.lotsV2Active === true ? `<div class="product-stock-row"><span class="product-stock-label">Tổng sẵn bán</span><strong class="product-stock-value">${formatPackingNumber(p.stock)} ${unitLabel}</strong></div><div class="product-stock-row"><span class="product-stock-label">Tổng chờ keo</span><strong class="product-stock-value">${formatPackingNumber(p.unsizedStock)} ${unitLabel}</strong></div><div style="margin-top:6px;">${dynamicLotRows || `<span class="product-stock-note">Chưa có mẻ. Tạo mẻ trong nút Tồn kho.</span>`}</div>` : `<div class="product-lot-table">
@@ -7616,7 +7874,7 @@ ${auditHtml}
         ].filter(Boolean).join("");
 
         return `
-          <div id="product-card-${encodeURIComponent(String(p.id))}" class="card admin-product-card ${openProductId === String(p.id) ? "open" : ""}" data-product-id="${escapeHtml(p.id)}">
+          <div id="product-card-${encodeURIComponent(String(p.id))}" class="card admin-product-card ${p.isMember ? "variant-member" : ""} ${openProductId === String(p.id) ? "open" : ""}" data-product-id="${escapeHtml(p.id)}">
             <button type="button" class="od-row" aria-haspopup="dialog" onclick="openProductDetail('${safeId}')">
               ${imgs[0] ? `<img class="od-ava" src="${escapeHtml(imgs[0])}" alt="" loading="lazy">` : `<span class="od-ava" aria-hidden="true">${escapeHtml(String(p.name || "?").charAt(0))}</span>`}
               <span class="od-who"><strong>${escapeHtml(p.name)}</strong><small>${escapeHtml(p.category)}</small></span>
@@ -7656,7 +7914,7 @@ ${auditHtml}
             </div>
           </div></div>
         `;
-      }).join("");
+      }).join(""));
     }
 
     const LETTER_KIT_NAME_RE = /(goi|bo|set)( giay)? viet thu/;
@@ -7923,6 +8181,10 @@ ${auditHtml}
       if (siblings.length && box.dataset.for !== id) {
         box.dataset.for = id;
         box.innerHTML = `<div class="product-image-count">Các phân loại khác (tên và tồn kho)</div>` + siblings.map(p => `<div class="variant-edit-row" data-id="${escapeHtml(p.id)}" data-base-stock="${Number(p.stock || 0)}" style="display:flex; gap:6px; align-items:center;"><input type="text" class="input variant-edit-name" value="${escapeHtml(p.variantName || p.name)}" aria-label="Tên phân loại" style="flex:3; min-width:0;" /><input type="number" class="input variant-edit-stock" min="0" step="1" value="${Number(p.stock || 0)}" aria-label="Tồn kho ${escapeHtml(p.variantName || p.name)}" style="flex:1; min-width:0;" /><button type="button" class="btn btn-soft btn-sm" onclick="toggleVariantRemoval(this)">Xóa</button></div>`).join("");
+        const detail = (p, label) => `<button type="button" class="btn btn-soft btn-sm" onclick="openVariantDetail('${escapeAttrJs(p.id)}')">${label}</button>`;
+        box.querySelectorAll(".variant-edit-row").forEach(row => row.insertAdjacentHTML("beforeend", detail({ id: row.dataset.id }, "Chi tiết")));
+        const current = allProducts.find(p => String(p.id) === id);
+        if (current) box.insertAdjacentHTML("beforeend", detail(current, `Chi tiết: ${escapeHtml(current.variantName || current.name)}`) + `<small style="color:var(--muted)">Giá, ảnh và kho riêng nằm trong Chi tiết. Đã sửa gì thì lưu trước khi mở.</small>`);
       }
       if (on && !id) {
         // Tồn kho nhập theo từng phân loại bên dưới.
@@ -8096,13 +8358,12 @@ ${auditHtml}
 
     async function toggleProdVis(id, nextVis, btn) {
       if (btn?.disabled) return;
-      const oldLabel = btn?.textContent || "Đổi hiển thị";
       const product = allProducts.find(item => String(item.id) === String(id));
       if (!product) return;
       const previousVisible = Boolean(product.visible);
       product.visible = Boolean(nextVis);
       renderProducts();
-      if (btn) { btn.setAttribute("aria-busy", "true"); btn.textContent = "Đang lưu…"; }
+      if (btn) { btn.disabled = true; btn.setAttribute("aria-busy", "true"); }
       try {
         const res = await callApi({ action: "toggle_product_visibility", id, visible: nextVis });
         allProducts = res.products || [];
@@ -8113,7 +8374,8 @@ ${auditHtml}
         if (current) current.visible = previousVisible;
         renderProducts();
         showToast("Lỗi đổi hiển thị; đã hoàn tác: " + err.message);
-        if (btn) { btn.disabled = false; btn.removeAttribute("aria-busy"); btn.textContent = oldLabel; }
+        } finally {
+        if (btn) { btn.disabled = false; btn.removeAttribute("aria-busy"); }
       }
     }
 
@@ -8182,7 +8444,7 @@ ${auditHtml}
         return;
       }
 
-      box.innerHTML = allFaqs.map(f => {
+      paintList(box, allFaqs.map(f => {
         const safeId = escapeAttrJs(f.id);
         return `
           <div class="card" style="${!f.active ? 'opacity:0.75;' : ''}">
@@ -8199,7 +8461,7 @@ ${auditHtml}
             </div>
           </div>
         `;
-      }).join("");
+      }).join(""));
     }
 
     function openFaqModal(faqId = "") {
@@ -8775,7 +9037,7 @@ ${auditHtml}
         box.innerHTML = `<div style="padding:14px 0; color:var(--muted); font-size:13px;">Chưa có đánh giá. Tạo đánh giá đầu tiên ở biểu mẫu trên.</div>`;
         return;
       }
-      box.innerHTML = list.map(item => {
+      paintList(box, list.map(item => {
         const statusLabel = item.status === "published" ? "Đã đăng" : (item.status === "hidden" ? "Đang ẩn" : "Bản nháp");
         const statusClass = item.status === "published" ? "badge-ok" : (item.status === "hidden" ? "badge-hidden" : "badge-warn");
         return `<div class="feedback-admin-card admin-sortable-card ${item.status !== "published" ? "is-hidden" : ""}" data-sort-card="feedback" data-sort-id="${escapeHtml(item.id)}">
@@ -8784,7 +9046,7 @@ ${auditHtml}
           <div class="feedback-admin-meta"><span>${escapeHtml(item.paperType || "Chưa ghi loại giấy")}</span>${item.purchaseDate ? `<span>Mua ${escapeHtml(feedbackDateDisplay(item.purchaseDate))}</span>` : ""}${item.orderId ? `<span>Đơn #${escapeHtml(item.orderId)}</span>` : ""}${item.consent ? `<span>Đã có đồng ý</span>` : `<span style="color:var(--warn-text);">Chưa xác nhận đồng ý</span>`}</div>
           <div class="card-actions"><span class="card-note">${item.status === "published" ? "Đang đăng" : "Đang ẩn"}</span><span class="tool-gap"></span><button type="button" class="tool-icon ico ico-edit" aria-label="Sửa" title="Sửa" ${feedbackActionBusy.has(String(item.id)) ? "disabled" : ""} onclick="editFeedback('${escapeAttrJs(item.id)}')">Sửa</button><button type="button" class="tool-icon ico ${item.status === "published" ? "ico-eye" : "ico-eyeoff"}" aria-label="${item.status === "published" ? "Ẩn đánh giá" : "Đăng đánh giá"}" title="${item.status === "published" ? "Ẩn đánh giá" : "Đăng đánh giá"}" ${feedbackActionBusy.has(String(item.id)) ? "disabled" : ""} onclick="toggleFeedbackStatus('${escapeAttrJs(item.id)}', this)">${feedbackActionBusy.has(String(item.id)) ? "Đang cập nhật..." : (item.status === "published" ? "Ẩn" : "Đăng")}</button><button type="button" class="tool-icon ico ico-del danger ${feedbackDeleteConfirmTimers.has(String(item.id)) ? "btn-danger-confirm" : "btn-danger"}" aria-label="Xóa đánh giá" title="Xóa đánh giá" ${feedbackActionBusy.has(String(item.id)) ? "disabled" : ""} onclick="deleteFeedback('${escapeAttrJs(item.id)}', this)">${feedbackActionBusy.has(String(item.id)) ? "Đang xóa..." : (feedbackDeleteConfirmTimers.has(String(item.id)) ? "Bấm lại để xóa" : "Xóa")}</button></div>
         </div>`;
-      }).join("");
+      }).join(""));
     }
 
     function resetFeedbackForm() {
@@ -8929,7 +9191,7 @@ ${auditHtml}
       const next = item.status === "published" ? "hidden" : "published";
       if (next === "published" && !item.consent) { showToast("Feedback này chưa xác nhận khách đồng ý cho đăng"); return; }
       feedbackActionBusy.add(key);
-      if (btn) { btn.disabled = true; btn.textContent = "Đang cập nhật..."; }
+      if (btn) btn.disabled = true;
       item.status = next;
       item.publishedAt = next === "published" ? (item.publishedAt || new Date().toISOString()) : "";
       item.updatedAt = new Date().toISOString();
@@ -9123,7 +9385,7 @@ ${auditHtml}
         return;
       }
 
-      box.innerHTML = list.map(v => {
+      paintList(box, list.map(v => {
         const safeId = escapeAttrJs(v.voucherId || v.code);
         const safeCode = escapeAttrJs(v.code);
         const discountDesc = v.discountType === "percent"
@@ -9148,7 +9410,7 @@ ${auditHtml}
         }
 
         return `
-          <div class="voucher-item-card" style="${!v.isUsable ? 'opacity:0.8;' : ''}">
+          <div class="voucher-item-card" data-key="${safeId}" style="${!v.isUsable ? 'opacity:0.8;' : ''}">
             <div class="card-top" style="margin-bottom:6px;">
               <div>
                 <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
@@ -9181,7 +9443,7 @@ ${auditHtml}
             </div>
           </div>
         `;
-      }).join("");
+      }).join(""));
     }
 
     function copyVoucherGiftMessage(voucherIdOrCode) {
@@ -9197,12 +9459,12 @@ ${auditHtml}
       const expDesc = expDisplay ? `\n• Hạn sử dụng: đến ${expDisplay}` : "";
       const greeting = v.customerName ? `Chào ${v.customerName}, ` : "Chào bạn, ";
 
-      const msg = [
+      const msg = layoutMessage([
         `${greeting}Tiệm giấy Thứ Ba gửi tặng bạn mã ưu đãi riêng cho lần đặt giấy tiếp theo ạ:`,
         `• Mã voucher: ${v.code}`,
         `• Ưu đãi: ${discountDesc}${minDesc}${expDesc}`,
         `Bạn chỉ cần nhập mã ${v.code} tại mục Giỏ hàng trên trang đặt giấy của tiệm nhé. Cảm ơn bạn thật nhiều!`
-      ].join("\n");
+      ]);
 
       copyTextToClipboard(msg, `Đã copy tin nhắn tặng mã ${v.code}`);
     }
@@ -9720,10 +9982,11 @@ ${auditHtml}
       );
       const consignmentDueEntries = allConsignmentEntries.filter(entry => {
         if (entry.kind !== "due" || (monthFilter && getLedgerMonthKey(entry.date) !== monthFilter)) return false;
-        const order = allOrders.find(item => String(item.orderId) === String(entry.orderId));
+        const order = ledgerOrder(entry);
         return Boolean(order) && (!searchQ || adminSearchMatches(searchQ, [entry, order, getRelatedProductsForOrder(order)]));
       });
-      if (!directOrders.length && !consignmentDueEntries.length) {
+      const pfRows = searchQ ? [] : platformTotals(monthFilter).rows;
+      if (!directOrders.length && !consignmentDueEntries.length && !pfRows.length) {
         showToast("Không có doanh thu hoàn tất hoặc ký gửi đã đối soát trong bộ lọc hiện tại.");
         return;
       }
@@ -9753,8 +10016,13 @@ ${auditHtml}
           order.paymentMethod || "COD", order.status, getOrderRevenueRecordedAt(order)
         ]);
       });
+      pfRows.forEach(r => {
+        totalRevenue += r.gross; rowNumber++;
+        const [y, m] = r.month.split("-");
+        csvRows.push([rowNumber, `01/${m}/${y}`, "Doanh thu sàn (tổng tháng)", "", "", r.platform, `Thực nhận ${fmtVND(r.net)}`, r.gross, 0, r.gross, "Sàn", "", ""]);
+      });
       consignmentDueEntries.forEach(entry => {
-        const order = allOrders.find(item => String(item.orderId) === String(entry.orderId));
+        const order = ledgerOrder(entry);
         const revenue = Math.max(0, Number(entry.amount || 0));
         const totals = getConsignmentTotals(entry.orderId);
         totalConsign += revenue; rowNumber++;
@@ -9822,7 +10090,7 @@ ${auditHtml}
       }
 
       if (tplType === "confirm") {
-        const msg = [
+        const msg = layoutMessage([
           `Chào ${o.customerName}, Tiệm giấy Thứ Ba xác nhận đơn hàng #${o.orderId} của bạn ạ:`,
           `• Sản phẩm: ${o.itemsSummary}`,
           `• Người nhận: ${o.customerName} — ${cleanPhone}`,
@@ -9831,7 +10099,7 @@ ${auditHtml}
           hasPreorder ? `• Thời gian hoàn thiện: Đơn có sản phẩm đặt trước, tiệm sẽ hoàn thiện và giao chung sau 1–3 tuần ạ.` : "",
           o.trackingCode ? `• Mã vận đơn: ${o.trackingCode}` : "",
           `Bạn kiểm tra lại thông tin giúp tiệm để tiệm gói gửi đi sớm nhé! Cảm ơn bạn đã ghé Tiệm giấy Thứ Ba.`
-        ].filter(Boolean).join("\n");
+        ]);
         copyTextToClipboard(msg, `Đã copy mẫu xác nhận đơn #${o.orderId}`);
         return;
       }
@@ -9841,7 +10109,7 @@ ${auditHtml}
         const carrierInfo = trackCode ? detectTrackingCarrier(trackCode) : null;
         const groupLink = document.getElementById("zaloGroupLinkInput")?.value.trim() || "";
         const groupQrUrl = document.getElementById("zaloGroupQrInput")?.value.trim() || "";
-        const msg = [
+        const msg = layoutMessage([
           `Chào ${o.customerName}, Tiệm giấy Thứ Ba đã gói và gửi đơn #${o.orderId} qua bưu cục rồi ạ!`,
           trackCode
             ? `• Mã vận đơn (${carrierInfo.carrier}): ${trackCode}\n• Link theo dõi hành trình: ${carrierInfo.url}`
@@ -9850,7 +10118,7 @@ ${auditHtml}
           `Khi nhận được giấy bạn quay video mở hộp giúp tiệm để được hỗ trợ tốt nhất nhé. Cảm ơn bạn thật nhiều!`,
           groupLink ? `Mời bạn tham gia nhóm Zalo cộng đồng Tiệm giấy Thứ Ba để nhận thông báo mẫu giấy mới & ưu đãi dành riêng thành viên: ${groupLink}` : "",
           groupQrUrl ? `Mã QR tham gia nhóm Zalo: ${groupQrUrl}` : ""
-        ].filter(Boolean).join("\n");
+        ]);
         copyTextToClipboard(msg, `Đã copy tin nhắn gửi bưu cục #${o.orderId}`);
         return;
       }
@@ -9866,14 +10134,14 @@ ${auditHtml}
           ? buildVietQrImageUrl(bankId, accNo, accName, transfer.amount, String(o.orderId || "").trim())
           : "";
 
-        const msg = [
+        const msg = layoutMessage([
           `Chào ${o.customerName}, tiệm gửi thông tin chuyển khoản cho đơn #${o.orderId} của bạn ạ:`,
           `• Số tiền ${transfer.label}: ${fmtVND(transfer.amount)}`,
           qrConfigValid ? `• Ngân hàng: ${bankId} — STK: ${accNo}${accName ? ` (${accName})` : ""}` : "",
           `• Nội dung chuyển khoản: ${o.orderId}`,
           qrLink ? `• Link mã QR quét nhanh: ${qrLink}` : "",
           `Sau khi chuyển khoản xong bạn nhắn tiệm để tiệm xác nhận và gói hàng ngay nhé!`
-        ].filter(Boolean).join("\n");
+        ]);
         copyTextToClipboard(msg, `Đã copy thông tin chuyển khoản đơn #${o.orderId}`);
       }
     }
@@ -9892,7 +10160,7 @@ ${auditHtml}
         ? buildVietQrImageUrl(bankId, accountNo, accountName, transfer.amount, transferContent)
         : "";
       const cleanPhone = String(o.phone || "").replace(/^'/, "");
-      const text = [
+      const text = layoutMessage([
         `Chào ${o.customerName}, tiệm gửi thông tin chuyển khoản cho đơn #${o.orderId} của bạn ạ:`,
         `• Số tiền ${transfer.label}: ${fmtVND(transfer.amount)}`,
         qrConfigValid ? `• Ngân hàng: ${bankId} — STK: ${accountNo}${accountName ? ` (${accountName})` : ""}` : "",
@@ -9900,7 +10168,7 @@ ${auditHtml}
         qrUrl ? `• Link mã QR quét nhanh: ${qrUrl}` : "",
         `• SĐT liên hệ: ${cleanPhone}`,
         `Sau khi chuyển khoản xong bạn nhắn tiệm để tiệm xác nhận và gói hàng ngay nhé!`
-      ].filter(Boolean).join("\n");
+      ]);
       if (!qrUrl || !navigator.clipboard?.write || !window.ClipboardItem) {
         copyTextToClipboard(text, `Đã copy thông tin chuyển khoản đơn #${o.orderId}`);
         return;
@@ -11011,7 +11279,7 @@ ${auditHtml}
           ? `https://img.vietqr.io/image/${encodeURIComponent(bankId)}-${encodeURIComponent(accNo)}-compact2.png?amount=${Math.round(qrAmount)}&addInfo=${encodeURIComponent(qrInfo)}&accountName=${encodeURIComponent(accName)}`
           : "";
 
-        const confirmMsg = [
+        const confirmMsg = layoutMessage([
           `Chào ${created.customerName}, Tiệm giấy Thứ Ba đã lên đơn #${created.orderId} cho bạn ạ:`,
           `• Sản phẩm: ${created.itemsSummary}`,
           `• Tổng đơn: ${fmtVND(created.total)}`,
@@ -11020,7 +11288,7 @@ ${auditHtml}
             ? `• Thông tin chuyển khoản${depositAmount > 0 ? " tiền cọc" : ""}: ${bankId} — STK ${accNo}${accName ? ` (${accName})` : ""} — Nội dung: ${qrInfo}`
             : "",
           `Bạn kiểm tra lại giúp tiệm nhé. Cảm ơn bạn đã ủng hộ Tiệm giấy Thứ Ba!`
-        ].filter(Boolean).join("\n");
+        ]);
 
         const resultBox = document.getElementById("quickOrderResultBox");
         resultBox.innerHTML = `
@@ -11085,7 +11353,7 @@ ${auditHtml}
 
     function paperLotRowHtml(lot = {}, isNew = true) {
       const id = String(lot.lotId || "");
-      return `<div data-lot-row data-new-lot="${isNew ? "1" : "0"}" data-reserved-ready="${Math.max(0, Number(lot.reservedReady || 0))}" data-reserved-unsized="${Math.max(0, Number(lot.reservedUnsized || 0))}" style="border:1px solid var(--border);border-radius:10px;padding:9px;display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+      return `<div data-lot-row data-new-lot="${isNew ? "1" : "0"}" data-reserved-ready="${Math.max(0, Number(lot.reservedReady || 0))}" data-reserved-unsized="${Math.max(0, Number(lot.reservedUnsized || 0))}" data-updated="${escapeHtml(String(lot.updatedAt || ""))}" style="border:1px solid var(--border);border-radius:10px;padding:9px;display:grid;grid-template-columns:1fr 1fr;gap:7px;">
         <div class="form-group" style="grid-column:1/-1"><label>Mã mẻ</label><input data-lot-id class="input" value="${escapeHtml(id)}" placeholder="Tự tạo khi lưu" readonly></div>
         <div class="form-group" style="grid-column:1/-1"><label>Tên mẻ</label><input data-lot-name class="input" maxlength="100" value="${escapeHtml(lot.lotName || "")}" placeholder="Tự đặt theo tên giấy và ngày nếu để trống"></div>
         <div class="form-group"><label>Ngày làm</label><input data-lot-date type="${!lot.madeAt || /^\d{4}-\d\d-\d\d$/.test(lot.madeAt) ? "date" : "text"}" class="input" value="${escapeHtml(lot.madeAt || "")}"></div>
@@ -11212,9 +11480,12 @@ ${auditHtml}
         const res = await callApi({ action: "adjust_stock", productId, target, mode: document.getElementById("stockMode").value, qty: Number(document.getElementById("stockQty").value), baseStock });
         if (!Array.isArray(res.products)) throw new Error("Máy chủ chưa hỗ trợ. Hãy cập nhật code.gs và triển khai lại.");
         allProducts = res.products;
+        allOrders = res.orders || allOrders;
         closeStockModal();
         renderProducts();
-        showToast(target === "unsizedStock" ? "Đã cập nhật tồn chờ gia keo" : "Đã cập nhật tồn kho");
+        renderOrders();
+        const held = Number(res.autoAllocated?.units || 0), heldOrders = (res.autoAllocated?.orderIds || []).length;
+        showToast(held > 0 ? `Đã cập nhật kho; tự trừ ${held} ${p.baseUnit || ""} cho ${heldOrders} đơn đặt trước.` : (target === "unsizedStock" ? "Đã cập nhật tồn chờ gia keo" : "Đã cập nhật tồn kho"));
       } catch (err) {
         showToast("Lỗi cập nhật tồn: " + err.message);
       } finally {
@@ -11234,7 +11505,7 @@ ${auditHtml}
       if (p.lotsV2Active !== true && preview) preview.textContent = "Lưu mẻ đầu tiên sẽ bật quản lý mẻ; tồn tổng tính từ mẻ và số đang giữ cho đơn.";
       const glueAction = document.getElementById("paperLotsGlueAction");
       const glueActionBtn = document.getElementById("paperLotsGlueActionBtn");
-      const unsizedQty = (p.lots || []).reduce((sum, lot) => sum + Math.max(0, Number(lot.availableUnsized ?? lot.unsizedStock ?? 0)), 0);
+      const unsizedQty = (p.lots || []).filter(lot => lot.status !== "closed").reduce((sum, lot) => sum + lotGlueTotal(lot), 0);
       if (glueAction) glueAction.style.display = unsizedQty > 0 ? "flex" : "none";
       if (glueActionBtn) glueActionBtn.textContent = `Gia keo xong (${formatPackingNumber(unsizedQty)} ${p.baseUnit || "tờ"})`;
       updatePaperLotsPreview();
@@ -11258,7 +11529,7 @@ ${auditHtml}
         lotId:row.querySelector("[data-lot-id]").value.trim(), lotName:row.querySelector("[data-lot-name]").value.trim(),
         madeAt:row.querySelector("[data-lot-date]").value.trim(), readyStock:row.querySelector("[data-ready]").value.trim()===""?0:Number(row.querySelector("[data-ready]").value),
         unsizedStock:row.querySelector("[data-unsized]").value.trim()===""?0:Number(row.querySelector("[data-unsized]").value), notes:row.querySelector("[data-lot-notes]").value.trim(),
-        status:row.querySelector("[data-lot-status]").value, imageUrl:row.querySelector("[data-lot-image]").value
+        status:row.querySelector("[data-lot-status]").value, imageUrl:row.querySelector("[data-lot-image]").value, baseUpdatedAt:row.dataset.updated||""
       }));
       if(!lots.length){showToast("Cần giữ ít nhất một mẻ trong danh sách.");return;}
       const oldLotIds=new Set((target.lots||[]).map(l=>String(l.lotId)));
@@ -11270,8 +11541,8 @@ ${auditHtml}
         renderOrders(); renderProducts();
         const savedProduct=allProducts.find(item=>String(item.id)===String(productId));
         const newLot=(savedProduct?.lots||[]).find(lot=>!oldLotIds.has(String(lot.lotId)));
-        const held=Number(res.autoAllocated?.units||0), heldOrders=(res.autoAllocated?.orderIds||[]).length;
-        showToast(held>0?`Đã lưu mẻ; tự giữ ${held} tờ cho ${heldOrders} đơn đặt trước.`:(newLot?.lotId?`Đã tạo mẻ ${newLot.lotId}.`:"Đã lưu danh sách mẻ."));
+        const heldOrders=(res.autoAllocated?.orderIds||[]).length;
+        showToast(heldOrders>0?`Đã lưu mẻ; tự gán mẻ mới cho ${heldOrders} đơn đang chờ.`:(newLot?.lotId?`Đã tạo mẻ ${newLot.lotId}.`:"Đã lưu danh sách mẻ."));
       }catch(err){
         const current=allProducts.find(item=>String(item.id)===String(productId));
         if(current) Object.assign(current,snapshot);
@@ -11279,27 +11550,6 @@ ${auditHtml}
         showToast("Lỗi cập nhật mẻ (chưa đóng form để bạn thử lại): "+err.message);
       }finally{btn.disabled=false;btn.textContent="Lưu mẻ & cập nhật tồn tổng";}
     }
-    function glueButtonHtml(order, item, itemIndex) {
-      if (["Đã hủy", "Đang giao", "Hoàn thành"].includes(String(order.status || ""))) return "";
-      const lines = item.buyMode === "mix" && Array.isArray(item.mixBreakdown) ? item.mixBreakdown : [item];
-      const units = lines.reduce((sum, line) => sum + (line && line.lotStatus === "assigned" ? Math.max(0, Number(line.assignedLotUnsizedUnits || 0)) : 0), 0);
-      if (!units) return "";
-      return `<button type="button" class="mini-pill-btn" onclick="confirmGlueLine('${escapeAttrJs(order.orderId)}',${itemIndex},${units})">✓ Đã gia keo ${formatPackingNumber(units)} tờ</button>`;
-    }
-    async function confirmGlueLine(orderId, itemIndex, units) {
-      const confirmed = await showAdminConfirm(`Xác nhận đã gia keo xong ${units} tờ đang giữ cho đơn #${orderId}?`, { title: "Xác nhận gia keo", confirmText: "Đã gia keo" });
-      if (!confirmed) return;
-      try {
-        const res = await enqueuePaperLotApi({ action: "confirm_glue_order_line", orderId, itemIndex });
-        if (Array.isArray(res.orders)) allOrders = res.orders;
-        if (Array.isArray(res.products)) allProducts = res.products;
-        if (Array.isArray(res.auditLogs)) allAuditLogs = res.auditLogs;
-        renderOrders();
-        renderProducts();
-        showToast(`Đã xác nhận gia keo cho đơn #${orderId}`);
-      } catch (err) { showToast("Không xác nhận được: " + err.message); }
-    }
-
     // Gõ đúng mã khác trong màn sửa đơn thì tự điền mức giảm; xóa/đổi dở thì trả lại mức cũ.
     let editVoucherAutoApplied = false;
     function applyEditVoucherCode(subtotal) {
@@ -11358,14 +11608,18 @@ ${auditHtml}
     
 
     // 5. Chuyển đổi tồn kho 2 bước (Đợi gia keo -> Sẵn bán) & Báo khách chờ
+    // Giấy chờ keo của một mẻ: phần chưa giữ + phần đơn đang giữ.
+    function lotGlueTotal(lot) {
+      return Math.max(0, Number(lot?.availableUnsized ?? lot?.unsizedStock ?? 0)) + Math.max(0, Number(lot?.reservedUnsized || 0));
+    }
     function openConvertUnsizedFromInventory() {
       const prodId = String(document.getElementById("paperLotsProdId")?.value || "");
       const product = allProducts.find(item => String(item.id) === prodId);
       const convertible = product
-        ? (product.lots || []).reduce((sum, lot) => sum + Math.max(0, Number(lot.availableUnsized ?? lot.unsizedStock ?? 0)), 0)
+        ? (product.lots || []).filter(lot => lot.status !== "closed").reduce((sum, lot) => sum + lotGlueTotal(lot), 0)
         : 0;
       if (!product || convertible <= 0) {
-        showToast("Không còn giấy chờ gia keo chưa giữ cho đơn.");
+        showToast("Không còn giấy chờ gia keo.");
         return;
       }
       closePaperLotsModal();
@@ -11389,9 +11643,9 @@ ${auditHtml}
       } else {
         const eligibleLots = (p.lots || []).filter(lot => lot.status !== "closed" && lot.status !== "deleted");
         lotSelect.innerHTML = p.lotsV2Active === true
-          ? eligibleLots.map(lot => `<option value="${escapeHtml(lot.lotId)}">${escapeHtml(lot.lotName || "Mẻ")} · còn ${formatPackingNumber(Number(lot.availableUnsized ?? lot.unsizedStock ?? 0))} ${escapeHtml(p.baseUnit || "tờ")}</option>`).join("")
+          ? eligibleLots.map(lot => `<option value="${escapeHtml(lot.lotId)}">${escapeHtml(lot.lotName || "Mẻ")} · chờ keo ${formatPackingNumber(lotGlueTotal(lot))} ${escapeHtml(p.baseUnit || "tờ")}</option>`).join("")
           : `<option value="old">Mẻ cũ · ${formatPackingNumber(p.oldUnsizedLotStock || 0)} ${escapeHtml(p.baseUnit || "tờ")}</option><option value="new">Mẻ mới · ${formatPackingNumber(p.newUnsizedLotStock || 0)} ${escapeHtml(p.baseUnit || "tờ")}</option>`;
-        const firstLot = eligibleLots.find(lot => Number(lot.availableUnsized ?? lot.unsizedStock ?? 0) > 0);
+        const firstLot = eligibleLots.find(lot => lotGlueTotal(lot) > 0);
         lotSelect.value = p.lotsV2Active === true ? (firstLot ? firstLot.lotId : (eligibleLots[0]?.lotId || "")) : (Number(p.oldUnsizedLotStock || 0) > 0 ? "old" : "new");
       }
       document.getElementById("convCurrentSummary").innerHTML = `
@@ -11410,7 +11664,7 @@ ${auditHtml}
       }
       if (product.lotsV2Active !== true) return Math.max(0, Math.floor(Number(lotKey === "new" ? product.newUnsizedLotStock : product.oldUnsizedLotStock) || 0));
       const lot = (product.lots || []).find(item => String(item.lotId) === String(lotKey));
-      return Math.max(0, Math.floor(Number(lot?.availableUnsized ?? lot?.unsizedStock ?? 0)));
+      return Math.floor(lotGlueTotal(lot));
     }
 
     function updateConvertUnsizedAvailability(resetQty) {
@@ -11436,7 +11690,7 @@ ${auditHtml}
       if (available <= 0) {
         qtyInput.value = "";
         if (submitBtn) submitBtn.disabled = true;
-        if (hint) hint.textContent = isEnv ? "Không còn bao thư chờ gia keo." : "Không còn giấy dư ở mẻ này; số đã giữ cho đơn không thể chuyển.";
+        if (hint) hint.textContent = isEnv ? "Không còn bao thư chờ gia keo." : "Mẻ này không còn giấy chờ gia keo.";
         return;
       }
       if (resetQty || !Number.isInteger(Number(qtyInput.value)) || Number(qtyInput.value) < 1 || Number(qtyInput.value) > available) {
@@ -11445,7 +11699,7 @@ ${auditHtml}
       if (submitBtn) submitBtn.disabled = false;
       if (hint) hint.innerHTML = isEnv
         ? `Hiện có <strong>${formatPackingNumber(available)} ${escapeHtml(product.baseUnit || "bao")}</strong> chờ gia keo có thể chuyển sang Sẵn bán.`
-        : `Mẻ này còn <strong>${formatPackingNumber(available)} ${escapeHtml(product.baseUnit || "tờ")}</strong> chưa giữ cho đơn; chỉ số này có thể chuyển.`;
+        : `Mẻ này có <strong>${formatPackingNumber(available)} ${escapeHtml(product.baseUnit || "tờ")}</strong> chờ gia keo, trong đó đơn đang giữ <strong>${formatPackingNumber((product.lots || []).find(l => String(l.lotId) === String(lotSelect.value))?.reservedUnsized || 0)}</strong>. Đơn cũ nhất được trả trước, đủ cả dòng mới xác nhận; phần dư vào sẵn bán.`;
     }
 
     function closeConvertUnsizedModal() {
@@ -11473,24 +11727,6 @@ ${auditHtml}
       }
 
       const btn = document.getElementById("saveConvertUnsizedBtn");
-      const snapshot = { ...p, lots: Array.isArray(p.lots) ? p.lots.map(item => ({ ...item })) : p.lots };
-      // Hiển thị tức thì; server sẽ tính lại phần giữ cho đơn đặt trước (nếu có).
-      p.unsizedStock = Math.max(0, Number(p.unsizedStock || 0) - moveQty);
-      p.stock = Number(p.stock || 0) + moveQty;
-      if (!isEnv) {
-        if (p.lotsV2Active === true && lot) {
-          lot.unsizedStock = Math.max(0, Number(lot.unsizedStock || 0) - moveQty);
-          lot.readyStock = Number(lot.readyStock || 0) + moveQty;
-          lot.availableUnsized = Math.max(0, Number(lot.availableUnsized || 0) - moveQty);
-          lot.availableReady = Number(lot.availableReady || 0) + moveQty;
-        } else {
-          const unsizedKey = lotKey === "new" ? "newUnsizedLotStock" : "oldUnsizedLotStock";
-          const readyKey = lotKey === "new" ? "newLotStock" : "oldLotStock";
-          p[unsizedKey] = Math.max(0, Number(p[unsizedKey] || 0) - moveQty);
-          p[readyKey] = Number(p[readyKey] || 0) + moveQty;
-        }
-      }
-      renderProducts();
       btn.disabled = true;
       btn.textContent = "Đang cập nhật kho...";
 
@@ -11502,7 +11738,9 @@ ${auditHtml}
         renderProducts();
 
         const updatedProduct = allProducts.find(item => String(item.id) === String(prodId)) || p;
-        const matchedWaiters = allWaitlist.filter(w =>
+        const glue = res.glue || null;
+        const toReady = glue ? glue.surplus : moveQty;
+        const matchedWaiters = toReady <= 0 ? [] : allWaitlist.filter(w =>
           !String(w.status || "").startsWith("Đã báo") &&
           (String(w.productId || "") === String(p.id) || normalizeText(w.productName).includes(normalizeText(p.name)))
         );
@@ -11535,16 +11773,17 @@ ${auditHtml}
         } else {
           closeConvertUnsizedModal();
         }
-        const held=Number(res.autoAllocated?.units||0), heldOrders=(res.autoAllocated?.orderIds||[]).length;
-        showToast(held>0?`Đã chuyển ${moveQty} ${p.baseUnit}; giữ ${held} ${p.baseUnit} cho ${heldOrders} đơn đặt trước.`:`Đã chuyển ${moveQty} ${p.baseUnit} sang Sẵn bán!`);
+        const unit = p.baseUnit || "tờ";
+        if (!glue) showToast(`Đã chuyển ${moveQty} ${unit} sang Sẵn bán.`);
+        else {
+          showToast(`Trả ${glue.paidOrderIds.length} đơn: ${glue.paid} ${unit}; vào sẵn bán: ${glue.surplus} ${unit}.`);
+          if (glue.unrecorded > 0) await showAdminConfirm(`Còn ${glue.unrecorded} ${unit} chưa ghi nhận vì đơn #${glue.blocked.orderId} cần đủ ${glue.blocked.units} ${unit}. Số này vẫn đang là chờ gia keo: lần sau hãy nhập gộp cả ${glue.unrecorded} ${unit} này.`, { title: "Chưa đủ cho đơn kế tiếp", confirmText: "Đã hiểu" });
+        }
       } catch (err) {
-        const current = allProducts.find(item => String(item.id) === String(prodId));
-        if (current) Object.assign(current, snapshot);
-        renderProducts();
-        showToast("Lỗi cập nhật kho; đã hoàn tác: " + err.message);
+        showToast("Lỗi cập nhật kho: " + err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = "Xác nhận nhập kho sẵn bán";
+        btn.textContent = "Xác nhận gia keo xong";
       }
     }
 
@@ -12036,12 +12275,24 @@ function drawAccents(cur){
     [/mail/i,'M3 6h18v12H3zM3 7l9 7 9-7'],
     [/\bAI\b|gemini/i,'M5 8h14v11H5zM12 8V4M9 13h.01M15 13h.01']];
   function set(card,on){
+  card.closing?.cancel();card.closing=null;
+  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches, slide=[{translate:'calc(100% + 24px) 0px'},{translate:'0px 0px'}];
+  const fade=o=>document.body.animate([{opacity:0},{opacity:1}],{pseudoElement:'::after',easing:'ease',...o});
+  const wasOpen=card.classList.contains('open');
+  /* Đóng: trượt hết ra bên phải rồi mới gỡ lớp */
+  if(!on&&wasOpen&&!calm&&card.getClientRects().length&&!card.leaving){
+   const a=card.closing=card.animate(slide.slice().reverse(),{duration:220,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'});
+   fade({duration:220,direction:'reverse',fill:'forwards'});
+   a.onfinish=()=>{card.leaving=true;set(card,false);card.leaving=false;a.cancel();document.body.getAnimations({subtree:false}).forEach(x=>x.cancel());};
+   return;
+  }
     if(on){
       tab.querySelectorAll('.set-card.open').forEach(c=>c!==card&&set(c,false));
       // giữ chỗ cũ để các thẻ khác không bị xê dịch
       if(!card.classList.contains('open')){const h=card.cloneNode(false);h.removeAttribute('id');h.classList.add('set-hold');h.setAttribute('aria-hidden','true');h.inert=true;h.append(card.firstElementChild.cloneNode(true));h.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));card.before(h);card.hold=h;}
     }else card.hold?.remove();
     card.classList.toggle('open',on);card.firstElementChild.setAttribute('aria-expanded',on);
+  if(on&&!calm){document.body.getAnimations().forEach(x=>x.effect?.pseudoElement==='::after'&&x.cancel());if(!wasOpen){card.animate(slide,{duration:320,easing:'cubic-bezier(.22,1,.36,1)'});fade({duration:240});}}
     document.body.classList.toggle('set-open',!!tab.querySelector('.set-card.open'));
   }
   window.closeSettingWindow=()=>tab.querySelectorAll('.set-card.open').forEach(c=>set(c,false));
@@ -13460,7 +13711,7 @@ html body #tabOrders .scope-row>#monthRev{align-items:center;align-content:cente
  toggle.type='button'; toggle.className='mini-pill-btn bulk-toggle'; toggle.textContent='Chọn nhiều đơn';
  (document.querySelector('#tabOrders .od-thead')||list).before(toggle);
  const bar=document.createElement('div'); bar.id='bulkBar'; bar.hidden=true;
- bar.innerHTML='<b aria-live="polite"></b><button type="button" class="btn" data-act="all">Chọn tất cả</button><select aria-label="Trạng thái mới"><option value="">Đổi trạng thái thành…</option><option>Đã xác nhận</option><option>Đang chuẩn bị</option><option>Đang giao</option><option>Hoàn thành</option><option>Đã hủy</option></select><button type="button" class="btn btn-primary" data-act="apply">Áp dụng</button><button type="button" class="btn" data-act="close">Xong</button>';
+ bar.innerHTML='<b aria-live="polite"></b><button type="button" class="btn" data-act="all">Chọn tất cả</button><select class="select" aria-label="Trạng thái mới"><option value="">Đổi trạng thái thành…</option><option>Đã xác nhận</option><option>Đang chuẩn bị</option><option>Đang giao</option><option>Hoàn thành</option><option>Đã hủy</option></select><button type="button" class="btn btn-primary" data-act="apply">Áp dụng</button><button type="button" class="btn" data-act="close">Xong</button>';
  document.body.appendChild(bar);
  const cards=()=>[...list.querySelectorAll('.order-card')];
  /* Chỉ tính đơn đang hiện trong danh sách, để không đổi nhầm đơn đã bị lọc mất */
@@ -13520,6 +13771,55 @@ html body #tabOrders .scope-row>#monthRev{align-items:center;align-content:cente
 .deposit-box :is(#editDepositMode,#qoDepositPercent),.deposit-box .tg-select:has(#editDepositMode,#qoDepositPercent),.deposit-box :is(#editDepositMode,#qoDepositPercent)+.tg-select{display:none!important}
 html body .admin-note-sync-status,#outboxBadge{background:rgba(var(--son-rgb),.1)!important;border:1px solid rgba(var(--son-rgb),.28)!important;color:var(--son-d)!important}
 #outboxBadge{background:linear-gradient(rgba(var(--son-rgb),.1),rgba(var(--son-rgb),.1)),#fffcf7!important}
+</style>
+<style>
+#bulkBar .tg-select{flex:1;min-width:190px}
+#bulkBar .tg-select-trigger{width:100%;min-height:40px}
+/* Thanh nằm sát đáy nên menu mở lên trên */
+html body #bulkBar .tg-select-menu{top:auto!important;bottom:calc(100% + 8px)!important;max-height:min(320px,50vh);overflow-y:auto;transform-origin:bottom}
+</style>
+<script>
+/* Điện thoại: vuốt ngang để chuyển tab chính */
+(()=>{
+ const SKIP='input,textarea,select,[contenteditable],[draggable="true"],svg,canvas,.admin-dock,.tg-select,.order-more,#bulkBar,.modal-backdrop,.lightbox-backdrop,#dtPicker';
+ const OPEN='.modal-backdrop.open,.lightbox-backdrop.open,.tg-select.open,.order-more.open,.card.open .od-close,.set-card.open,.admin-notes-dock.open,#dtPicker,.admin-reminders-layer:not([hidden]),#bulkBar:not([hidden])';
+ const scrollsX=el=>{for(;el&&el!==document.body;el=el.parentElement)if(el.scrollWidth>el.clientWidth+2&&/auto|scroll/.test(getComputedStyle(el).overflowX))return true;return false;};
+ let start=null;
+ addEventListener('touchstart',e=>{
+  start=null;
+  const t=e.touches[0], el=e.target;
+  if(e.touches.length!==1||innerWidth>900||!dashboardView.offsetParent)return;
+  /* Nhận cả vùng trống bên dưới nội dung ngắn */
+  if(el!==document.body&&el!==document.documentElement&&!el.closest('#dashboardView'))return;
+  /* Chừa mép màn hình cho thao tác quay lại của hệ điều hành */
+  if(t.clientX<28||t.clientX>innerWidth-28)return;
+  if(el.closest(SKIP)||document.querySelector(OPEN)||scrollsX(el))return;
+  start={x:t.clientX,y:t.clientY,at:Date.now()};
+ },{passive:true});
+ addEventListener('touchmove',e=>{if(e.touches.length>1)start=null;},{passive:true});
+ addEventListener('touchcancel',()=>{start=null;},{passive:true});
+ addEventListener('touchend',e=>{
+  if(!start)return;
+  const t=e.changedTouches[0], dx=t.clientX-start.x, dy=t.clientY-start.y, ms=Date.now()-start.at;
+  start=null;
+  if(ms>600||Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*2||String(getSelection()))return;
+  const next=ADMIN_VALID_TABS[ADMIN_VALID_TABS.indexOf(adminActiveTab)+(dx<0?1:-1)];
+  if(next)window.switchTab(next);
+ },{passive:true});
+})();
+</script>
+<style>
+/* Cửa sổ thiết lập chỉ dùng một chuyển động trượt, tắt các hiệu ứng khác chồng lên */
+html body #tabSettings .set-card.open{animation:none!important;transition:none!important;will-change:translate}
+html body #tabSettings .set-card.open>*{animation:none!important}
+</style>
+<style>
+body:not(.is-staff) #productsList .variant-member:not(.open){display:none!important}
+body.is-staff #productsList .variant-group-card{display:none!important}
+</style>
+<style>
+/* Thanh nút lưu: chuyển màu nhiều nấc, cùng tông nền cửa sổ, không còn vệt ranh giới */
+html body .sticky-foot::before{top:-28px;background:linear-gradient(to bottom,rgba(255,252,247,0),rgba(255,252,247,.05) 16%,rgba(255,252,247,.17) 31%,rgba(255,252,247,.38) 46%,rgba(255,252,247,.62) 61%,rgba(255,252,247,.81) 76%,rgba(255,252,247,.9) 90%,rgba(255,252,247,.92));-webkit-backdrop-filter:none;backdrop-filter:none;-webkit-mask-image:none;mask-image:none}
 </style>
 </body>
 </html>
