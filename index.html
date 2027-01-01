@@ -14169,5 +14169,10 @@ html { overflow-x:clip; }
   };
 })();
 </script>
+<style>
+/* Nút nền sáng ở chân bảng chi tiết đơn: rê chuột, bấm, được chọn vẫn giữ chữ đậm màu */
+html body .order-main-actions > .btn:is(.btn-primary,.btn-soft):not(#_):is(:hover,:active,:focus) { color:var(--primary) !important; }
+@media (hover:hover) { html body .order-main-actions > .btn:not(#_):hover:not(:disabled) { background:rgba(var(--son-rgb),.12) !important; } }
+</style>
 </body>
 </html>
