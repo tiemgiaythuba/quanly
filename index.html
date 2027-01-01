@@ -12412,17 +12412,14 @@ function drawAccents(cur){
     [/mail/i,'M3 6h18v12H3zM3 7l9 7 9-7'],
     [/\bAI\b|gemini/i,'M5 8h14v11H5zM12 8V4M9 13h.01M15 13h.01']];
   function set(card,on){
-  card.closing?.cancel();card.closing=null;card.dim?.cancel();card.dim=null;
-  /* Nền tối hiện và tắt cùng nhịp với hộp thoại (màn hình rộng không có lớp này nên không ảnh hưởng) */
-  const dim=(frames,o)=>card.dim=document.body.animate(frames.map(opacity=>({opacity})),{pseudoElement:'::before',...o});
+  card.closing?.cancel();card.closing=null;
   const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const wasOpen=card.classList.contains('open');
   /* Mở và thu lại đúng tại vị trí ô thiết lập (ô giữ chỗ) */
-  const grow=()=>{const a=card.hold.getBoundingClientRect(),b=card.getBoundingClientRect();card.style.transformOrigin='0 0';return [{translate:`${a.left-b.left}px ${a.top-b.top}px`,scale:`${a.width/b.width} ${a.height/b.height}`,opacity:.4},{translate:'0px 0px',scale:'1 1',opacity:1}];};
+  const grow=()=>softFrames(card,card.hold.getBoundingClientRect());
   /* Đóng: thu về ô thiết lập rồi mới gỡ lớp */
   if(!on&&wasOpen&&!calm&&card.hold&&card.getClientRects().length&&!card.leaving){
-   const a=card.closing=card.animate(grow().reverse(),{duration:220,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'});
-   dim([1,0],{duration:220,easing:'ease-in',fill:'forwards'});
+   const a=card.closing=card.animate(grow().reverse(),{duration:160,easing:'ease-in',fill:'forwards'});
    a.onfinish=()=>{card.leaving=true;set(card,false);card.leaving=false;a.cancel();};
    return;
   }
@@ -12433,7 +12430,7 @@ function drawAccents(cur){
     }else card.hold?.remove();
     card.classList.toggle('open',on);card.firstElementChild.setAttribute('aria-expanded',on);
   document.body.classList.toggle('set-open',!!tab.querySelector('.set-card.open'));
-  if(on&&!calm&&!wasOpen&&card.getClientRects().length){card.animate(grow(),{duration:300,easing:'cubic-bezier(.22,1,.36,1)'});dim([0,1],{duration:300,easing:'ease-out'});}
+  if(on&&!calm&&!wasOpen&&card.getClientRects().length)card.animate(grow(),{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'});
   }
   window.closeSettingWindow=()=>tab.querySelectorAll('.set-card.open').forEach(c=>set(c,false));
   document.addEventListener('click',e=>{if(e.target===document.body)closeSettingWindow();});
@@ -14000,11 +13997,24 @@ html body.set-open::after { content:""; z-index:-1; }
 <style>
 /* Một kiểu chuyển động cho mọi hộp thoại và thẻ chi tiết: tắt các hiệu ứng cũ để không chồng nhau */
 @media (prefers-reduced-motion:no-preference) {
-  html body :is(#_a#_b, .card.open .od-body, .modal-backdrop.open > :first-child) { animation:none !important; }
+  html body :is(#_a#_b, .card.open .od-body, .modal-backdrop > :first-child) { animation:none !important; transition:none !important; }
 }
-@media (max-width:999px) { html body .modal-backdrop:not(#_a) { background:rgba(46,41,35,.26); } }
+/* Bỏ lớp phủ tối; nền hộp thoại gần đặc và không làm nhòe để chuyển động không giật, không lag */
+html body :is(#_a#_b, .modal-backdrop, .od-backdrop) { background:transparent !important; transition:none !important; }
+html body.set-open::before { background:transparent !important; }
+html body :is(#_a#_b, .modal-backdrop > .modal-card, .card.open .od-body, .set-card.open) { box-shadow:0 14px 44px rgba(46,41,35,.22), 0 0 0 1px rgba(46,41,35,.08) !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
+html body :is(#_a#_b, .card.open .od-body, .set-card.open) { background:rgba(255,252,247,.98) !important; }
+html body :is(#_a#_b, .modal-backdrop > .modal-card)::before { background:rgba(255,252,247,.98) !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
 </style>
 <script>
+// Chuyển động chung: chỉ mờ dần, dịch vài pixel từ phía chỗ bấm và phóng rất nhẹ (không kéo giãn theo kích thước ô).
+window.softFrames = (panel, origin) => {
+  const b = panel.getBoundingClientRect(), near = v => Math.max(-20, Math.min(20, v * 0.08));
+  const x = origin ? near(origin.left + origin.width / 2 - b.left - b.width / 2) : 0;
+  const y = origin ? near(origin.top + origin.height / 2 - b.top - b.height / 2) : 12;
+  panel.style.transformOrigin = "50% 50%";
+  return [{ translate: `${x}px ${y}px`, scale: "0.97", opacity: 0 }, { translate: "0px 0px", scale: "1", opacity: 1 }];
+};
 (() => {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   let last = null;
@@ -14013,38 +14023,22 @@ html body.set-open::after { content:""; z-index:-1; }
     const el = e.target.closest?.("button, [role='button'], a");
     last = el ? { rect: el.getBoundingClientRect(), at: Date.now() } : null;
   }, true);
-  const frames = (panel, origin) => {
-    const b = panel.getBoundingClientRect();
-    panel.style.transformOrigin = "0 0";
-    const start = origin
-      ? { translate: `${origin.left - b.left}px ${origin.top - b.top}px`, scale: `${origin.width / b.width} ${origin.height / b.height}`, opacity: 0.4 }
-      : { translate: `${b.width * 0.03}px ${b.height * 0.03}px`, scale: "0.94 0.94", opacity: 0 };
-    return [start, { translate: "0px 0px", scale: "1 1", opacity: 1 }];
-  };
   const parts = el => el.matches(".modal-backdrop")
     ? { panel: el.firstElementChild, shade: el }
     : { panel: el.querySelector(":scope > .od-body"), shade: el.querySelector(":scope > .od-backdrop") };
-  const fade = (el, shade, back) => {
-    if (!shade || getComputedStyle(shade).display === "none") return null;
-    const list = el === shade
-      ? [{ backgroundColor: "transparent" }, { backgroundColor: getComputedStyle(shade).backgroundColor }]
-      : [{ opacity: 0 }, { opacity: 1 }];
-    return shade.animate(back ? list.reverse() : list, { duration: back ? 220 : 300, easing: "ease", fill: back ? "forwards" : "none" });
-  };
   function opened(el) {
     seen.get(el)?.stop?.();
-    const { panel, shade } = parts(el);
+    const { panel } = parts(el);
     if (!panel) return;
     const origin = last && Date.now() - last.at < 900 ? last.rect : null;
     from.set(el, origin);
-    panel.animate(frames(panel, origin), { duration: 300, easing: "cubic-bezier(.22,1,.36,1)" });
-    fade(el, shade, false);
+    panel.animate(softFrames(panel, origin), { duration: 240, easing: "cubic-bezier(.2,.8,.2,1)" });
     // Ghi lại khung sau khi mở để lúc đóng còn thu về đúng chỗ.
     setTimeout(() => {
       if (!el.classList.contains("open")) return;
       const css = getComputedStyle(panel), r = panel.getBoundingClientRect();
       seen.set(el, { r, pad: css.padding, radius: css.borderRadius, bg: css.backgroundColor });
-    }, 320);
+    }, 260);
   }
   function closed(el) {
     const { panel, shade } = parts(el), info = seen.get(el);
@@ -14056,11 +14050,10 @@ html body.set-open::after { content:""; z-index:-1; }
       const r = info.r;
       panel.style.cssText += `;display:block;position:fixed;z-index:51;overflow:hidden;pointer-events:none;margin:0;left:${r.left}px;top:${r.top}px;right:auto;bottom:auto;width:${r.width}px;height:${r.height}px;max-height:none;box-sizing:border-box;padding:${info.pad};border-radius:${info.radius};background-color:${info.bg}`;
     }
-    const move = panel.animate(frames(panel, from.get(el)).reverse(), { duration: 220, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" });
-    const dim = el === shade ? fade(el, shade, true) : null;
+    const move = panel.animate(softFrames(panel, from.get(el)).reverse(), { duration: 160, easing: "ease-in", fill: "forwards" });
     const stop = () => {
       keep.forEach(([node, style]) => style === null ? node.removeAttribute("style") : node.setAttribute("style", style));
-      move.cancel(); dim?.cancel(); info.stop = null;
+      move.cancel(); info.stop = null;
     };
     info.stop = stop;
     move.onfinish = stop;
