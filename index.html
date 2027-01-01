@@ -1038,6 +1038,34 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
         <div id="ordToolView" hidden></div>
         <div id="ordDraftView" hidden></div>
         <div id="ordListView">
+<div class="scope-switch" role="group" aria-label="Loại đơn">
+<button type="button" data-scope="sale" aria-pressed="true" onclick="setOrderScope('sale')">Đơn bán</button>
+<button type="button" data-scope="consign" aria-pressed="false" onclick="setOrderScope('consign')">Ký gửi</button>
+<button type="button" data-scope="platform" aria-pressed="false" onclick="setOrderScope('platform')">Doanh thu sàn</button>
+</div>
+<section id="kgView" aria-label="Ký gửi theo địa điểm">
+<div class="ord-chips" id="kgCards" role="group" aria-label="Địa điểm ký gửi"></div>
+<div class="card kg-detail">
+<div class="form-group"><label for="kgPlace">Địa điểm</label><input id="kgPlace" class="input" list="kgPlaces" placeholder="Chọn ở trên hoặc gõ tên mới" onchange="kgPick(this.value.trim() || null)"><datalist id="kgPlaces"></datalist></div>
+<div id="kgSummary"></div>
+<details><summary>Ghi nhận bán, trả, nhận tiền, gửi hàng</summary><div class="kg-form">
+<select id="kgType" class="select" aria-label="Loại ghi nhận" onchange="kgForm()"><option value="report">Chỗ ký gửi báo bán / trả hàng</option><option value="pay">Nhận tiền</option><option value="send">Đợt gửi hàng (nhập tay, đơn cũ)</option><option value="order">Lấy đợt gửi từ đơn Ký gửi</option></select>
+<input id="kgDate" class="input" type="date" aria-label="Ngày">
+<div id="kgFields" class="kg-form"></div>
+<input id="kgNote" class="input" placeholder="Ghi chú">
+<button type="button" class="btn btn-accent" id="kgSave" onclick="kgSave()">Lưu ghi nhận</button></div></details>
+<details><summary>Lịch sử ghi nhận</summary><div id="kgHistory"></div></details>
+</div>
+</section>
+<section id="pfView" aria-label="Doanh thu sàn">
+<div class="ord-tiles" id="pfTiles"></div>
+<div class="ord-panel">
+<div class="ord-chips" id="pfChips" role="group" aria-label="Lọc theo sàn"></div>
+<div class="search-filter-bar"><select id="pfMonthFilter" class="select" aria-label="Lọc theo tháng" onchange="pfRender()"></select><button type="button" class="btn btn-accent" onclick="openPlatformRevenue()">Thêm doanh thu</button></div>
+<div id="pfList"></div>
+</div>
+</section>
+
         <section id="adminActionCard" class="admin-action-card" aria-labelledby="adminActionTitle">
           <div class="admin-action-head"><strong id="adminActionTitle" style="font-size:14px;color:var(--primary);">Danh sách cần xử lý</strong><span id="adminActionTotal" class="badge badge-info">0 việc</span></div>
           <div id="adminActionList" class="admin-action-list"></div>
@@ -1055,13 +1083,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
             <option value="">Tất cả các tháng</option>
           </select>
         </div>
-        <div class="scope-switch" role="group" aria-label="Loại đơn">
-        <button type="button" data-scope="sale" aria-pressed="true" onclick="setOrderScope('sale')">Đơn bán</button>
-        <button type="button" data-scope="consign" aria-pressed="false" onclick="setOrderScope('consign')">Ký gửi</button>
-<button type="button" onclick="openConsignHub()">Sổ địa điểm</button>
-<button type="button" onclick="openPlatformRevenue()">Doanh thu sàn</button>
-      </div>
-      <div class="order-filter-row">
+              <div class="order-filter-row">
           <label class="sr-only" for="orderStatusFilterSelect">Lọc đơn theo trạng thái</label>
           <select id="orderStatusFilterSelect" class="select order-filter-select" aria-label="Lọc đơn theo trạng thái" onchange="setOrderFilter(this.value, this)">
             <option value="Tất cả">Tất cả trạng thái</option>
@@ -1748,7 +1770,8 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
         </div>
 
         <!-- Khối tài khoản dự phòng (tự động hiện khi chọn kênh Zalo) -->
-        <div id="editBackupPlatformRow" class="grid-2" style="display:none; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:9px 10px;">
+        <div class="form-group" id="editPlaceBox" hidden><label for="editConsignPlace">Địa điểm ký gửi</label><input id="editConsignPlace" class="input" list="kgPlaces" placeholder="Chọn hoặc gõ địa điểm mới" autocomplete="off"></div>
+<div id="editBackupPlatformRow" class="grid-2" style="display:none; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:9px 10px;">
           <div class="form-group">
             <label for="editBackupPlatform">Kênh liên hệ dự phòng</label>
             <select id="editBackupPlatform" class="select">
@@ -1990,6 +2013,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
               <option value="Ký gửi">Ký gửi</option>
             </select>
           </div>
+<div class="form-group" id="qoPlaceBox" hidden><label for="qoConsignPlace">Địa điểm ký gửi</label><input id="qoConsignPlace" class="input" list="kgPlaces" placeholder="Chọn hoặc gõ địa điểm mới" autocomplete="off"></div>
           <div class="form-group">
             <label for="qoCustName">Tên người nhận *</label>
             <input type="text" id="qoCustName" class="input" placeholder="Tên người nhận" required />
@@ -2243,34 +2267,18 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
 
   <div class="modal-backdrop" id="platformModal" onclick="if(event.target===this) this.classList.remove('open')">
     <div class="modal-card" style="max-width:440px;">
-      <div class="modal-header"><strong style="font-family:'Lora',serif;color:var(--primary);">Doanh thu Shopee, TikTok</strong><button type="button" class="btn btn-soft btn-sm" onclick="document.getElementById('platformModal').classList.remove('open')">Đóng</button></div>
-      <div style="display:grid;gap:9px;">
-        <select id="pfName" class="select" onchange="pfFill()"><option>Shopee</option><option>TikTok</option></select>
-        <input id="pfMonth" class="input" type="month" onchange="pfFill()">
-        <input id="pfGross" class="input" type="number" min="0" placeholder="Doanh thu (nhập 0 để xóa)">
-        <input id="pfNet" class="input" type="number" min="0" placeholder="Thực nhận sau phí sàn">
-        <div id="pfWarn" style="font-size:13px;color:var(--warn-text);"></div>
-        <button type="button" class="btn btn-accent" id="pfSave" onclick="pfSave()">Lưu</button>
-        <div id="pfList" style="font-size:13px;"></div>
-      </div>
-    </div>
-  </div>
-  <div class="modal-backdrop" id="consignHub" onclick="if(event.target===this) this.classList.remove('open')">
-    <div class="modal-card" style="max-width:560px;">
-      <div class="modal-header"><strong style="font-family:'Lora',serif;color:var(--primary);">Ký gửi theo địa điểm</strong><button type="button" class="btn btn-soft btn-sm" onclick="document.getElementById('consignHub').classList.remove('open')">Đóng</button></div>
-      <div style="display:grid;gap:9px;">
-        <input id="kgPlace" class="input" list="kgPlaces" placeholder="Địa điểm (chọn hoặc gõ tên mới)" onchange="kgRender()"><datalist id="kgPlaces"></datalist>
-        <div id="kgSummary" style="font-size:13px;"></div>
-        <select id="kgType" class="select" onchange="kgForm()"><option value="report">Chỗ ký gửi báo bán / trả hàng</option><option value="pay">Nhận tiền</option><option value="send">Đợt gửi hàng (nhập tay, đơn cũ)</option><option value="order">Lấy đợt gửi từ đơn Ký gửi</option></select>
-        <input id="kgDate" class="input" type="date">
-        <div id="kgFields" style="display:grid;gap:7px;"></div>
-        <input id="kgNote" class="input" placeholder="Ghi chú">
-        <button type="button" class="btn btn-accent" id="kgSave" onclick="kgSave()">Lưu</button>
-        <div id="kgHistory" style="font-size:13px;"></div>
-      </div>
-    </div>
-  </div>
-  <div class="modal-backdrop" id="consignmentLedgerModal" onclick="if(event.target===this) closeConsignmentLedgerModal()">
+      <div class="modal-header"><strong style="font-family:'Lora',serif;color:var(--primary);">Doanh thu sàn</strong><button type="button" class="btn btn-soft btn-sm" onclick="document.getElementById('platformModal').classList.remove('open')">Đóng</button></div>
+      <div class="kg-form">
+<div class="form-group"><label for="pfName">Sàn</label><select id="pfName" class="select" onchange="pfFill()"><option>Shopee</option><option>TikTok</option></select></div>
+<div class="form-group"><label for="pfMonth">Tháng</label><input id="pfMonth" class="input" type="month" onchange="pfFill()"></div>
+<div class="form-group"><label for="pfGross">Doanh thu (đ)</label><input id="pfGross" class="input" type="number" min="0"></div>
+<div class="form-group"><label for="pfNet">Thực nhận sau phí sàn (đ)</label><input id="pfNet" class="input" type="number" min="0"></div>
+<div id="pfWarn" style="font-size:13px;color:var(--warn-text);"></div>
+<button type="button" class="btn btn-accent" id="pfSave" onclick="pfSave()">Lưu doanh thu</button>
+</div>
+</div>
+</div>
+<div class="modal-backdrop" id="consignmentLedgerModal" onclick="if(event.target===this) closeConsignmentLedgerModal()">
     <div class="modal-card" style="max-width:500px;">
       <div class="modal-header">
         <strong id="consignmentLedgerTitle" style="font-family:'Lora',serif;font-size:16px;color:var(--primary);">Đối soát ký gửi</strong>
@@ -5231,6 +5239,9 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
     let adminOrderScope = "sale";
     function setOrderScope(scope) {
       adminOrderScope = scope;
+      kgEl("ordListView").dataset.scope = scope;
+      if (!kgEl("kgDate").value) kgEl("kgDate").value = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
+      if (scope === "consign") kgRender();
       document.querySelectorAll(".scope-switch button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.scope === scope)));
       setOrderFilter("Tất cả");
     }
@@ -5239,6 +5250,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       const taskFilters = { "task:preparing": "preparing", "task:lot-assignment": "lot-assignment", "task:payment": "payment" };
       adminOrderTaskFilter = taskFilters[status] || "";
       orderFilter = adminOrderTaskFilter ? "Tất cả" : (status || "Tất cả");
+      if (adminOrderScope === "platform" && status !== "Tất cả") return setOrderScope("sale"), setOrderFilter(status);
       const select = document.getElementById("orderStatusFilterSelect");
       if (select) select.value = adminOrderTaskFilter ? status : orderFilter;
       renderOrders();
@@ -5547,10 +5559,61 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
         ? { orderId: entry.orderId, customerName: entry.orderId, platform: "Ký gửi", itemsJson: "[]" }
         : allOrders.find(item => String(item.orderId) === String(entry.orderId));
     }
-    function openPlatformRevenue() {
-      kgEl("pfMonth").value = currentVnMonthKey();
+    let kgFilter = null; // null = tất cả, "" = chưa có địa điểm
+    let pfChannel = "";
+    // Đơn cũ chưa lưu địa điểm thì lấy theo đợt gửi đã nhập từ đơn đó.
+    const kgPlaceOf = o => String(o.consignPlace || allConsignLog.find(e => String(e.orderId) === String(o.orderId))?.place || "").trim();
+    const kgPlaces = () => [...new Set(allConsignLog.map(e => e.place).concat(allOrders.filter(isConsignmentOrder).map(kgPlaceOf)).filter(Boolean))].sort((a, b) => a.localeCompare(b, "vi"));
+    function kgFillPlaces() { kgEl("kgPlaces").innerHTML = kgPlaces().map(p => `<option value="${escapeHtml(p)}">`).join(""); }
+    function kgMoney(place) {
+      const log = allConsignLog.filter(e => e.place === place);
+      const orders = allOrders.filter(o => isConsignmentOrder(o) && o.status !== "Đã hủy" && kgPlaceOf(o) === place);
+      const ids = new Set(orders.concat(log.filter(e => e.orderId)).map(o => String(o.orderId)));
+      const sum = (rows, key, val) => rows.filter(e => e[key] === val).reduce((s, e) => s + Number(e.amount || 0), 0);
+      const old = allConsignmentEntries.filter(e => !String(e.entryId || "").startsWith("KGD-") && ids.has(String(e.orderId)));
+      const due = sum(log, "type", "report") + sum(old, "kind", "due"), paid = sum(log, "type", "pay") + sum(old, "kind", "received");
+      return { sent: sum(log, "type", "send"), due, paid, orders: orders.length, left: kgStock(place).reduce((s, r) => s + r.left, 0) };
+    }
+    function kgCards() {
+      const none = allOrders.filter(o => isConsignmentOrder(o) && !kgPlaceOf(o)).length;
+      const card = (value, title, sub) => `<button type="button" aria-pressed="${kgFilter === value}" data-place="${escapeHtml(value === null ? "*" : value)}" onclick="kgPick(this.dataset.place === '*' ? null : this.dataset.place)"><b>${escapeHtml(title)}</b><small>${sub}</small></button>`;
+      kgEl("kgCards").innerHTML = card(null, "Tất cả địa điểm", `${kgPlaces().length} địa điểm`) + kgPlaces().map(p => { const m = kgMoney(p); return card(p, p, `${m.orders} đơn, còn ${m.left} món<br>${m.due >= m.paid ? "Phải thu" : "Nhận dư"} ${fmtVND(Math.abs(m.due - m.paid))}`); }).join("") + (none ? card("", "Chưa có địa điểm", `${none} đơn cần bổ sung`) : "");
+      kgFillPlaces();
+    }
+    function kgPick(place) {
+      kgFilter = place;
+      kgEl("kgPlace").value = place || "";
+      kgRender();
+      renderOrders();
+    }
+    function openConsignHub() { setOrderScope("consign"); }
+    function pfRender() {
+      const select = kgEl("pfMonthFilter"), current = currentVnMonthKey();
+      const months = [...new Set([current, ...allPlatformRevenue.map(r => r.month)])].sort().reverse();
+      const month = select.options.length ? select.value : current;
+      select.innerHTML = `<option value="">Tất cả các tháng</option>` + months.map(m => `<option value="${m}">${escapeHtml(formatMonthLabel(m))}</option>`).join("");
+      select.value = month;
+      const inMonth = platformTotals(month).rows, rows = inMonth.filter(r => !pfChannel || r.platform === pfChannel).sort((a, b) => b.month.localeCompare(a.month));
+      const gross = rows.reduce((s, r) => s + r.gross, 0), net = rows.reduce((s, r) => s + r.net, 0);
+      const pct = (g, n) => g ? ((g - n) / g * 100).toFixed(1).replace(".", ",") + "%" : "0%";
+      kgEl("pfTiles").innerHTML = [["Doanh thu", fmtVND(gross)], ["Thực nhận", fmtVND(net)], ["Phí sàn", fmtVND(gross - net)], ["Tỷ lệ phí", pct(gross, net)]].map(([l, v]) => `<div class="card pf-tile"><b>${v}</b>${l}</div>`).join("");
+      kgEl("pfChips").innerHTML = ["", "Shopee", "TikTok"].map(p => `<button type="button" aria-pressed="${pfChannel === p}" onclick="pfChannel='${p}';pfRender()">${p || "Tất cả"}<small>${inMonth.filter(r => !p || r.platform === p).length}</small></button>`).join("");
+      kgEl("pfList").innerHTML = rows.map(r => `<div class="card pf-row"><div><b>${escapeHtml(r.platform)}</b><small>${escapeHtml(formatMonthLabel(r.month))}</small></div><div class="pf-num"><b>${fmtVND(r.gross)}</b><small>Thực nhận ${fmtVND(r.net)}, phí ${pct(r.gross, r.net)}</small></div><div class="pf-act"><button type="button" class="btn btn-soft btn-sm" onclick="openPlatformRevenue('${r.platform}','${r.month}')">Sửa</button><button type="button" class="btn btn-soft btn-sm" onclick="pfRemove('${r.platform}','${r.month}')">Xóa</button></div></div>`).join("") || `<p class="ov-note">Chưa có doanh thu cho bộ lọc này. Bấm “Thêm doanh thu” để nhập.</p>`;
+    }
+    function openPlatformRevenue(name, month) {
+      if (name) kgEl("pfName").value = name;
+      kgEl("pfMonth").value = month || kgEl("pfMonthFilter").value || currentVnMonthKey();
       kgEl("platformModal").classList.add("open");
       pfFill();
+    }
+    async function pfRemove(platform, month) {
+      if (!await showAdminConfirm(`Xóa doanh thu ${platform} ${formatMonthLabel(month)}?`, { title: "Doanh thu sàn", confirmText: "Xóa" })) return;
+      try {
+        const res = await callApi({ action: "platform_revenue", entry: { platform, month, gross: 0, net: 0 } });
+        if (!res.platformRevenue) throw new Error(res.error || "Không xóa được.");
+        allPlatformRevenue = res.platformRevenue;
+        pfRender(); renderOrders(); showToast("Đã xóa doanh thu sàn");
+      } catch (err) { showToast("Không xóa được: " + err.message); }
     }
     function pfFill() {
       const name = kgEl("pfName").value, month = kgEl("pfMonth").value;
@@ -5559,7 +5622,6 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       kgEl("pfNet").value = row ? row.net : "";
       const dup = allOrders.filter(o => String(o.platform || "").toLowerCase().startsWith(name.toLowerCase()) && o.status === "Hoàn thành" && extractOrderMonth(getOrderRevenueRecordedAt(o), o.orderId) === month).length;
       kgEl("pfWarn").textContent = dup ? `Tháng này đã có ${dup} đơn ${name} hoàn thành trong admin. Hãy trừ các đơn đó ra khỏi số nhập, kẻo tính hai lần.` : "";
-      kgEl("pfList").innerHTML = [...allPlatformRevenue].sort((x, y) => y.month.localeCompare(x.month)).map(r => `<div style="border-top:1px solid var(--border);padding:5px 0">${escapeHtml(formatMonthLabel(r.month))} • ${escapeHtml(r.platform)}: <b>${fmtVND(r.gross)}</b>, thực nhận ${fmtVND(r.net)}</div>`).join("");
     }
     async function pfSave() {
       const btn = kgEl("pfSave"), gross = kgEl("pfGross").value, net = kgEl("pfNet").value;
@@ -5569,7 +5631,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
         const res = await callApi({ action: "platform_revenue", entry: { platform: kgEl("pfName").value, month: kgEl("pfMonth").value, gross: Number(gross), net: Number(net) } });
         if (!res.platformRevenue) throw new Error(res.error || "Hãy cập nhật code.gs và triển khai lại.");
         allPlatformRevenue = res.platformRevenue;
-        pfFill(); renderOrders(); showToast("Đã lưu doanh thu sàn");
+        kgEl("platformModal").classList.remove("open"); pfRender(); renderOrders(); showToast("Đã lưu doanh thu sàn");
       } catch (err) { showToast("Không lưu được: " + err.message); }
       finally { btn.disabled = false; }
     }
@@ -5598,14 +5660,9 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       }));
       return Object.values(map).map(r => ({ ...r, left: r.sent - r.sold - r.back }));
     }
-    function openConsignHub() {
-      kgEl("kgDate").value = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
-      kgEl("consignHub").classList.add("open");
-      kgRender();
-    }
     function kgRender() {
       const place = kgName(), log = allConsignLog.filter(e => e.place === place);
-      kgEl("kgPlaces").innerHTML = [...new Set(allConsignLog.map(e => e.place))].map(p => `<option value="${escapeHtml(p)}">`).join("");
+      kgFillPlaces();
       const total = type => log.filter(e => e.type === type).reduce((s, e) => s + e.amount, 0);
       const orderIds = new Set(log.map(e => String(e.orderId || "")).filter(Boolean));
       const oldPaid = allConsignmentEntries.filter(e => e.kind === "received" && orderIds.has(String(e.orderId))).reduce((s, e) => s + Number(e.amount || 0), 0);
@@ -5622,7 +5679,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       if (type === "pay") box.innerHTML = `<input id="kgAmount" class="input" type="number" min="1" placeholder="Số tiền nhận đợt này">`;
       else if (type === "order") {
         const used = new Set(allConsignLog.map(e => String(e.orderId)));
-        box.innerHTML = `<select id="kgOrder" class="select" onchange="kgOrderRows()">${allOrders.filter(o => isConsignmentOrder(o) && o.status !== "Đã hủy" && !used.has(String(o.orderId))).map(o => `<option value="${escapeHtml(o.orderId)}">#${escapeHtml(o.orderId)} • ${escapeHtml(o.customerName || "")} • ${escapeHtml(o.createdAt || "")}</option>`).join("")}</select><div id="kgOrderRows" style="display:grid;gap:6px"></div>`;
+        box.innerHTML = `<select id="kgOrder" class="select" onchange="kgOrderRows()">${allOrders.filter(o => isConsignmentOrder(o) && o.status !== "Đã hủy" && !used.has(String(o.orderId)) && [kgName(), ""].includes(kgPlaceOf(o))).map(o => `<option value="${escapeHtml(o.orderId)}">#${escapeHtml(o.orderId)} • ${escapeHtml(o.customerName || "")} • ${escapeHtml(o.createdAt || "")}</option>`).join("")}</select><div id="kgOrderRows" style="display:grid;gap:6px"></div>`;
         kgOrderRows();
       } else if (type === "report") {
         box.innerHTML = kgStock(kgName()).filter(r => r.left > 0).map(r => kgRow(r, `<input class="input" data-qty type="number" min="0" placeholder="Bán"><input class="input" data-back type="number" min="0" placeholder="Trả">`)).join("") || "Địa điểm này chưa có hàng đang gửi.";
@@ -6043,7 +6100,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
         })
         : (orderFilter === "Tất cả" ? baseFiltered : baseFiltered.filter(o => o.status === orderFilter));
 
-      const list = adminOrderTaskFilter ? rawList : rawList.filter(o => isConsignmentOrder(o) === (adminOrderScope === "consign"));
+      const list = adminOrderTaskFilter ? rawList : rawList.filter(o => isConsignmentOrder(o) === (adminOrderScope === "consign") && (adminOrderScope !== "consign" || kgFilter === null || kgPlaceOf(o) === kgFilter));
       const box = document.getElementById("ordersList");
       box.querySelectorAll(".order-secondary-details[data-order-id]").forEach(details => {
         const id = String(details.dataset.orderId || "");
@@ -6714,6 +6771,7 @@ ${auditHtml}
     function toggleEditBackupPlatformFields() {
       const plat = normalizePlatformName(document.getElementById("editPlatform").value);
       const isZalo = plat === "Zalo";
+      kgEl("editPlaceBox").hidden = plat !== "Ký gửi";
       const row = document.getElementById("editBackupPlatformRow");
       const lbl = document.getElementById("lblEditSocialHandle");
       const inp = document.getElementById("editSocialHandle");
@@ -6739,6 +6797,8 @@ ${auditHtml}
       document.getElementById("editCustPhone").value = String(o.phone || "").replace(/^'/, "");
       document.getElementById("editCustAddress").value = o.address || "";
       document.getElementById("editPlatform").value = normPlat;
+      kgEl("editConsignPlace").value = kgPlaceOf(o);
+      kgFillPlaces();
       document.getElementById("editSocialHandle").value = parsedSocial.mainHandle;
       document.getElementById("editBackupPlatform").value = parsedSocial.backupPlatform || "Instagram";
       document.getElementById("editBackupHandle").value = parsedSocial.backupHandle || "";
@@ -7170,6 +7230,7 @@ ${auditHtml}
         phone: document.getElementById("editCustPhone").value.trim(),
         address: document.getElementById("editCustAddress").value.trim(),
         platform: selectedPlatform,
+        consignPlace: selectedPlatform === "Ký gửi" ? kgEl("editConsignPlace").value.trim() : "",
         socialHandle: combinedSocialHandle,
         items: editingOrderItems,
         itemsSummary,
@@ -10395,6 +10456,7 @@ ${auditHtml}
       const noteEl = document.getElementById("qoNote");
       if (!chEl || !shipEl || !payEl || !noteEl) return;
       const ch = chEl.value;
+      kgEl("qoPlaceBox").hidden = ch !== "Ký gửi";
       const isMarketplace = ch === "Shopee" || ch === "Ký gửi";
       const wasMarketplace = quickOrderLastChannel === "Shopee" || quickOrderLastChannel === "Ký gửi";
       if (isMarketplace) {
@@ -11207,6 +11269,7 @@ ${auditHtml}
         phone: custPhone,
         address: custAddr,
         platform: channel,
+        consignPlace: channel === "Ký gửi" ? kgEl("qoConsignPlace").value.trim() : "",
         socialHandle,
         items: quickOrderItems,
         itemsSummary,
@@ -12802,6 +12865,8 @@ function orderItemsBrief(o) {
     $("ordTiles").innerHTML = [["waiting","Chờ xác nhận",tasks.waiting],["pack","Cần đóng gói",toPack],["payment","Chờ đối soát chuyển khoản",tasks.payment],["shipping","Đang giao",tasks.shipping]]
       .map(([key, label, n]) => `<button type="button" onclick="${key === "pack" ? "setOrderView('pack')" : `openAdminTask('${key}')`}"><b>${n || 0}</b>${label}</button>`).join("");
     const scoped = getBaseFilteredOrders().filter(o => isConsignmentOrder(o) === (adminOrderScope === "consign"));
+    if (adminOrderScope === "consign") kgCards();
+    if (adminOrderScope === "platform") pfRender();
     const active = adminOrderTaskFilter ? "task:" + adminOrderTaskFilter : orderFilter;
     $("ordChips").innerHTML = CHIPS.map(([value, label]) => {
       const count = value === "Tất cả" ? scoped.length : value.startsWith("task:") ? "" : scoped.filter(o => o.status === value).length;
@@ -12908,7 +12973,7 @@ function openOrderDraft(id) {
     if (el.type === "checkbox") el.checked = Boolean(f[key]);
     else el.value = String(f[key]);
   };
-  set("qoChannel");
+  set("qoChannel"); set("qoConsignPlace");
   syncQuickOrderChannel();
   quickOrderItems = JSON.parse(JSON.stringify(d.items || []));
   qoShipManualOverride = Boolean(d.shipManual);
@@ -13820,6 +13885,20 @@ body.is-staff #productsList .variant-group-card{display:none!important}
 <style>
 /* Thanh nút lưu: chuyển màu nhiều nấc, cùng tông nền cửa sổ, không còn vệt ranh giới */
 html body .sticky-foot::before{top:-28px;background:linear-gradient(to bottom,rgba(255,252,247,0),rgba(255,252,247,.05) 16%,rgba(255,252,247,.17) 31%,rgba(255,252,247,.38) 46%,rgba(255,252,247,.62) 61%,rgba(255,252,247,.81) 76%,rgba(255,252,247,.9) 90%,rgba(255,252,247,.92));-webkit-backdrop-filter:none;backdrop-filter:none;-webkit-mask-image:none;mask-image:none}
+</style>
+<style>
+#kgView, #pfView { display:none; }
+#ordListView[data-scope="consign"] > #kgView, #ordListView[data-scope="platform"] > #pfView { display:block; }
+#ordListView[data-scope="consign"] > :is(#adminActionCard, #ordTiles), #ordListView[data-scope="platform"] > :not(.scope-switch, #pfView) { display:none !important; }
+#ordListView > .scope-switch { margin:0 0 12px; }
+#kgCards button { border-radius:16px; padding:8px 14px; text-align:left; }
+#kgCards small { display:block; margin:0; }
+.kg-detail, .kg-form { display:grid; gap:9px; }
+.kg-detail { margin-bottom:12px; font-size:13px; }
+.kg-detail summary { cursor:pointer; padding:8px 0; font-weight:600; }
+.pf-tile { margin:0; font-size:13px; } .pf-tile b { display:block; font-size:18px; color:var(--primary); }
+.pf-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin:0 0 8px; padding:10px 12px; }
+.pf-row small { display:block; color:var(--muted); } .pf-num { margin-left:auto; text-align:right; } .pf-act { display:flex; gap:6px; }
 </style>
 </body>
 </html>
