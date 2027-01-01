@@ -845,11 +845,11 @@ button:not(:disabled):active { transform:scale(.94); }
 #orderStats .stat-box { padding:6px 8px; }
 }
 [role="dialog"]:focus, [role="dialog"]:focus-visible, [role="alertdialog"]:focus, [role="alertdialog"]:focus-visible { outline:none; }
-.modal-card::-webkit-scrollbar, .admin-reminders-card::-webkit-scrollbar, .buyer-guide::-webkit-scrollbar { width:10px; }
-.modal-card::-webkit-scrollbar-track, .admin-reminders-card::-webkit-scrollbar-track, .buyer-guide::-webkit-scrollbar-track { background:transparent; margin:16px 0; }
-.modal-card::-webkit-scrollbar-thumb, .admin-reminders-card::-webkit-scrollbar-thumb, .buyer-guide::-webkit-scrollbar-thumb { background:rgba(87,66,54,.28); border:3px solid transparent; border-radius:99px; background-clip:padding-box; }
+
+
+
 @supports not selector(::-webkit-scrollbar) {
-.modal-card, .admin-reminders-card, .buyer-guide { scrollbar-width:thin; scrollbar-color:rgba(87,66,54,.28) transparent; }
+.modal-card, .admin-reminders-card, .buyer-guide {   }
 }
 .ico { gap:0 !important; line-height:0; }
 .admin-reminders-layer, .admin-note-error-layer { background:rgba(43,30,24,.16); -webkit-backdrop-filter:none; backdrop-filter:none; animation:none; }
@@ -961,9 +961,9 @@ html :is(.tg-select-item.selected,.tg-select-item[aria-selected="true"]) { backg
 html .modal-card :is(input.input,textarea.input,textarea.textarea) { background:rgba(var(--son-rgb),.05); border:1px solid rgba(var(--son-rgb),.2); }
 html :is(.tg-select-trigger,.order-filter-select) { background:linear-gradient(rgba(255,253,250,.55),rgba(255,253,250,.55)) padding-box,var(--edge) border-box; border:1px solid transparent; box-shadow:var(--halo); }
 html .tg-select.open .tg-select-trigger { border-color:var(--primary); }
-.modal-scroll { flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:18px; scrollbar-width:thin; scrollbar-color:rgba(87,66,54,.28) transparent; }
+.modal-scroll { flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:18px;   }
 html :is(#tabOrders,#tabPackaging,#tabProducts,#tabFaqs,#tabChats,#tabFeedback,#tabSettings) { animation:none !important; }
-html .tg-select-menu { scrollbar-width:thin; scrollbar-color:rgba(87,66,54,.28) transparent; }
+html .tg-select-menu {   }
 #tabSettings .set-card>.card-top{min-height:34px;gap:10px}
 #tabSettings .set-card>.card-top>strong,#tabSettings .set-card>.card-top>h3{flex:1;min-width:0;margin:0;font-weight:400;line-height:1.35}
 #tabSettings .set-card.open>.card-top>strong,#tabSettings .set-card.open>.card-top>h3{font-weight:700}
@@ -982,8 +982,8 @@ html body .admin-load-status.is-loading{border-color:rgba(var(--son-rgb),.3)}
 html body .scope-switch{background:rgba(var(--son-rgb),.08)}
 html body .admin-note-item.overdue{background:rgba(var(--son-rgb),.09)}
 html{--lift:0 4px 16px rgba(var(--son-rgb),.08)}
-html body :is(.modal-card,.admin-reminders-card,.modal-scroll,.tg-select-menu){scrollbar-color:rgba(var(--son-rgb),.3) transparent}
-html body :is(.modal-card,.admin-reminders-card)::-webkit-scrollbar-thumb{background:rgba(var(--son-rgb),.3)}
+html body :is(.modal-card,.admin-reminders-card,.modal-scroll,.tg-select-menu){}
+
 html body :is(input,textarea){caret-color:var(--son)}
 ::selection{background:rgba(var(--son-rgb),.22)}
 .topbar-actions { position:relative; }
@@ -8196,7 +8196,7 @@ ${auditHtml}
       try {
         const res = await callApi({ action: "toggle_product_visibility", id, visible: nextVis });
         allProducts = res.products || [];
-        renderProducts();
+        if (allProducts.find(x => String(x.id) === String(id))?.visible !== Boolean(nextVis)) renderProducts(); // tránh vẽ lại lần 2 gây nháy
         showToast(nextVis ? "Đã hiện sản phẩm trên menu" : "Đã ẩn sản phẩm khỏi menu");
       } catch (err) {
         const current = allProducts.find(item => String(item.id) === String(id));
@@ -13315,5 +13315,105 @@ html body .modal-scroll .sticky-foot{bottom:-18px;margin:0 -18px -18px;padding:2
  });
 })();
 </script>
+<style>
+@media (min-width:720px) and (max-width:1199px){html body .hd-search{flex:0 1 230px;min-width:150px}}
+#gsBox{position:fixed;z-index:200;overflow-y:auto;max-height:min(70vh,520px);padding:6px;border-radius:20px;background:rgba(255,252,247,.88);backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6);box-shadow:0 18px 44px rgba(72,45,32,.2);border:1px solid #fff}
+#gsBox button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:14px;font:inherit;font-size:14px;color:var(--text);cursor:pointer}
+#gsBox button:hover,#gsBox button:focus-visible{background:rgba(var(--son-rgb),.08)}
+#gsBox small{display:block;color:var(--muted)} #gsBox b{font-weight:800;color:var(--son)} #gsBox p{margin:10px 12px}
+.hold-del{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:relative}
+.hold-del.holding{animation:holdFill .6s linear forwards}
+@keyframes holdFill{from{box-shadow:0 0 0 0 rgba(178,60,40,.5)}to{box-shadow:0 0 0 5px rgba(178,60,40,.5)}}
+html body .hold-del.armed{color:transparent!important;background:#B5472F!important}
+.hold-del.armed>*{visibility:hidden}
+html body .hold-del.armed::after{content:"?"!important;position:absolute!important;inset:0!important;display:grid!important;place-items:center;color:#fff!important;font-weight:800;font-size:18px;background:none!important;-webkit-mask:none!important;mask:none!important;width:auto!important;height:auto!important}
+.hold-del.armed::before{visibility:hidden}
+html body button.is-loading{opacity:1!important;cursor:progress;position:relative;overflow:hidden}
+html body button.is-loading::before{content:""!important;display:inline-block!important;width:14px!important;height:14px!important;margin-right:8px;vertical-align:-2px;border-radius:50%;border:2px solid currentColor!important;border-right-color:transparent!important;background:none!important;-webkit-mask:none!important;mask:none!important;animation:spin .7s linear infinite}
+html body button.is-loading::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);animation:sheen 1.3s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes sheen{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+</style>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id);
+ /* Tìm kiếm toàn bộ admin */
+ const fold=t=>Array.from(t,c=>c.normalize('NFD')[0].toLowerCase().replace('đ','d')[0]).join('');
+ const mark=(t,q)=>{const c=Array.from(t),i=fold(t).indexOf(q);if(i<0)return escapeHtml(t);const n=Array.from(q).length,f=Math.max(0,i-30);
+  return (f?'…':'')+escapeHtml(c.slice(f,i).join(''))+'<b>'+escapeHtml(c.slice(i,i+n).join(''))+'</b>'+escapeHtml(c.slice(i+n,i+n+50).join(''));};
+ const texts=(v,out=[],d=0)=>{if(v==null||d>3)return out;
+  if(typeof v==='object'){for(const k in v)if(!/token|pass|hash|secret|image|url/i.test(k))texts(v[k],out,d+1);}
+  else if(typeof v!=='boolean'){const t=String(v).normalize('NFC');if(!/^(https?:|data:)/.test(t))out.push(t);}return out;};
+ const sources=()=>[['Đơn hàng',allOrders,'orders','orderSearchInput'],['Sản phẩm',allProducts,'products','productSearchInput'],['Chat',allChatLogs,'chats','chatSearchInput'],['Đánh giá',allFeedbacks,'chats'],['Mã giảm giá',allVouchers,'settings','voucherSearchInput'],['Câu hỏi thường gặp',allFaqs,'faqs'],['Ghi chú',allAdminNotes,'notes'],['Đơn nháp',allOrderDrafts,'orders']];
+ let box,hits=[];
+ const hide=()=>{box?.remove();box=null;};
+ function search(){
+  const input=$('hdSearch'),q=fold(input.value.trim().normalize('NFC'));hide();if(!q)return;
+  hits=[];let html='';
+  for(const [label,list,tab,field] of sources()){let n=0;for(const r of list||[]){
+   const all=texts(r),m=all.find(t=>fold(t).includes(q));if(!m)continue;
+   const title=String(r.customerName||r.name||r.title||r.question||r.code||r.customer?.name||r.content||r.id||label).normalize('NFC').slice(0,80);
+   html+=`<button type="button" data-i="${hits.length}"><small>${label}</small>${mark(title,q)}${m===title?'':`<small>${mark(m,q)}</small>`}</button>`;
+   hits.push({tab,field,key:String((tab==='products'?r.name:r.id||r.code)||title)});if(++n===6)break;}}
+  box=document.createElement('div');box.id='gsBox';box.innerHTML=html||'<p>Không tìm thấy kết quả</p>';document.body.append(box);
+  const b=input.closest('.hd-search').getBoundingClientRect(),w=Math.min(innerWidth-24,Math.max(b.width,420));
+  Object.assign(box.style,{width:w+'px',top:b.bottom+8+'px',left:Math.max(12,Math.min(b.left,innerWidth-w-12))+'px'});
+ }
+ addEventListener('input',e=>{if(e.target.id==='hdSearch'){e.stopImmediatePropagation();search();}
+  else if(e.target.id==='adminFloatingSearchInput')e.stopImmediatePropagation();},true);
+ addEventListener('keydown',e=>{
+  if(e.target.id==='hdSearch'){if(e.key==='Enter'){e.stopImmediatePropagation();search();}if(e.key==='Escape')hide();}
+  if(e.target.id==='adminFloatingSearchInput'&&e.key==='Enter'){e.preventDefault();e.stopImmediatePropagation();ask();}},true);
+ addEventListener('click',e=>{
+  const r=e.target.closest('#gsBox button');
+  if(!r){if(!e.target.closest('#gsBox,.hd-search'))hide();return;}
+  const h=hits[r.dataset.i];hide();$('hdSearch').blur();
+  if(h.tab==='notes'){document.querySelector('.admin-notes-fab')?.click();return;}
+  switchTab(h.tab);if(h.tab==='orders')setOrderView('list');
+  const f=$(h.field);if(f){f.value=h.key;f.dispatchEvent(new Event('input',{bubbles:true}));}
+ });
+ /* Giữ + : trợ lý hỏi đáp */
+ function ask(){const q=$('adminFloatingSearchInput').value.trim(),a=$('adminFloatingAnswer');if(q){a.textContent=answerAdminDataQuestion(q);a.hidden=false;}}
+ const open=window.openAdminFloatingSearch;
+ window.openAdminFloatingSearch=(...x)=>{open(...x);$('adminFloatingSearchInput').placeholder='Hỏi trợ lý về đơn hàng, tồn kho…';$('adminFloatingQueryBtn').textContent='Hỏi';};
+ window.submitAdminFloatingQuery=ask;
+ const fab=$('quickOrderFab');if(fab)fab.title='Tạo đơn mới · bấm giữ để hỏi trợ lý';
+ /* Xóa: bấm giữ -> hiện ? -> bấm lần nữa */
+ const DEL='button[onclick^="delete"],button[onclick^="clearAllChatsConfirm"],button.ico-del';
+ let timer,held,skip=false,bypass=false,x=0,y=0;
+ const cancel=()=>{clearTimeout(timer);held?.classList.remove('holding');};
+ addEventListener('pointerdown',e=>{const b=e.target.closest(DEL);skip=false;if(!b||b.classList.contains('armed'))return;
+  held=b;x=e.clientX;y=e.clientY;b.classList.add('hold-del','holding');
+  timer=setTimeout(()=>{skip=true;b.classList.remove('holding');b.classList.add('armed');navigator.vibrate?.(15);setTimeout(()=>b.classList.remove('armed'),3500);},600);},true);
+ addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-x,e.clientY-y)>10)cancel();},true);
+ ['pointerup','pointercancel'].forEach(n=>addEventListener(n,cancel,true));
+ addEventListener('contextmenu',e=>{if(e.target.closest(DEL))e.preventDefault();},true);
+ addEventListener('click',e=>{const b=e.target.closest(DEL);if(!b||bypass||e.detail===0)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(skip){skip=false;return;}
+  if(!b.classList.contains('armed')){showToast('Bấm giữ nút Xóa để xóa');return;}
+  b.classList.remove('armed');bypass=true;
+  try{b.click();
+   if($('adminConfirmModal')?.classList.contains('open'))resolveAdminConfirm(true);
+   else if(b.isConnected&&!b.disabled&&(b.dataset.confirming==='1'||/^deleteFeedback/.test(b.getAttribute('onclick'))))b.click();
+  }finally{bypass=false;}
+ },true);
+ /* Trạng thái đang xử lý */
+ let last;addEventListener('click',e=>{last=e.target.closest('button.btn');},true);
+ new MutationObserver(ms=>{for(const m of ms){const b=(m.target.nodeType===1?m.target:m.target.parentElement)?.closest('button');if(!b)continue;
+  b.classList.toggle('is-loading',b.getAttribute('aria-busy')==='true'||(b.disabled&&(b===last||/^\s*Đang /.test(b.textContent))));}})
+ .observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['disabled','aria-busy']});
+})();
+</script>
+<style>
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-track:vertical{margin:18px 0}
+::-webkit-scrollbar-track:horizontal{margin:0 14px}
+::-webkit-scrollbar-button{display:none;width:0;height:0}
+::-webkit-scrollbar-thumb{background:rgba(181,71,47,.26);border:3px solid transparent;background-clip:padding-box;border-radius:999px;min-height:40px}
+::-webkit-scrollbar-thumb:hover{background-color:rgba(181,71,47,.46)}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:rgba(181,71,47,.3) transparent}}
+</style>
 </body>
 </html>
