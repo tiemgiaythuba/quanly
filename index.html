@@ -5127,16 +5127,20 @@ document.getElementById('shopGlassBox').addEventListener('input',paintShopGlass)
       const scroller = wrap.closest(".modal-scroll, .modal-card, .od-body, .set-card.open");
       if (!scroller) menu.scrollIntoView({ block: "nearest" });
       else if (!wrap.closest(".order-controls-wrap")) {
-        // Trong hộp thoại: menu tự thu vừa chỗ trống, không làm hộp thoại dài thêm (nguyên nhân gây giật).
+        // Trong hộp thoại: đủ chỗ dưới thì mở xuống, thiếu chỗ dưới mà phía trên thoáng hơn thì mở ngược lên để không làm cuộn/giật khung.
         const box = scroller.getBoundingClientRect();
-const foot = scroller.querySelector(".sticky-foot");
-const footH = foot && !foot.contains(wrap) ? foot.offsetHeight : 0;
-// Luôn mở xuống: thiếu chỗ thì cuộn hộp thoại lên cho menu lộ đủ.
-menu.style.maxHeight = Math.max(96, Math.min(300, box.height - footH - rect.height - 40)) + "px";
-const over = rect.bottom + 8 + menu.offsetHeight + 10 - (Math.min(box.bottom, innerHeight) - footH);
-// Wait for the menu to finish opening before scrolling.
-if (over > 0) setTimeout(() => { if (wrap.classList.contains("open")) scroller.scrollBy({ top: over, behavior: "smooth" }); }, 340);
-}
+        const foot = scroller.querySelector(".sticky-foot");
+        const footH = foot && !foot.contains(wrap) ? foot.offsetHeight : 0;
+        const visibleTop = Math.max(box.top, 0) + 12;
+        const visibleBottom = Math.min(box.bottom, innerHeight) - footH - 12;
+        const spaceBelow = visibleBottom - (rect.bottom + 8);
+        const spaceAbove = (rect.top - 8) - visibleTop;
+        const needed = Math.min(300, menu.scrollHeight || menu.offsetHeight || 160);
+        const openUp = spaceBelow < needed && spaceAbove > spaceBelow;
+        wrap.classList.toggle("drop-up", openUp);
+        const avail = openUp ? spaceAbove : spaceBelow;
+        menu.style.maxHeight = Math.max(96, Math.min(300, avail)) + "px";
+      }
 
 const menuWidth = Math.max(rect.width, menu.offsetWidth || 180);
       if (rect.left + menuWidth > bounds.right && rect.right - menuWidth >= bounds.left) {
@@ -12282,9 +12286,11 @@ function renderCustList() {
    .tg-select-menu, .order-more-menu, .cat-menu { animation:none !important; opacity:0; transform:translateY(-8px) scale(.9); transform-origin:top left; pointer-events:none;
     transition:opacity .16s var(--mo-out), transform .18s var(--mo-out), display .18s allow-discrete !important; }
    .tg-select.align-right .tg-select-menu, .order-more-menu { transform-origin:top right; }
+   .tg-select.drop-up .tg-select-menu { transform:translateY(8px) scale(.9); transform-origin:bottom left; }
+   .tg-select.drop-up.align-right .tg-select-menu { transform-origin:bottom right; }
    .tg-select.open .tg-select-menu, .order-more.open .order-more-menu, .cat-menu:not([hidden]) { opacity:1; transform:none; pointer-events:auto;
     transition:opacity .2s ease, transform .32s var(--mo-in), display .32s allow-discrete !important; }
-  @starting-style { .tg-select.open .tg-select-menu, .order-more.open .order-more-menu, .cat-menu:not([hidden]) { opacity:0; transform:translateY(-8px) scale(.9); } }
+  @starting-style { .tg-select.open .tg-select-menu, .order-more.open .order-more-menu, .cat-menu:not([hidden]) { opacity:0; transform:translateY(-8px) scale(.9); } .tg-select.drop-up.open .tg-select-menu { opacity:0; transform:translateY(8px) scale(.9); } }
   :is(.card,.order-card,.voucher-item-card,.feedback-admin-card,.packing-panel) { transition:z-index 0s .18s; }
   :is(.card,.order-card,.voucher-item-card,.feedback-admin-card,.packing-panel):has(.tg-select.open,.order-more.open) { transition:none; }
    .admin-nav-menu, .admin-notes-panel { transition:opacity .16s var(--mo-out), transform .18s var(--mo-out), visibility .18s !important; }
@@ -12697,7 +12703,7 @@ document.querySelectorAll("#tabOverview .ov-range button").forEach(b => b.onclic
 #adminNavDock .admin-dock { transition:transform .3s ease, visibility .3s, left .35s ease, width .35s ease; }
 body.dock-plus .admin-dock { left:calc(50% - 32px); width:min(440px, calc(100% - 90px)); }
 body.dock-plus .dock-btn { font-size:10px; }
-body.dock-plus #adminNavDock .quick-order-fab { right:auto; left:calc(50% + min(220px, 50% - 45px) - 24px); bottom:3px; animation:odPlus .35s ease; }
+body.dock-plus #adminNavDock .quick-order-fab { animation:odPlus .35s ease; }
 @keyframes odPlus { from { opacity:0; transform:translateX(24px) scale(.6); } }
 html #ordersList { display:flex; flex-direction:column; gap:6px; }
 html :is(#ordersList .order-card, #productsList .admin-product-card) { position:static !important; z-index:auto !important; padding:0 !important; margin:0; background:none !important; border:0 !important; box-shadow:none !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; transform:none !important; }
@@ -14247,9 +14253,8 @@ html body :is(input:not([type="checkbox"],[type="radio"],[type="range"],[type="f
 #productSearch:focus, #hdSearch:focus, #adminFloatingSearchInput:focus { box-shadow:none !important; }
 </style>
 <style id="menu-khuc-xa">
-/* Cửa sổ thiết lập và chi tiết đơn: đưa lớp kính xuống ::before, để menu bên trong khúc xạ được như ở tab đơn hàng. */
-html body :is(#tabSettings .set-card.open, .card.open .od-body) { background:transparent !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; will-change:translate; }
-html body :is(#tabSettings .set-card.open, .card.open .od-body)::before { content:""; position:fixed; inset:0; z-index:-1; border-radius:inherit; pointer-events:none; background:var(--d158,rgba(255,252,247,var(--ga,.46))); -webkit-backdrop-filter:blur(var(--gb,7px)) saturate(1.8); backdrop-filter:blur(var(--gb,7px)) saturate(1.8); }
+/* Cửa sổ thiết lập và chi tiết đơn/sản phẩm: đặt lớp kính trực tiếp trên khung để không bị trượt mất khi cuộn nội dung. */
+html body :is(#tabSettings .set-card.open, .card.open .od-body) { background:var(--d158,rgba(255,252,247,var(--ga,.46))) !important; -webkit-backdrop-filter:blur(var(--gb,7px)) saturate(1.8) !important; backdrop-filter:blur(var(--gb,7px)) saturate(1.8) !important; will-change:translate; }
 </style>
 </body>
 </html>
