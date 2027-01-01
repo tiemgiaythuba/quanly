@@ -2050,16 +2050,6 @@ document.getElementById('shopGlassBox').addEventListener('input',paintShopGlass)
           <div id="qoPasteCustomerHint" class="paste-helper" role="status" aria-live="polite" style="display:none;"></div>
         </div>
 
-        <div class="form-group">
-          <div class="qo-title-chips" role="group" aria-label="Xưng hô">
-            <button type="button" class="qo-chip" data-title="Anh" aria-pressed="false" onclick="selectQoTitle(this)">Anh</button>
-            <button type="button" class="qo-chip" data-title="Chị" aria-pressed="false" onclick="selectQoTitle(this)">Chị</button>
-            <button type="button" class="qo-chip" data-title="Bạn" aria-pressed="false" onclick="selectQoTitle(this)">Bạn</button>
-            <button type="button" class="qo-chip" data-title="Khác" aria-pressed="false" onclick="selectQoTitle(this)">Tự nhập</button>
-          </div>
-          <input type="text" id="qoCustTitleCustom" class="input" maxlength="20" placeholder="Nhập cách xưng hô (vd: em, cô, chú...)" style="margin-top:6px; display:none;" />
-        </div>
-
         <div class="grid-3">
           <div class="form-group">
             <label for="qoChannel">Kênh bán *</label>
@@ -2068,14 +2058,23 @@ document.getElementById('shopGlassBox').addEventListener('input',paintShopGlass)
               <option value="Threads">Threads</option>
               <option value="Facebook">Facebook</option>
               <option value="Zalo">Zalo</option>
-              <option value="Shopee">Shopee</option>
               <option value="Ký gửi">Ký gửi</option>
             </select>
           </div>
-<div class="form-group" id="qoPlaceBox" hidden><label for="qoConsignPlace">Địa điểm ký gửi</label><input id="qoConsignPlace" class="input" list="kgPlaces" placeholder="Chọn hoặc gõ địa điểm mới" autocomplete="off"></div>
+          <div class="form-group" id="qoPlaceBox" hidden><label for="qoConsignPlace">Địa điểm ký gửi</label><input id="qoConsignPlace" class="input" list="kgPlaces" placeholder="Chọn hoặc gõ địa điểm mới" autocomplete="off"></div>
           <div class="form-group">
             <label for="qoCustName">Tên người nhận *</label>
-            <input type="text" id="qoCustName" class="input" placeholder="Tên người nhận" required />
+            <div class="name-salutation-row">
+              <select id="qoCustTitleSelect" aria-label="Xưng hô" class="select salutation-select" onchange="onQoTitleSelectChange()">
+                <option value="">Xưng hô</option>
+                <option value="Anh">Anh</option>
+                <option value="Chị">Chị</option>
+                <option value="Bạn">Bạn</option>
+                <option value="Khác">Tự nhập…</option>
+              </select>
+              <input type="text" id="qoCustName" class="input" placeholder="Tên người nhận" required />
+            </div>
+            <input type="text" id="qoCustTitleCustom" class="input" maxlength="20" placeholder="Nhập cách xưng hô (vd: em, cô, chú...)" style="margin-top:6px; display:none;" />
           </div>
           <div class="form-group">
             <label for="qoCustPhone">Số điện thoại</label>
@@ -2089,7 +2088,7 @@ document.getElementById('shopGlassBox').addEventListener('input',paintShopGlass)
         </div>
 
         <div class="grid-2">
-          <div class="form-group">
+          <div class="form-group" id="qoSocialHandleBox">
             <label for="qoSocialHandle">Tài khoản mạng xã hội</label>
             <input type="text" id="qoSocialHandle" class="input" placeholder="@username" />
           </div>
@@ -2113,8 +2112,10 @@ document.getElementById('shopGlassBox').addEventListener('input',paintShopGlass)
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <select id="qoAddProdSelect" aria-label="Chọn sản phẩm" class="select" style="flex:2; min-width:140px;" onchange="updateQuickOrderModeOptions()"></select>
               <select id="qoAddModeSelect" onchange="renderQuickOrderEnvelopeBundleBuilder()" aria-label="Hình thức mua" class="select" style="flex:1; min-width:105px;"></select>
-              <input type="number" id="qoAddQtyInput" aria-label="Số lượng" min="1" value="1" class="input" style="width:65px;" />
-              <button type="button" class="btn btn-accent btn-sm" id="qoAddProdBtn" onclick="addProductToQuickOrder()">+ Thêm</button>
+              <div style="display:flex; gap:6px; flex:1 1 100%; align-items:center;">
+                <input type="number" id="qoAddQtyInput" aria-label="Số lượng" min="1" value="1" class="input" style="width:72px; flex:0 0 72px;" />
+                <button type="button" class="btn btn-accent btn-sm" id="qoAddProdBtn" style="flex:1; justify-content:center;" onclick="addProductToQuickOrder()">+ Thêm</button>
+              </div>
             </div>
             <div id="qoEnvelopePick"></div>
           </div>
@@ -2150,7 +2151,7 @@ document.getElementById('shopGlassBox').addEventListener('input',paintShopGlass)
           <div id="qoVoucherHint" style="font-size:13px; color:var(--muted); margin-top:5px;"></div>
         </div>
 
-        <div class="grid-3">
+        <div class="qo-discount-pair">
           <div class="form-group">
             <label for="qoDiscountType">Chiết khấu</label>
             <select id="qoDiscountType" class="select" onchange="switchQuickOrderDiscountToManual(); recalcQuickOrderTotals()">
@@ -2162,14 +2163,15 @@ document.getElementById('shopGlassBox').addEventListener('input',paintShopGlass)
             <label for="qoDiscountValue">Giá trị giảm</label>
             <input type="number" id="qoDiscountValue" min="0" value="0" class="input" oninput="markQuickOrderDiscountManual(); recalcQuickOrderTotals()" />
           </div>
-          <div class="form-group">
-            <label for="qoShipFee">Phí giao hàng khách trả (VNĐ)</label>
-            <input type="number" id="qoShipFee" min="0" step="1" value="15000" class="input" oninput="recalcQuickOrderTotals()" disabled />
-            <label class="paste-helper" style="display:flex; align-items:center; gap:6px; margin-top:4px;">
-              <input type="checkbox" id="qoShipManualOverride" onchange="toggleQuickOrderShipManual()" /> Nhập phí ship riêng
-            </label>
-            <div id="qoShipPolicyHint" class="paste-helper" aria-live="polite"></div>
-          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="qoShipFee">Phí giao hàng khách trả (VNĐ)</label>
+          <input type="number" id="qoShipFee" min="0" step="1" value="15000" class="input" oninput="recalcQuickOrderTotals()" disabled />
+          <label class="paste-helper" style="display:flex; align-items:center; gap:6px; margin-top:4px;">
+            <input type="checkbox" id="qoShipManualOverride" onchange="toggleQuickOrderShipManual()" /> Nhập phí ship riêng
+          </label>
+          <div id="qoShipPolicyHint" class="paste-helper" aria-live="polite"></div>
         </div>
 
         <div class="grid-2">
@@ -2183,27 +2185,27 @@ document.getElementById('shopGlassBox').addEventListener('input',paintShopGlass)
           </div>
           <div class="form-group">
             <label for="qoTrackingCode">Mã vận đơn (nếu có)</label>
-            <input type="text" id="qoTrackingCode" class="input" placeholder="SPX / GHN / GHTK..." />
+            <input type="text" id="qoTrackingCode" class="input" placeholder="GHN / GHTK / Viettel Post..." />
           </div>
         </div>
 
         <div class="form-group deposit-box" style="border-radius:10px;padding:9px 10px;">
-          <label for="qoDepositAmount">Tiền cọc</label>
-          <select id="qoDepositPercent" class="select" onchange="recalcQuickOrderTotals()">
+          <label for="qoDepositPercent">Tiền cọc</label>
+          <select id="qoDepositPercent" class="select" onchange="onQoDepositSelectChange()">
             <option value="0">Không thu cọc</option>
             <option value="50">Cọc 50%</option>
             <option value="70">Cọc 70%</option>
-          <option value="amount">Nhập số tiền</option>
-        </select>
-        <input type="number" id="qoDepositAmount" class="input" min="0" step="1" inputmode="numeric" placeholder="Số tiền cọc (đ) · để trống nếu không thu" style="margin-top:7px;" oninput="recalcQuickOrderTotals()" />
-        <div id="qoBalancePaymentWrap" class="form-group" style="display:none;margin-top:7px;">
-          <label for="qoBalancePaymentMethod">Sau khi nhận cọc, phần còn lại thu bằng</label>
-          <select id="qoBalancePaymentMethod" class="select" onchange="recalcQuickOrderTotals()">
-            <option value="Chuyển khoản trước">Chuyển khoản (tạo QR phần còn lại)</option>
-            <option value="COD">COD (thu hộ khi giao)</option>
+            <option value="amount">Nhập số tiền</option>
           </select>
-        </div>
-        <div id="qoDepositSummary" style="font-size:13px;color:var(--muted);margin-top:5px;">Chưa chọn cọc.</div>
+          <input type="number" id="qoDepositAmount" class="input" min="0" step="1" inputmode="numeric" placeholder="Số tiền cọc (đ) · để trống nếu không thu" style="margin-top:7px; display:none;" oninput="recalcQuickOrderTotals()" />
+          <div id="qoBalancePaymentWrap" class="form-group" style="display:none;margin-top:7px;">
+            <label for="qoBalancePaymentMethod">Sau khi nhận cọc, phần còn lại thu bằng</label>
+            <select id="qoBalancePaymentMethod" class="select" onchange="recalcQuickOrderTotals()">
+              <option value="Chuyển khoản trước">Chuyển khoản (tạo QR phần còn lại)</option>
+              <option value="COD">COD (thu hộ khi giao)</option>
+            </select>
+          </div>
+          <div id="qoDepositSummary" style="font-size:13px;color:var(--muted);margin-top:5px;">Chưa chọn cọc.</div>
         </div>
 
         <div class="form-group">
@@ -2213,12 +2215,12 @@ document.getElementById('shopGlassBox').addEventListener('input',paintShopGlass)
 
         <div id="qoTotalsSummary" style="background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:10px; font-size:13px;"></div>
 
+        <small class="ov-note" style="text-align:center">Đơn nháp lưu trên Google Sheet để đồng bộ giữa các thiết bị</small>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button type="button" class="btn btn-soft" id="qoSaveDraftBtn" onclick="saveOrderDraft()">Lưu nháp</button>
           <button type="button" class="btn btn-soft" id="qoResetDraftBtn" onclick="confirmResetQuickOrder()">Làm mới</button>
           <button type="submit" class="btn btn-primary" id="saveQuickOrderBtn" style="flex:1; min-width:150px;">Lưu &amp; Tạo đơn</button>
         </div>
-        <small class="ov-note" style="text-align:center">Đơn nháp lưu trên Google Sheet để đồng bộ giữa các thiết bị</small>
       </form>
 
       <div id="quickOrderResultBox" style="display:none; flex-direction:column; gap:10px; padding-top:4px;"></div>
@@ -10518,14 +10520,18 @@ ${auditHtml}
       updatePasteCustomerHint(warnings, warnings.length ? "warn" : "info");
     }
 
+    function onQoDepositSelectChange() {
+      const depSel = document.getElementById("qoDepositPercent");
+      const depIn = document.getElementById("qoDepositAmount");
+      if (depSel && depIn && depSel.value === "0") {
+        depIn.value = "";
+      }
+      recalcQuickOrderTotals();
+    }
     let qoSelectedTitle = "";
-    function selectQoTitle(btn) {
-      const value = btn.dataset.title || "";
-      const already = btn.getAttribute("aria-pressed") === "true";
-      qoSelectedTitle = already ? "" : value;
-      document.querySelectorAll(".qo-chip").forEach(el => {
-        el.setAttribute("aria-pressed", el === btn && !already ? "true" : "false");
-      });
+    function onQoTitleSelectChange() {
+      const sel = document.getElementById("qoCustTitleSelect");
+      qoSelectedTitle = sel ? sel.value : "";
       const customInp = document.getElementById("qoCustTitleCustom");
       if (customInp) {
         if (qoSelectedTitle === "Khác") {
@@ -10543,7 +10549,8 @@ ${auditHtml}
 
     function resetQuickOrderDraft() {
       qoSelectedTitle = "";
-      document.querySelectorAll(".qo-chip").forEach(el => el.setAttribute("aria-pressed", "false"));
+      const qoTitleSel = document.getElementById("qoCustTitleSelect");
+      if (qoTitleSel) qoTitleSel.value = "";
       const qoCustomTitle = document.getElementById("qoCustTitleCustom");
       if (qoCustomTitle) { qoCustomTitle.value = ""; qoCustomTitle.style.display = "none"; }
       try {
@@ -10579,7 +10586,7 @@ ${auditHtml}
       document.getElementById("qoPaymentMethod").value = "Chuyển khoản trước";
       document.getElementById("qoDepositPercent").value = "0";
       document.getElementById("qoDepositAmount").value = "";
-      document.getElementById("qoDepositAmount").style.display = "";
+      document.getElementById("qoDepositAmount").style.display = "none";
       document.getElementById("qoBalancePaymentMethod").value = "Chuyển khoản trước";
       document.getElementById("qoBalancePaymentWrap").style.display = "none";
       document.getElementById("qoTrackingCode").value = "";
@@ -10642,6 +10649,8 @@ ${auditHtml}
       if (!chEl || !shipEl || !payEl || !noteEl) return;
       const ch = chEl.value;
       kgEl("qoPlaceBox").hidden = ch !== "Ký gửi";
+      const socialBox = document.getElementById("qoSocialHandleBox");
+      if (socialBox) socialBox.hidden = ch === "Ký gửi";
       const isMarketplace = ch === "Shopee" || ch === "Ký gửi";
       const wasMarketplace = quickOrderLastChannel === "Shopee" || quickOrderLastChannel === "Ký gửi";
       if (isMarketplace) {
@@ -11191,17 +11200,14 @@ ${auditHtml}
       const payMethod = document.getElementById("qoPaymentMethod").value;
       const isPaid = payMethod === "Đã thanh toán CK";
       const depSel = document.getElementById("qoDepositPercent"), depIn = document.getElementById("qoDepositAmount");
-      if (depSel && depIn && !depSel.disabled) {
-        if (Number(depSel.value) > 0 && !depIn.value && total > 0) depIn.value = Math.round(total * Number(depSel.value) / 100);
-        depSel.value = Number(depIn.value) > 0 ? "amount" : "0";
-      }
-      const depositMode = document.getElementById("qoDepositPercent")?.value || "0";
+      const depositMode = depSel?.value || "0";
       const isCustomDeposit = depositMode === "amount";
       const depositPercent = isCustomDeposit ? 0 : Number(depositMode || 0);
-      const depositInput = document.getElementById("qoDepositAmount");
-      if (depositInput) depositInput.style.display = "block";
+      if (depIn) {
+        depIn.style.display = isCustomDeposit ? "block" : "none";
+      }
       const depositAmount = isCustomDeposit
-        ? Math.max(0, Math.round(Number(depositInput?.value || 0)))
+        ? Math.max(0, Math.round(Number(depIn?.value || 0)))
         : Math.round(total * depositPercent / 100);
       const balanceWrap = document.getElementById("qoBalancePaymentWrap");
       if (balanceWrap) balanceWrap.style.display = depositAmount > 0 ? "flex" : "none";
@@ -13232,7 +13238,12 @@ function openOrderDraft(id) {
   filterQuickOrderProductSelect();
   if (f.qoProdSelect !== undefined) set("qoProdSelect");
   document.getElementById("qoShipFee").disabled = !qoShipManualOverride;
-  document.getElementById("qoDepositAmount").style.display = "";
+  const draftDepSel = document.getElementById("qoDepositPercent");
+  const draftDepIn = document.getElementById("qoDepositAmount");
+  if (draftDepSel && draftDepIn && draftDepSel.value === "0" && Number(draftDepIn.value || 0) > 0) {
+    draftDepSel.value = "amount";
+  }
+  onQoDepositSelectChange();
   renderQuickOrderItems();
   recalcQuickOrderTotals();
   currentDraftId = String(d.id);
@@ -14077,7 +14088,7 @@ html body #tabOrders .scope-row>#monthRev{align-items:center;align-content:cente
 </script>
 <style>
 .deposit-box{background:rgba(var(--son-rgb),.08)!important;border:1px solid rgba(var(--son-rgb),.22)}
-.deposit-box :is(#editDepositMode,#qoDepositPercent),.deposit-box .tg-select:has(#editDepositMode,#qoDepositPercent),.deposit-box :is(#editDepositMode,#qoDepositPercent)+.tg-select{display:none!important}
+.deposit-box #editDepositMode,.deposit-box .tg-select:has(#editDepositMode),.deposit-box #editDepositMode+.tg-select{display:none!important}
 html body .admin-note-sync-status,#outboxBadge{background:rgba(var(--son-rgb),.1)!important;border:1px solid rgba(var(--son-rgb),.28)!important;color:var(--son-d)!important}
 #outboxBadge{background:linear-gradient(rgba(var(--son-rgb),.1),rgba(var(--son-rgb),.1)),var(--d167,#fffcf7)!important}
 </style>
@@ -14392,10 +14403,14 @@ html body .admin-reminders-layer:not([hidden]) .admin-reminders-card { position:
 })();
 </script>
 <style id="xung-ho-style">
-.qo-title-chips { display:flex; flex-wrap:wrap; gap:6px; }
-.qo-chip { min-height:34px; padding:0 13px; border-radius:999px; border:1px solid var(--border); background:var(--card,#fff); color:var(--text); font:inherit; font-size:13px; font-weight:500; cursor:pointer; transition:background-color .16s ease, border-color .16s ease, color .16s ease; }
-.qo-chip:hover { border-color:var(--primary); }
-.qo-chip[aria-pressed="true"] { background:var(--primary); border-color:var(--primary); color:#fff; font-weight:600; }
+#quickOrderForm [hidden] { display:none !important; }
+.name-salutation-row { display:flex; gap:8px; align-items:stretch; }
+.name-salutation-row > .input { flex:1; min-width:0; }
+.name-salutation-row > .tg-select { flex:0 0 112px; width:112px; min-width:112px; }
+.salutation-select { flex:0 0 112px; width:112px; min-width:112px; }
+.qo-discount-pair { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+html body .modal-scroll:has(.sticky-foot) { padding-bottom:0 !important; }
+html body .modal-scroll .sticky-foot { bottom:0 !important; margin:0 -18px !important; padding:18px 18px calc(14px + env(safe-area-inset-bottom)) !important; }
 </style>
 </body>
 </html>
