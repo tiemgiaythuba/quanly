@@ -5984,6 +5984,8 @@ document.getElementById('shopGlassBox').addEventListener('input',paintShopGlass)
       }).length;
       const drafts = allFeedbacks.filter(f => String(f.status || "draft").toLowerCase() === "draft").length;
       const low = lowStockThreshold > 0 ? allProducts.filter(p => p.visible !== false && Number(p.stock || 0) <= lowStockThreshold).length : 0;
+      const waitPending = allWaitlist.filter(w => !String(w.status || "").startsWith("Đã báo"));
+      const waitReady = waitPending.filter(w => allProducts.some(p => String(p.id) === String(w.productId) && Number(p.stock || 0) > 0)).length;
       return [
         { key:"waiting", label:"Đơn chờ xác nhận", count:waiting },
         { key:"preparing", label:"Đơn cần chuẩn bị", count:preparing },
@@ -5991,6 +5993,8 @@ document.getElementById('shopGlassBox').addEventListener('input',paintShopGlass)
         { key:"lot-assignment", label:"Đơn giấy còn chưa gán được mẻ", count:unassignedLots },
         { key:"payment", label:"Đối soát chuyển khoản", count:payments },
         { key:"feedback", label:"Đánh giá nháp", count:drafts },
+        { key:"wait-ready", label:"Giấy đã có, cần báo khách chờ", count:waitReady },
+        { key:"wait", label:"Khách đang chờ hàng", count:waitPending.length - waitReady },
         { key:"stock", label:`Sản phẩm tồn thấp (≤ ${lowStockThreshold})`, count:low }
       ];
     }
@@ -6086,6 +6090,7 @@ document.getElementById('shopGlassBox').addEventListener('input',paintShopGlass)
         return;
       }
       if (key === "feedback") { switchTab("feedback"); return; }
+      if (key === "wait" || key === "wait-ready") { openTool("wait"); return; }
       if (key === "stock") {
         switchTab("products");
         const lowBtn = document.querySelector("#productStatusFilters .pill:nth-child(4)");
@@ -11955,6 +11960,7 @@ ${auditHtml}
                       <div><strong>${escapeHtml(contactLabel || "Khách chờ")}</strong>${w.note ? ` — ${escapeHtml(w.note)}` : ""}</div>
                       <div style="margin-top:4px; display:flex; gap:6px;">
                         <button type="button" class="mini-pill-btn msg-btn" onclick="copyTextToClipboard('${escapeAttrJs(notifyMsg)}', 'Đã copy tin báo có hàng')">Copy tin báo có hàng</button>
+                        ${w.contactType === "Zalo" ? `<a class="mini-pill-btn msg-btn" href="https://zalo.me/${String(w.contactValue || "").replace(/\D/g, "")}" target="_blank" rel="noopener">Mở Zalo</a>` : ""}
                       </div>
                     </div>
                   `;
@@ -12236,6 +12242,7 @@ async function markWaiter(id, button) {
     const w = allWaitlist.find(x => String(x.waitId) === id);
     if (w) w.status = "Đã báo";
     renderWaitTool();
+    renderAdminActionList();
   } catch (err) { button.disabled = false; showToast("Không lưu được: " + err.message); }
 }
 function renderCustTool() {
@@ -14226,6 +14233,9 @@ html { overflow-x:clip; }
 /* Nút nền sáng ở chân bảng chi tiết đơn: rê chuột, bấm, được chọn vẫn giữ chữ đậm màu */
 html body .order-main-actions > .btn:is(.btn-primary,.btn-soft):not(#_):is(:hover,:active,:focus) { color:var(--primary) !important; }
 @media (hover:hover) { html body .order-main-actions > .btn:not(#_):hover:not(:disabled) { background:rgba(var(--son-rgb),.12) !important; } }
+</style>
+<style>/* Nút tròn */
+html body .hd-btn { border-radius:999px!important; }
 </style>
 </body>
 </html>
