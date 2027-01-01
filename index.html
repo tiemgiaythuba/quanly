@@ -2050,7 +2050,7 @@ document.getElementById('shopGlassBox').addEventListener('input',paintShopGlass)
           <div id="qoPasteCustomerHint" class="paste-helper" role="status" aria-live="polite" style="display:none;"></div>
         </div>
 
-        <div class="grid-3">
+        <div class="qo-channel-row">
           <div class="form-group">
             <label for="qoChannel">Kênh bán *</label>
             <select id="qoChannel" class="select" onchange="syncQuickOrderChannel()">
@@ -2061,7 +2061,17 @@ document.getElementById('shopGlassBox').addEventListener('input',paintShopGlass)
               <option value="Ký gửi">Ký gửi</option>
             </select>
           </div>
-          <div class="form-group" id="qoPlaceBox" hidden><label for="qoConsignPlace">Địa điểm ký gửi</label><input id="qoConsignPlace" class="input" list="kgPlaces" placeholder="Chọn hoặc gõ địa điểm mới" autocomplete="off"></div>
+          <div class="form-group" id="qoPlaceBox" hidden>
+            <label for="qoConsignPlace">Địa điểm ký gửi</label>
+            <input id="qoConsignPlace" class="input" list="kgPlaces" placeholder="Chọn hoặc gõ địa điểm mới" autocomplete="off">
+          </div>
+          <div class="form-group" id="qoSocialHandleBox">
+            <label for="qoSocialHandle">Tài khoản mạng xã hội</label>
+            <input type="text" id="qoSocialHandle" class="input" placeholder="@username" />
+          </div>
+        </div>
+
+        <div class="grid-3">
           <div class="form-group">
             <label for="qoCustName">Tên người nhận *</label>
             <div class="name-salutation-row">
@@ -2087,20 +2097,14 @@ document.getElementById('shopGlassBox').addEventListener('input',paintShopGlass)
           <input type="text" id="qoCustAddress" class="input" placeholder="Địa chỉ nhận hàng" />
         </div>
 
-        <div class="grid-2">
-          <div class="form-group" id="qoSocialHandleBox">
-            <label for="qoSocialHandle">Tài khoản mạng xã hội</label>
-            <input type="text" id="qoSocialHandle" class="input" placeholder="@username" />
-          </div>
-          <div class="form-group">
-            <label for="qoStatus">Trạng thái ban đầu</label>
-            <select id="qoStatus" class="select">
-              <option value="Đã xác nhận">Đã xác nhận (đơn tiệm tự lên)</option>
-              <option value="Chờ xác nhận">Chờ xác nhận</option>
-              <option value="Đang giao">Đang giao</option>
-              <option value="Hoàn thành">Hoàn thành</option>
-            </select>
-          </div>
+        <div class="form-group">
+          <label for="qoStatus">Trạng thái ban đầu</label>
+          <select id="qoStatus" class="select">
+            <option value="Đã xác nhận">Đã xác nhận (đơn tiệm tự lên)</option>
+            <option value="Chờ xác nhận">Chờ xác nhận</option>
+            <option value="Đang giao">Đang giao</option>
+            <option value="Hoàn thành">Hoàn thành</option>
+          </select>
         </div>
 
         <div style="border-top:1px dashed var(--border); padding-top:8px;">
@@ -14408,6 +14412,10 @@ html body .admin-reminders-layer:not([hidden]) .admin-reminders-card { position:
 .name-salutation-row > .input { flex:1; min-width:0; }
 .name-salutation-row > .tg-select { flex:0 0 112px; width:112px; min-width:112px; }
 .salutation-select { flex:0 0 112px; width:112px; min-width:112px; }
+.qo-channel-row { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; }
+@media (min-width:640px) {
+  .qo-channel-row { grid-template-columns:minmax(136px,38%) minmax(0,1fr); gap:8px; align-items:start; }
+}
 .qo-discount-pair { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
 html body .modal-scroll:has(.sticky-foot) { padding-bottom:0 !important; }
 html body .modal-scroll .sticky-foot { bottom:0 !important; margin:0 -18px !important; padding:18px 18px calc(14px + env(safe-area-inset-bottom)) !important; }
