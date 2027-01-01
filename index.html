@@ -1140,7 +1140,18 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
         <div class="card ov-card" id="ovMix"></div>
         
         
-      </section>
+      <div class="ov-stats"><h3>Số liệu đơn hàng</h3>
+        <section class="month-summary-card" id="monthlySummaryCard" aria-labelledby="monthlySummaryTitle">
+          <div class="month-summary-head"><div class="month-summary-heading"><strong class="month-summary-title" id="monthlySummaryTitle">Tháng hiện tại</strong><span id="monthlySummaryMonth" style="font-size:13px;color:var(--muted);"></span></div><button type="button" class="stats-collapse-toggle" id="monthlySummaryToggle" aria-expanded="true" onclick="toggleOrderStatsSection('monthlySummaryCard','monthlySummaryStats')">Thu gọn</button></div>
+          <div class="month-summary-grid" id="monthlySummaryStats" aria-live="polite"></div>
+        </section>
+        <section class="order-stats-section" id="orderStatsSection" aria-label="Thống kê đơn hàng">
+          <div class="stats-collapse-head"><div class="stats-scope-label" id="orderStatsScope">Theo bộ lọc</div><button type="button" class="stats-collapse-toggle" id="orderStatsToggle" aria-expanded="true" onclick="toggleOrderStatsSection('orderStatsSection','orderStatsContent')">Thu gọn</button></div>
+          <div id="orderStatsContent"><div class="stats-bar" id="orderStats"></div></div>
+        </section>
+        <div id="topProductsChartBox"></div>
+        </div>
+</section>
 
       <!-- TAB 1: ĐƠN HÀNG -->
       <section id="tabOrders">
@@ -1197,17 +1208,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
         <div class="od-thead" aria-hidden="true"><span></span><span>Khách hàng</span><span>Mã đơn</span><span>Ngày đặt</span><span>Kênh</span><span>Sản phẩm</span><span>Thanh toán</span><span>Trạng thái</span><span>Tổng tiền</span></div>
         <div id="ordersList"></div>
         </div>
-        <details class="ord-stats"><summary>Số liệu đơn hàng</summary>
-        <section class="month-summary-card" id="monthlySummaryCard" aria-labelledby="monthlySummaryTitle">
-          <div class="month-summary-head"><div class="month-summary-heading"><strong class="month-summary-title" id="monthlySummaryTitle">Tháng hiện tại</strong><span id="monthlySummaryMonth" style="font-size:13px;color:var(--muted);"></span></div><button type="button" class="stats-collapse-toggle" id="monthlySummaryToggle" aria-expanded="true" onclick="toggleOrderStatsSection('monthlySummaryCard','monthlySummaryStats')">Thu gọn</button></div>
-          <div class="month-summary-grid" id="monthlySummaryStats" aria-live="polite"></div>
-        </section>
-        <section class="order-stats-section" id="orderStatsSection" aria-label="Thống kê đơn hàng">
-          <div class="stats-collapse-head"><div class="stats-scope-label" id="orderStatsScope">Theo bộ lọc</div><button type="button" class="stats-collapse-toggle" id="orderStatsToggle" aria-expanded="true" onclick="toggleOrderStatsSection('orderStatsSection','orderStatsContent')">Thu gọn</button></div>
-          <div id="orderStatsContent"><div class="stats-bar" id="orderStats"></div></div>
-        </section>
-        <div id="topProductsChartBox"></div>
-        </details>
+        
         </div>
       </section>
 
@@ -13414,6 +13415,14 @@ html body button.is-loading::after{content:"";position:absolute;inset:0;pointer-
 ::-webkit-scrollbar-thumb{background:rgba(181,71,47,.26);border:3px solid transparent;background-clip:padding-box;border-radius:999px;min-height:40px}
 ::-webkit-scrollbar-thumb:hover{background-color:rgba(181,71,47,.46)}
 @supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:rgba(181,71,47,.3) transparent}}
+</style>
+<style>
+#tabOverview>.ov-stats{grid-column:1/-1;display:flex;flex-direction:column;gap:12px;margin-top:18px;min-width:0}
+.ov-stats>h3{margin:0 2px;font-size:18px}
+.ov-stats>section,.ov-stats .stats-bar{margin:0}
+.ov-stats .stats-collapse-head{margin-bottom:8px}
+.ov-stats #topProductsChartBox>*{margin:0}
+@media (min-width:720px){.ov-stats .month-summary-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 </style>
 </body>
 </html>
