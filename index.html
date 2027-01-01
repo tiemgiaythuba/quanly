@@ -13999,21 +13999,19 @@ html body.set-open::after { content:""; z-index:-1; }
 @media (prefers-reduced-motion:no-preference) {
   html body :is(#_a#_b, .card.open .od-body, .modal-backdrop > :first-child) { animation:none !important; transition:none !important; }
 }
-/* Bỏ lớp phủ tối; nền hộp thoại gần đặc và không làm nhòe để chuyển động không giật, không lag */
+/* Bỏ lớp phủ tối; giữ nền kính mờ của hộp thoại. Chuyển động chỉ trượt nhẹ để lớp mờ không bị nháy */
 html body :is(#_a#_b, .modal-backdrop, .od-backdrop) { background:transparent !important; transition:none !important; }
 html body.set-open::before { background:transparent !important; }
-html body :is(#_a#_b, .modal-backdrop > .modal-card, .card.open .od-body, .set-card.open) { box-shadow:0 14px 44px rgba(46,41,35,.22), 0 0 0 1px rgba(46,41,35,.08) !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
-html body :is(#_a#_b, .card.open .od-body, .set-card.open) { background:rgba(255,252,247,.98) !important; }
-html body :is(#_a#_b, .modal-backdrop > .modal-card)::before { background:rgba(255,252,247,.98) !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
+html body :is(#_a#_b, .modal-backdrop > .modal-card, .card.open .od-body, .set-card.open) { box-shadow:0 14px 44px rgba(46,41,35,.22), 0 0 0 1px rgba(46,41,35,.08) !important; }
 </style>
 <script>
-// Chuyển động chung: chỉ mờ dần, dịch vài pixel từ phía chỗ bấm và phóng rất nhẹ (không kéo giãn theo kích thước ô).
+// Chuyển động chung: chỉ dịch vài pixel từ phía chỗ bấm. Không đổi độ trong suốt hay tỉ lệ vì sẽ làm lớp kính mờ nháy.
 window.softFrames = (panel, origin) => {
   const b = panel.getBoundingClientRect(), near = v => Math.max(-20, Math.min(20, v * 0.08));
   const x = origin ? near(origin.left + origin.width / 2 - b.left - b.width / 2) : 0;
   const y = origin ? near(origin.top + origin.height / 2 - b.top - b.height / 2) : 12;
   panel.style.transformOrigin = "50% 50%";
-  return [{ translate: `${x}px ${y}px`, scale: "0.97", opacity: 0 }, { translate: "0px 0px", scale: "1", opacity: 1 }];
+  return [{ translate: `${x}px ${y}px` }, { translate: "0px 0px" }];
 };
 (() => {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
