@@ -5129,13 +5129,16 @@ document.getElementById('shopGlassBox').addEventListener('input',paintShopGlass)
       else if (!wrap.closest(".order-controls-wrap")) {
         // Trong hộp thoại: menu tự thu vừa chỗ trống, không làm hộp thoại dài thêm (nguyên nhân gây giật).
         const box = scroller.getBoundingClientRect();
-        const below = Math.min(box.bottom, innerHeight) - rect.bottom - 18, above = rect.top - Math.max(box.top, 0) - 18;
-        const up = below < 200 && above > below;
-        menu.style.maxHeight = Math.max(96, Math.min(300, up ? above : below)) + "px";
-        if (up) { menu.style.top = "auto"; menu.style.bottom = "calc(100% + 8px)"; menu.style.transformOrigin = "bottom left"; }
-      }
+const foot = scroller.querySelector(".sticky-foot");
+const footH = foot && !foot.contains(wrap) ? foot.offsetHeight : 0;
+// Luôn mở xuống: thiếu chỗ thì cuộn hộp thoại lên cho menu lộ đủ.
+menu.style.maxHeight = Math.max(96, Math.min(300, box.height - footH - rect.height - 40)) + "px";
+const over = rect.bottom + 8 + menu.offsetHeight + 10 - (Math.min(box.bottom, innerHeight) - footH);
+// Wait for the menu to finish opening before scrolling.
+if (over > 0) setTimeout(() => { if (wrap.classList.contains("open")) scroller.scrollBy({ top: over, behavior: "smooth" }); }, 340);
+}
 
-      const menuWidth = Math.max(rect.width, menu.offsetWidth || 180);
+const menuWidth = Math.max(rect.width, menu.offsetWidth || 180);
       if (rect.left + menuWidth > bounds.right && rect.right - menuWidth >= bounds.left) {
         wrap.classList.add("align-right");
       }
@@ -14236,6 +14239,17 @@ html body .order-main-actions > .btn:is(.btn-primary,.btn-soft):not(#_):is(:hove
 </style>
 <style>/* Nút tròn */
 html body .hd-btn { border-radius:999px!important; }
+</style>
+<style id="mot-vien-o-nhap">
+/* Mỗi ô nhập chỉ một viền. Đường bao trong suốt vẫn hiện ở chế độ tương phản cao. */
+html body :is(input:not([type="checkbox"],[type="radio"],[type="range"],[type="file"],[type="color"],[type="button"],[type="submit"]),textarea,select):focus { outline:2px solid transparent !important; }
+html body :is(input:not([type="checkbox"],[type="radio"],[type="range"],[type="file"],[type="color"],[type="button"],[type="submit"]),textarea,select):not(#productSearch,#hdSearch,#adminFloatingSearchInput):focus { border-color:var(--son) !important; box-shadow:0 0 0 3px rgba(var(--son-rgb),.14) !important; }
+#productSearch:focus, #hdSearch:focus, #adminFloatingSearchInput:focus { box-shadow:none !important; }
+</style>
+<style id="menu-khuc-xa">
+/* Cửa sổ thiết lập và chi tiết đơn: đưa lớp kính xuống ::before, để menu bên trong khúc xạ được như ở tab đơn hàng. */
+html body :is(#tabSettings .set-card.open, .card.open .od-body) { background:transparent !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; will-change:translate; }
+html body :is(#tabSettings .set-card.open, .card.open .od-body)::before { content:""; position:fixed; inset:0; z-index:-1; border-radius:inherit; pointer-events:none; background:var(--d158,rgba(255,252,247,var(--ga,.46))); -webkit-backdrop-filter:blur(var(--gb,7px)) saturate(1.8); backdrop-filter:blur(var(--gb,7px)) saturate(1.8); }
 </style>
 </body>
 </html>
