@@ -3938,7 +3938,7 @@ html #adminLoadStatus.is-error { background:rgba(253,237,232,.82) !important; }
       initWarehouseSummaryReordering();
       initAdminHeaderScrollToTop();
       initOrderStatsCollapse();
-      switchTab(loadAdminTab());
+      switchTab("overview"); // luôn mở Tổng quan
       const savedToken = loadSavedAdminSession();
       const trustedDevice = loadTrustedAdminDevice();
       if (savedToken || trustedDevice) {
@@ -13452,7 +13452,9 @@ html body .ov-stats #orderStats .consign-stat{grid-column:1/-1}
   const done=allOrders.filter(o=>!isConsignmentOrder(o)&&o.status==='Hoàn thành');
   const total=dateOf=>done.filter(o=>extractOrderMonth(dateOf(o),o.orderId)===month).reduce((t,o)=>t+getOrderGross(o),0);
   const label=escapeHtml(formatMonthLabel(month).replace(/^T/,'t'));
-  box.innerHTML=`<div><small>Doanh thu ${label} · theo ngày tạo đơn</small><b>${fmtVND(total(getOrderRevenueRecordedAt))}</b></div><div><small>Thực tế · theo ngày hoàn thành (tính thuế)</small><b>${fmtVND(total(getOrderTaxDate))}</b></div>`;
+  const a1=fmtVND(total(getOrderRevenueRecordedAt)),a2=fmtVND(total(getOrderTaxDate));
+  box.title=`Doanh thu ${formatMonthLabel(month)}: theo ngày tạo đơn / theo ngày hoàn thành`;
+  box.innerHTML=`<span>Doanh thu:</span><b>${a1}</b><span>/</span><b class="tax">${a2}</b>`;
  }
  for(const name of ['renderOrders','setOrderScope']){const f=window[name];if(f)window[name]=function(...a){const r=f.apply(this,a);draw();return r;};}
  draw();
@@ -13580,5 +13582,33 @@ html body .ov-stats #orderStats .consign-stat{grid-column:1/-1}
  window.renderOverview();
 })();
 </script>
+<style>
+@media (max-width:719px){
+ html body #tabOverview .ov-range{display:flex;flex-wrap:nowrap;width:100%}
+ html body #tabOverview .ov-range button{flex:1 1 auto;min-width:0;padding:0 2px;font-size:12px;white-space:nowrap;letter-spacing:-.01em}
+}
+</style>
+<script>
+(()=>{
+ const home=()=>{switchTab('overview');window.scrollTo(0,0);};
+ /* Đăng xuất: lần đăng nhập sau bắt đầu ở Tổng quan */
+ const base=window.setLoggedInUi;
+ window.setLoggedInUi=function(on,...a){const r=base.call(this,on,...a);if(!on)switchTab('overview');return r;};
+ /* Quay lại sau hơn 2 phút: về Tổng quan, trừ khi đang mở form */
+ let away=0;
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){away=Date.now();return;}
+  const busy=document.querySelector('.modal-backdrop.open,.card.open,.set-card.open,.admin-notes-dock.open');
+  if(away&&Date.now()-away>120000&&!busy)home();
+  away=0;
+ });
+})();
+</script>
+<style>
+html body #monthRev{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;padding:10px 16px;font-size:14px}
+html body #monthRev[hidden]{display:none}
+html body #monthRev b{font-size:16px} html body #monthRev b.tax{color:var(--son)}
+html body .scope-row{margin-bottom:12px}
+</style>
 </body>
 </html>
