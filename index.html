@@ -14421,22 +14421,32 @@ html body .modal-scroll:has(.sticky-foot) { padding-bottom:0 !important; }
 html body .modal-scroll .sticky-foot { bottom:0 !important; margin:0 -18px !important; padding:18px 18px calc(14px + env(safe-area-inset-bottom)) !important; }
 </style>
 <style id="vien-dong-bo">
-/* Một chuẩn bo góc và viền (giống trang khách): cửa sổ 22, thẻ 18, menu và khung nhỏ 16, thanh chia đoạn bo tròn */
-html body :is(.modal-card,.admin-reminders-card,#tabSettings .set-card.open).modal-card,
-html body .admin-reminders-layer .admin-reminders-card,
-html body .ord-panel.ord-panel { border-radius:22px !important; }
-html body :is(.card,.packing-panel,.warehouse-stock-summary) { border-radius:18px !important; }
-html body :is(.tg-select-menu,.order-more-menu,.admin-nav-menu,.cat-menu,.dt-card,.paste-helper,.packing-empty,.product-pack-toggle,.warehouse-stock-summary-group,.hl,.od-row,#feedbackProductsPicker,.admin-qr-image) { border-radius:16px !important; }
-html body :is(.filter-pills,.ov-range,.scope-switch), html body :is(.filter-pills,.ov-range,.scope-switch) > * { border-radius:999px !important; }
-/* Viền trắng mảnh và một vòng rất nhạt, dùng biến màu để giao diện tối vẫn đúng */
-html body :is(.modal-card,.admin-reminders-card,.ord-panel,.card,.packing-panel,.warehouse-stock-summary,.warehouse-stock-summary-group,.paste-helper,.packing-empty,.product-pack-toggle,.admin-reminder-item,.hl,.od-row) { border:1px solid var(--d87,rgba(255,255,255,.9)) !important; }
-html body :is(.card,.ord-panel,.packing-panel,.warehouse-stock-summary,.admin-reminder-item) { box-shadow:0 0 0 1px var(--d176,rgba(46,41,35,.08)),0 6px 18px rgba(72,45,32,.06) !important; }
-html body .modal-card { box-shadow:0 0 0 1px var(--d176,rgba(46,41,35,.08)),0 14px 40px var(--d175,rgba(46,41,35,.18)) !important; }
-html body .hd-search { border-radius:999px !important; }
-html body .form-group, html body [style*="border-radius:14px"], html body #paperPackSection#paperPackSection, html body [style*="border-radius: 14px"], html body [style*="border-radius:10px"][style] { border-radius:16px !important; }
+/* MỘT chuẩn cho toàn trang quản lý: viền sáng 1px + vòng rất nhạt 1px + bóng theo tầng.
+   Bo góc: cửa sổ 22, thẻ 18, menu và khung nhỏ 16, ô nhập/nút/thanh chia đoạn bo tròn. */
+html body :is(.modal-card,.admin-reminders-card,.tg-select-menu,.order-more-menu,.cat-menu,.admin-nav-menu,.admin-notes-panel,.dt-card,.topbar,.admin-dock>*,#adminNotesToggle,#quickOrderFab,body.authed>div.admin-dock,div.toast,.card,.ord-panel,.packing-panel,.warehouse-stock-summary,#ordTiles>button,.admin-reminder-item,.cs>div,.hl,.paste-helper,.packing-empty,.packing-select-row,.product-pack-toggle,.warehouse-stock-summary-group,.od-row,#kgCards>button:not(.active),#custToolList>details,.form-group>div[style],.modal-card form>div[style*="border"],#quickOrderForm>div[style*="border"],#feedbackProductsPicker,#adminQrHint,#adminQrImage,#consignmentLedgerSummary,#convLotAvailabilityHint,#paperLotsPreview,#paperLotsSummary,#paperPackToggleGroup,#paperPackSection,#prodKitPaperGroup,#prodMixEligibleGroup,#qoShipPolicyHint,#stockCurrent,#stockPreview,.deposit-box,.modal-card div[style*="border:1px solid"],.set-card div[style*="border:1px solid"],.input:not(textarea),.tg-select-trigger,.btn-soft,.btn-danger,.hd-btn,#accountBtn,.hd-search,.mini-pill-btn,.tool-icon,#ordChips>button,#pfChips>button,.dt-proxy,.textarea,.ov-range,.scope-switch,.filter-pills):not(#_):not(#_) { border:1px solid var(--d87,rgba(255,255,255,.9)) !important; }
+html body :is(.card,.ord-panel,.packing-panel,.warehouse-stock-summary,#ordTiles>button,.admin-reminder-item):not(#_):not(#_) { border-radius:18px !important; box-shadow:0 0 0 1px var(--d176,rgba(46,41,35,.09)),0 6px 18px rgba(72,45,32,.07) !important; }
+html body :is(.cs>div,.hl,.paste-helper,.packing-empty,.packing-select-row,.product-pack-toggle,.warehouse-stock-summary-group,.od-row,#kgCards>button:not(.active),#custToolList>details,.form-group>div[style],.modal-card form>div[style*="border"],#quickOrderForm>div[style*="border"],#feedbackProductsPicker,#adminQrHint,#adminQrImage,#consignmentLedgerSummary,#convLotAvailabilityHint,#paperLotsPreview,#paperLotsSummary,#paperPackToggleGroup,#paperPackSection,#prodKitPaperGroup,#prodMixEligibleGroup,#qoShipPolicyHint,#stockCurrent,#stockPreview,.deposit-box,.modal-card div[style*="border:1px solid"],.set-card div[style*="border:1px solid"]):not(#_):not(#_) { border-radius:16px !important; box-shadow:0 0 0 1px var(--d176,rgba(46,41,35,.09)) !important; }
+html body :is(.input:not(textarea),.tg-select-trigger,.btn-soft,.btn-danger,.hd-btn,#accountBtn,.hd-search,.mini-pill-btn,.tool-icon,#ordChips>button,#pfChips>button,.dt-proxy,.ov-range,.scope-switch,.filter-pills):not(#_):not(#_) { box-shadow:0 0 0 1px var(--d176,rgba(46,41,35,.09)),0 3px 10px rgba(72,45,32,.06) !important; }
+html body :is(.input:not(textarea),.tg-select-trigger,.btn-soft,.btn-danger,.hd-btn,#accountBtn,.hd-search,.mini-pill-btn,.tool-icon,#ordChips>button,#pfChips>button,.dt-proxy):not(#_):not(#_) { border-radius:999px !important; }
+html body :is(.textarea):not(#_):not(#_) { border-radius:18px !important; box-shadow:0 0 0 1px var(--d176,rgba(46,41,35,.09)),0 3px 10px rgba(72,45,32,.06) !important; }
+html body :is(.modal-card,.admin-reminders-card):not(#_):not(#_) { border-radius:22px !important; box-shadow:0 0 0 1px var(--d176,rgba(46,41,35,.09)),0 14px 40px var(--d175,rgba(46,41,35,.18)) !important; }
+html body :is(.tg-select-menu,.order-more-menu,.cat-menu,.admin-nav-menu,.admin-notes-panel,.dt-card):not(#_):not(#_) { border-radius:16px !important; box-shadow:0 0 0 1px var(--d176,rgba(46,41,35,.09)),0 12px 32px var(--d175,rgba(46,41,35,.16)) !important; }
+html body :is(.topbar,.admin-dock>*,#adminNotesToggle,#quickOrderFab,body.authed>div.admin-dock,div.toast):not(#_):not(#_) { box-shadow:0 0 0 1px var(--d176,rgba(46,41,35,.09)),0 8px 22px rgba(46,41,35,.10) !important; }
+html body :is(.topbar):not(#_):not(#_) { border-radius:22px !important; }
+html body .topbar:not(#_):not(#_)::before { border:0 !important; box-shadow:none !important; border-radius:inherit !important; }
+/* Thanh chia đoạn: mục đang chọn là viên tròn nằm gọn trong khung */
+html body :is(.ov-range,.scope-switch,.filter-pills):not(#_):not(#_) { border-radius:999px !important; padding:3px !important; gap:2px !important; }
+html body :is(.ov-range,.scope-switch,.filter-pills)>button:not(#_):not(#_) { border-radius:999px !important; }
+html body :is(.hd-search kbd,button>span.count,#ordersList button>span,.ov-range button>span):not(#_):not(#_) { border-radius:999px !important; }
+/* Trạng thái đang chọn, đang nhập, cảnh báo vẫn giữ viền màu */
+html body :is(#ordChips,#pfChips)>button.active:not(#_):not(#_):not(#_):not(#_), html body #kgCards>button.active:not(#_):not(#_) { border-color:var(--son) !important; }
+html body :is(.input,.textarea):not(#_):not(#_):focus, html body .tg-select.open>.tg-select-trigger:not(#_):not(#_) { border-color:var(--son) !important; box-shadow:0 0 0 3px rgba(var(--son-rgb),.14) !important; }
+html body .admin-note-item.overdue:not(#_):not(#_) { border-color:var(--d107,#E7B7A8) !important; }
 /* Khung đã đưa lớp kính ra nền phía sau thì không đổ bóng thêm */
-html body :is(#tabSettings .set-card.open,.card.open .od-body,.admin-reminders-layer:not([hidden]) .admin-reminders-card) { box-shadow:none !important; }
-html body .lg-panel-bg { box-shadow:0 0 0 1px var(--d176,rgba(46,41,35,.08)),0 14px 36px var(--d175,rgba(46,41,35,.18)); }
+html body :is(#tabSettings .set-card.open,.card.open .od-body,.admin-reminders-layer:not([hidden]) .admin-reminders-card):not(#_):not(#_):not(#_):not(#_) { box-shadow:none !important; }
+html body .lg-panel-bg:not(#_):not(#_) { box-shadow:0 0 0 1px var(--d176,rgba(46,41,35,.09)),0 14px 36px var(--d175,rgba(46,41,35,.18)) !important; }
+html body #adminNavMenu:not(#_):not(#_):not(#_):not(#_), html body.authed.dock-plus>div.admin-notes-panel:not(#_):not(#_):not(#_):not(#_), html body.authed.dock-plus>div:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { border:1px solid var(--d87,rgba(255,255,255,.9)) !important; box-shadow:0 0 0 1px var(--d176,rgba(46,41,35,.09)),0 8px 22px rgba(46,41,35,.10) !important; }
+html body .hd-search>kbd:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { border:1px solid var(--d87,rgba(255,255,255,.9)) !important; border-radius:999px !important; box-shadow:0 0 0 1px var(--d176,rgba(46,41,35,.09)) !important; }
 </style>
 </body>
 </html>
