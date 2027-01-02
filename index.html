@@ -5834,6 +5834,12 @@ const menuWidth = Math.max(rect.width, menu.offsetWidth || 180);
       const options = allProducts.flatMap(p => [[false, p.baseUnit, p.unitPrice], [true, p.packUnit, p.packPrice]]
         .filter(([, unit, price]) => unit && Number(price) > 0)
         .map(([, unit, price]) => `<option value="${escapeHtml(p.id + "|" + unit)}" data-name="${escapeHtml(`${p.name} (${unit})`)}" data-price="${Number(price)}">${escapeHtml(`${p.name} (${unit})`)}</option>`)).join("");
+      // Dòng đang chọn nằm trên nút; bấm thêm thì nó xuống cuối danh sách bên dưới.
+      const box = kgEl("kgFields"), current = box.querySelector("[data-kg]:first-child");
+      if (current) {
+        if (!current.querySelector("select").value) return showToast("Chọn hàng ở dòng trên trước đã.");
+        box.appendChild(current);
+      }
       kgEl("kgFields").insertAdjacentHTML("afterbegin", `<div data-kg style="display:grid;grid-template-columns:1fr 70px 100px;gap:6px"><select class="select" onchange="this.parentNode.querySelector('[data-price-in]').value=kgLastPrice(this.value)??this.selectedOptions[0].dataset.price??''"><option value="">Chọn hàng</option>${options}</select><input class="input" data-qty type="number" min="0" placeholder="SL"><input class="input" data-price-in type="number" min="0" placeholder="Giá"></div>`);
     }
     function kgItemsFromOrder(order) {
@@ -5864,7 +5870,10 @@ const menuWidth = Math.max(rect.width, menu.offsetWidth || 180);
         type = "send";
       }
       if (type !== "pay") {
-        items = [...document.querySelectorAll("#kgFields [data-kg]")].map(row => {
+        const rows = [...document.querySelectorAll("#kgFields [data-kg]")];
+        // Dòng trên nút là món nhập sau cùng nên lưu ở cuối.
+        if (rows[0]?.nextElementSibling?.tagName === "BUTTON") rows.push(rows.shift());
+        items = rows.map(row => {
           const opt = row.querySelector("select")?.selectedOptions[0];
           const d = opt ? { key: opt.value, name: opt.dataset.name } : row.dataset;
           return { key: d.key, name: d.name, price: Number(row.querySelector("[data-price-in]").value), qty: Number(row.querySelector("[data-qty]").value), back: Number(row.querySelector("[data-back]")?.value || 0) };
