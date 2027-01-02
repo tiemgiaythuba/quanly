@@ -1211,6 +1211,12 @@ html body :is(#tabSettings,.modal-card) :is(.grid-2,.grid-3)>*{grid-column:1/-1!
           <textarea id="uiPauseMsg" class="textarea" maxlength="200" rows="2" placeholder="Lời nhắn khi tạm ngưng"></textarea>
           <button type="button" class="btn btn-primary btn-sm" onclick="saveShopUi({noticeOn:uiNoticeOn.checked,notice:uiNotice.value,paused:uiPaused.checked,pauseMsg:uiPauseMsg.value},'Đã lưu')">Lưu</button>
         </div>
+        <div class="card" id="homeSlideBox">
+          <div class="card-top"><strong style="font-size:14px; color:var(--primary);">Ảnh chạy trang chủ</strong></div>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:10px">Chạm để chọn tối đa 8 ảnh sản phẩm, số trên ảnh là thứ tự chạy. Không chọn ảnh nào thì trang tự lấy.</p>
+          <div id="homeSlideGrid"></div>
+          <button type="button" class="btn btn-primary btn-sm" id="homeSlideSave">Lưu</button>
+        </div>
         <div class="card" id="bgBox">
           <div class="card-top"><strong style="font-size:14px; color:var(--primary);">Màu trang quản lý</strong></div>
           <p style="font-size:13px;color:var(--muted);margin-bottom:12px">Chỉ đổi trang quản lý, lưu trên máy này.</p>
@@ -12563,6 +12569,7 @@ async function saveLook(btn){
   btn.disabled=false;
 }
 function loadShopUi(u){
+  window.setHomeSlides?.(u);
   if(!u)return;drawTones(u.tone);
   uiFont.value=u.font||'md';uiNoticeOn.checked=!!u.noticeOn;uiPaused.checked=!!u.paused;uiNotice.value=u.notice||'';uiPauseMsg.value=u.pauseMsg||'';
  if(u.glass){sgC.value=sgCO.value=u.glass.c;sgB.value=sgBO.value=u.glass.b;sgR.value=sgRO.value=u.glass.r||0;;window.paintShopGlass&&paintShopGlass()}
@@ -14493,5 +14500,46 @@ html body :is(#tabSettings .set-card.open,.card.open .od-body,.admin-reminders-l
 /* Lớp phủ sau hộp thoại không được có khung quanh cả màn hình */
 html body .modal-backdrop:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { border:0!important; box-shadow:none!important; }
 </style>
+<style>
+#homeSlideGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;max-height:340px;overflow:auto;margin-bottom:10px}
+#homeSlideGrid button{position:relative;padding:0;aspect-ratio:1;border:2px solid transparent;border-radius:12px;overflow:hidden;background:none;cursor:pointer}
+#homeSlideGrid button[aria-pressed="true"]{border-color:var(--son)}
+#homeSlideGrid img{width:100%;height:100%;object-fit:cover;display:block}
+#homeSlideGrid b{position:absolute;top:4px;right:4px;min-width:20px;border-radius:10px;background:var(--son);color:#fff;font-size:12px;line-height:20px}
+</style>
+<script>
+(()=>{
+  let picks=[],saved=[],dirty=false;
+  const grid=document.getElementById('homeSlideGrid');
+  const at=(id,u)=>picks.findIndex(x=>String(x.id)===String(id)&&x.u===u);
+  function draw(){
+    const top=grid.scrollTop,cells=[];
+    (allProducts||[]).filter(p=>p&&p.visible!==false).forEach(p=>{
+      const urls=Array.isArray(p.imageUrls)&&p.imageUrls.length?p.imageUrls:String(p.imageUrl||'').split(/[\n,]+/);
+      urls.map(u=>String(u||'').trim()).filter(Boolean).forEach(u=>{
+        const b=document.createElement('button'),im=document.createElement('img'),i=at(p.id,u);
+        b.type='button';b.title=p.name||'';b.setAttribute('aria-pressed',i>=0);im.src=u;im.alt=p.name||'';im.loading='lazy';b.append(im);
+        if(i>=0){const n=document.createElement('b');n.textContent=i+1;b.append(n);}
+        b.onclick=()=>{const j=at(p.id,u);if(j>=0)picks.splice(j,1);else if(picks.length<8)picks.push({id:p.id,u});else return showToast('Tối đa 8 ảnh');dirty=true;draw();};
+        cells.push(b);
+      });
+    });
+    grid.replaceChildren(...cells);
+    if(!cells.length)grid.textContent='Chưa có ảnh sản phẩm.';
+    grid.scrollTop=top;
+  }
+  window.setHomeSlides=u=>{saved=(u&&Array.isArray(u.homeSlides))?u.homeSlides:[];if(!dirty)picks=saved.slice();draw();};
+  grid.closest('.card').addEventListener('click',e=>{if(e.target.closest('.card-top'))draw();});
+  document.getElementById('homeSlideSave').onclick=async()=>{
+    const want=JSON.stringify(picks.map(x=>x.u));
+    try{
+      const r=await callApi({action:'save_settings',shopUi:{homeSlides:picks}});
+      if(!r||r.ok===false)throw new Error(r?.error);
+      dirty=false;saved=null;await loadAllData(true);
+      showToast(saved&&JSON.stringify(saved.map(x=>x.u))===want?'Đã lưu ảnh trang chủ':'Máy chủ chưa giữ danh sách ảnh, cần sửa code.gs');
+    }catch(e){showToast(e.message||'Chưa lưu được, thử lại nhé');}
+  };
+})();
+</script>
 </body>
 </html>
