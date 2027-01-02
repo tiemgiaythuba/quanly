@@ -5808,7 +5808,7 @@ const menuWidth = Math.max(rect.width, menu.offsetWidth || 180);
         `Đã gửi <b>${fmtVND(total("send"))}</b> • Đã bán <b>${fmtVND(due)}</b> • Đã nhận <b>${fmtVND(paid)}</b> • ${due >= paid ? "Còn phải thu" : "Nhận dư"} <b>${fmtVND(Math.abs(due - paid))}</b>` +
         kgStock(place).map(r => `<div style="border-top:1px solid var(--border);padding:4px 0">${escapeHtml(r.name)}: gửi ${r.sent}, bán ${r.sold}, trả ${r.back}, <b>${r.left ? "còn " + r.left : (r.sold === r.sent ? "bán hết" : "đã hết")}</b></div>`).join("");
       const label = { send: "Gửi", report: "Đã bán", pay: "Nhận tiền" };
-      kgEl("kgHistory").innerHTML = [...log].sort((x, y) => y.date.localeCompare(x.date)).map(e => `<div style="border-top:1px solid var(--border);padding:5px 0">${escapeHtml(e.date)} • ${e.type === "report" && e.items.every(i => !i.qty && !i.back) ? "Kiểm tồn" : label[e.type]} <b>${fmtVND(e.amount)}</b> ${escapeHtml(e.items.map(i => `${i.name} ×${i.qty}${i.back ? ` (trả ${i.back})` : ""}`).join(", "))} ${escapeHtml(e.note || "")}${e.createdAt ? ` <small>(nhập lúc ${escapeHtml(new Date(e.createdAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }))})</small>` : ""} <button type="button" class="mini-pill-btn" onclick="kgRemove('${escapeAttrJs(e.entryId)}')">Xóa</button>${e.type === "pay" ? "" : ` <button type="button" class="mini-pill-btn" onclick="kgEditPrice(this,'${escapeAttrJs(e.entryId)}')">Sửa giá</button>`}</div>`).join("");
+      kgEl("kgHistory").innerHTML = [...log].sort((x, y) => y.date.localeCompare(x.date)).map(e => `<div data-kg-line style="border-top:1px solid var(--border);padding:8px 0"><div style="display:flex;gap:8px;align-items:center"><div style="flex:1;min-width:0">${escapeHtml(e.date)} • ${e.type === "report" && e.items.every(i => !i.qty && !i.back) ? "Kiểm tồn" : label[e.type]} <b>${fmtVND(e.amount)}</b> ${escapeHtml(e.items.map(i => `${i.name} ×${i.qty}${i.back ? ` (trả ${i.back})` : ""}`).join(", "))} ${escapeHtml(e.note || "")}${e.createdAt ? ` <small>(nhập lúc ${escapeHtml(new Date(e.createdAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }))})</small>` : ""}</div>${e.type === "pay" ? "" : `<button type="button" class="tool-icon ico ico-edit" aria-label="Sửa giá" title="Sửa giá" onclick="kgEditPrice(this,'${escapeAttrJs(e.entryId)}')"></button>`}<button type="button" class="tool-icon ico ico-del danger" aria-label="Xóa ghi nhận" title="Xóa" onclick="kgRemove('${escapeAttrJs(e.entryId)}')"></button></div></div>`).join("");
       kgForm();
     }
     function kgForm() {
@@ -5894,7 +5894,7 @@ const menuWidth = Math.max(rect.width, menu.offsetWidth || 180);
     }
     // Mở / đóng các ô sửa giá ngay dưới ghi nhận trong lịch sử.
     function kgEditPrice(btn, id) {
-      const line = btn.parentNode, open = line.querySelector("[data-price-edit]");
+      const line = btn.closest("[data-kg-line]"), open = line.querySelector("[data-price-edit]");
       if (open) return open.remove();
       const entry = allConsignLog.find(e => e.entryId === id);
       if (!entry) return;
