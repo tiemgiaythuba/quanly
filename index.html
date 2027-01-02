@@ -12312,17 +12312,24 @@ function formatWaitCustomerLabel(w) {
 function renderWaitTool() {
   const groups = {};
   allWaitlist.filter(w => !String(w.status || "").startsWith("Đã báo")).forEach(w => (groups[w.productName || "Khác"] ||= []).push(w));
-  document.getElementById("toolBody").innerHTML = Object.entries(groups).map(([name, list]) => `<div ${TOOL_CARD}><strong>${escapeHtml(name)} · ${list.length} khách</strong>${list.map(w => {
-    const customerLabel = formatWaitCustomerLabel(w);
-    const contactLabel = [w.contactType, w.contactValue].filter(Boolean).join(": ");
-    return `
-    <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center">
-      <span style="flex:1">${customerLabel ? `<strong>${escapeHtml(customerLabel)}</strong> · ` : ""}${escapeHtml(contactLabel)}${w.note ? ` · ${escapeHtml(w.note)}` : ""}</span>
-          ${w.contactType === "Zalo" ? `<a class="btn btn-soft btn-sm" href="https://zalo.me/${encodeURIComponent(String(w.contactValue || "").replace(/\D/g, ""))}" target="_blank" rel="noopener">Mở Zalo</a>` : ""}
-      <button type="button" class="btn btn-soft btn-sm" onclick="copyWaitMessage('${escapeAttrJs(w.waitId)}')">Chép tin nhắn</button>
-      <button type="button" class="btn btn-primary btn-sm" onclick="markWaiter('${escapeAttrJs(w.waitId)}',this)">Đã báo</button>
-    </div>`;
-  }).join("")}</div>`).join("") || "Chưa có khách nào đang chờ.";
+  const inStock = list => allProducts.some(p => String(p.id) === String(list[0].productId) && Number(p.stock || 0) > 0);
+  // Mẫu đã có hàng lên đầu vì đó là việc cần làm ngay
+  const cards = Object.entries(groups).sort((a, b) => inStock(b[1]) - inStock(a[1])).map(([name, list]) => `
+    <section class="wait-card">
+      <header><strong>${escapeHtml(name)}</strong>${inStock(list) ? '<span class="wait-ready">Đã có hàng</span>' : ""}<span class="wait-num" aria-label="${list.length} khách">${list.length}</span></header>
+      ${list.map(w => {
+        const label = formatWaitCustomerLabel(w), phone = String(w.contactValue || ""), zalo = w.contactType === "Zalo";
+        const sub = [label ? phone : "", zalo ? "" : w.contactType, String(w.createdAt || "").slice(0, 5), w.note].filter(Boolean).join(" · ");
+        const id = escapeAttrJs(w.waitId);
+        return `<div class="wait-row">
+          <div class="wait-who"><b>${escapeHtml(label || phone)}</b><small>${escapeHtml(sub)}</small></div>
+          ${zalo ? `<a class="tool-icon ico ico-chat" href="https://zalo.me/${encodeURIComponent(phone.replace(/\D/g, ""))}" target="_blank" rel="noopener" title="Nhắn khách" aria-label="Nhắn khách">Nhắn khách</a>` : ""}
+          <button type="button" class="tool-icon ico ico-copy" title="Chép tin nhắn" aria-label="Chép tin nhắn" onclick="copyWaitMessage('${id}')">Chép tin nhắn</button>
+          <button type="button" class="tool-icon ico ico-check wait-done" title="Đánh dấu đã báo" aria-label="Đánh dấu đã báo" onclick="markWaiter('${id}',this)">Đã báo</button>
+        </div>`;
+      }).join("")}
+    </section>`).join("");
+  document.getElementById("toolBody").innerHTML = cards ? `<div class="wait-grid">${cards}</div>` : "Chưa có khách nào đang chờ.";
 }
 function copyWaitMessage(id) {
   const w = allWaitlist.find(x => String(x.waitId) === id);
@@ -14451,6 +14458,40 @@ html body .hd-search>kbd:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { borde
 html body #adminNavMenu>button:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { border-color:transparent !important; box-shadow:none !important; }
 /* Hàng bấm nằm sát trong thẻ không viền thêm */
 html body .card>.od-row:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_), html body .card .card-top>.od-row:not(#_):not(#_):not(#_):not(#_) { border-color:transparent !important; box-shadow:none !important; }
+</style>
+<style id="don-cho">
+.wait-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr)); gap:12px; align-items:start; }
+.wait-card { padding:4px 14px; border:1px solid rgba(var(--son-rgb),.15); border-radius:18px; background:var(--d90,rgba(255,255,255,.55)); }
+.wait-card header { display:flex; align-items:center; gap:8px; padding:10px 0; }
+.wait-card header strong { flex:1; min-width:0; }
+.wait-ready, .wait-num { flex:none; height:22px; padding:0 8px; border-radius:11px; font-size:11px; font-weight:700; line-height:22px; }
+.wait-ready { background:var(--accent-soft); color:var(--d6,#2E5A36); }
+.wait-num { min-width:22px; padding:0 6px; text-align:center; background:rgba(var(--son-rgb),.11); color:var(--son-d); }
+.wait-row { display:flex; align-items:center; gap:6px; padding:9px 0; border-top:1px solid rgba(var(--son-rgb),.12); }
+.wait-who { flex:1; min-width:0; overflow-wrap:anywhere; }
+.wait-who b, .wait-who small { display:block; }
+.wait-who small { margin-top:2px; color:var(--muted); font-size:12px; font-variant-numeric:tabular-nums; }
+.wait-row a.tool-icon { text-decoration:none; }
+.ico-chat { --i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M21%2011.5a8.5%208.5%200%200%201-12.5%207.5L3%2021l2-5.500A8.5%208.5%200%201%201%2021%2011.500z%27/%3E%3C/svg%3E"); }
+html body .wait-row .wait-done.tool-icon:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { background:var(--son)!important; color:#fff!important; border-color:transparent!important; }
+</style>
+<style id="mot-net-vien">
+/* Một chuẩn viền: một nét mảnh đều bốn cạnh, không viền trắng chồng vòng ngoài, bóng rất nhẹ */
+:root { --net:rgba(var(--son-rgb),.15); --rim:1px solid var(--net); --halo:0 1px 4px rgba(72,45,32,.05); }
+html body :is(.card,.ord-panel,.packing-panel,.warehouse-stock-summary,.warehouse-stock-summary-group,#ordTiles>button,#kgCards>button:not(.active),.admin-reminder-item,.admin-note-item,.cs>div,.hl,.paste-helper,.packing-empty,.packing-select-row,.product-pack-toggle,.od-row,#custToolList>details,.deposit-box,#qoTotalsSummary,.modal-card div[style*="border:1px solid"],.set-card div[style*="border:1px solid"]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { border:1px solid var(--net)!important; box-shadow:0 2px 10px rgba(72,45,32,.05)!important; }
+html body :is(.input,.textarea,.select,.tg-select-trigger,.btn-soft,.btn-danger,.hd-btn,#accountBtn,.hd-search,.hd-search>kbd,.mini-pill-btn,.tool-icon,#ordChips>button,#pfChips>button,.dt-proxy,.ov-range,.scope-switch,.filter-pills,.order-more-btn,#apiActivity):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { border:1px solid var(--net)!important; box-shadow:0 1px 4px rgba(72,45,32,.05)!important; }
+html body :is(.topbar,#adminNavMenu,#adminNotesToggle,#quickOrderFab,div.toast:not([data-kind="error"])):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { border:1px solid var(--net)!important; box-shadow:0 4px 14px rgba(46,41,35,.08)!important; }
+html body :is(.modal-card,.admin-reminders-card,.tg-select-menu,.order-more-menu,.cat-menu,.admin-notes-panel,.dt-card,#bellMenu,#accountMenu,.lg-panel-bg):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { border:1px solid var(--net)!important; box-shadow:0 12px 32px rgba(46,41,35,.14)!important; }
+html body :is(.btn-primary,.btn-accent,.btn-danger-confirm):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { border-color:transparent!important; background-origin:border-box!important; box-shadow:0 2px 8px rgba(var(--son-rgb),.22)!important; }
+/* Trạng thái đang chọn, đang nhập, cảnh báo vẫn giữ viền màu; dòng nằm trong thẻ không viền thêm */
+html body :is(#ordChips,#pfChips)>button.active:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_), html body #kgCards>button.active:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_),
+html body :is(.input,.textarea):focus:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_), html body .tg-select.open>.tg-select-trigger:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { border-color:var(--son)!important; }
+html body :is(.input,.textarea):focus:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { box-shadow:0 0 0 3px rgba(var(--son-rgb),.14)!important; }
+html body .admin-note-item.overdue:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { border-color:var(--d107,#E7B7A8)!important; }
+html body .card .od-row:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { border-color:transparent!important; box-shadow:none!important; }
+html body :is(#tabSettings .set-card.open,.card.open .od-body,.admin-reminders-layer:not([hidden]) .admin-reminders-card):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { box-shadow:none!important; }
+/* Lớp phủ sau hộp thoại không được có khung quanh cả màn hình */
+html body .modal-backdrop:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { border:0!important; box-shadow:none!important; }
 </style>
 </body>
 </html>
