@@ -809,7 +809,7 @@ div.toast { bottom:calc(env(safe-area-inset-bottom, 0px) + 92px); }
 input[type="checkbox"], input[type="radio"] { accent-color:var(--son); }
 .topbar { transition:transform .25s ease; }
 .topbar.is-away { transform:translateY(-105%); }
-.topbar:focus-within { transform:none; }
+.topbar:has(:focus-visible) { transform:none; }
 .tg-select-menu, .order-more-menu, .admin-nav-menu, .cat-menu { background:var(--d117,rgba(255,252,247,.68)); -webkit-backdrop-filter:blur(14px) saturate(1.8); backdrop-filter:blur(14px) saturate(1.8); border:var(--rim); box-shadow:0 12px 32px var(--d118,rgba(107,60,45,.16)); }
 .modal-backdrop::before, .admin-notes-panel::before { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; border-radius:inherit; -webkit-backdrop-filter:blur(10px) saturate(1.6); backdrop-filter:blur(10px) saturate(1.6); }
 .modal-backdrop > :first-child, .admin-notes-panel { -webkit-backdrop-filter:none !important; backdrop-filter:none !important; background:var(--d119,rgba(255,252,247,.78)) !important; }
@@ -14419,6 +14419,24 @@ html body .admin-reminders-layer:not([hidden]) .admin-reminders-card { position:
 .qo-discount-pair { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
 html body .modal-scroll:has(.sticky-foot) { padding-bottom:0 !important; }
 html body .modal-scroll .sticky-foot { bottom:0 !important; margin:0 -18px !important; padding:18px 18px calc(14px + env(safe-area-inset-bottom)) !important; }
+</style>
+<style id="vien-dong-bo">
+/* Một chuẩn bo góc và viền (giống trang khách): cửa sổ 22, thẻ 18, menu và khung nhỏ 16, thanh chia đoạn bo tròn */
+html body :is(.modal-card,.admin-reminders-card,#tabSettings .set-card.open).modal-card,
+html body .admin-reminders-layer .admin-reminders-card,
+html body .ord-panel.ord-panel { border-radius:22px !important; }
+html body :is(.card,.packing-panel,.warehouse-stock-summary) { border-radius:18px !important; }
+html body :is(.tg-select-menu,.order-more-menu,.admin-nav-menu,.cat-menu,.dt-card,.paste-helper,.packing-empty,.product-pack-toggle,.warehouse-stock-summary-group,.hl,.od-row,#feedbackProductsPicker,.admin-qr-image) { border-radius:16px !important; }
+html body :is(.filter-pills,.ov-range,.scope-switch), html body :is(.filter-pills,.ov-range,.scope-switch) > * { border-radius:999px !important; }
+/* Viền trắng mảnh và một vòng rất nhạt, dùng biến màu để giao diện tối vẫn đúng */
+html body :is(.modal-card,.admin-reminders-card,.ord-panel,.card,.packing-panel,.warehouse-stock-summary,.warehouse-stock-summary-group,.paste-helper,.packing-empty,.product-pack-toggle,.admin-reminder-item,.hl,.od-row) { border:1px solid var(--d87,rgba(255,255,255,.9)) !important; }
+html body :is(.card,.ord-panel,.packing-panel,.warehouse-stock-summary,.admin-reminder-item) { box-shadow:0 0 0 1px var(--d176,rgba(46,41,35,.08)),0 6px 18px rgba(72,45,32,.06) !important; }
+html body .modal-card { box-shadow:0 0 0 1px var(--d176,rgba(46,41,35,.08)),0 14px 40px var(--d175,rgba(46,41,35,.18)) !important; }
+html body .hd-search { border-radius:999px !important; }
+html body .form-group, html body [style*="border-radius:14px"], html body #paperPackSection#paperPackSection, html body [style*="border-radius: 14px"], html body [style*="border-radius:10px"][style] { border-radius:16px !important; }
+/* Khung đã đưa lớp kính ra nền phía sau thì không đổ bóng thêm */
+html body :is(#tabSettings .set-card.open,.card.open .od-body,.admin-reminders-layer:not([hidden]) .admin-reminders-card) { box-shadow:none !important; }
+html body .lg-panel-bg { box-shadow:0 0 0 1px var(--d176,rgba(46,41,35,.08)),0 14px 36px var(--d175,rgba(46,41,35,.18)); }
 </style>
 </body>
 </html>
