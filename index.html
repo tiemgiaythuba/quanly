@@ -5787,7 +5787,7 @@ const menuWidth = Math.max(rect.width, menu.offsetWidth || 180);
       return null;
     }
     function kgRow(it, qtyHtml) {
-      return `<div data-kg data-key="${escapeHtml(it.key)}" data-name="${escapeHtml(it.name)}" style="display:grid;grid-template-columns:1fr ${qtyHtml.includes("data-back") ? "60px 60px" : "60px"} 90px;gap:6px;align-items:center;font-size:13px"><span>${escapeHtml(it.name)}${it.left ? ` (còn ${it.left})` : ""}</span>${qtyHtml}<input class="input" data-price-in type="number" min="0" aria-label="Giá ký gửi" value="${Number(kgLastPrice(it.key) ?? it.price)}"></div>`;
+      return `<div data-kg data-key="${escapeHtml(it.key)}" data-name="${escapeHtml(it.name)}" data-left="${Number(it.left || 0)}" style="display:grid;grid-template-columns:1fr ${qtyHtml.includes("data-back") ? "72px 60px" : "60px"} 90px;gap:6px;align-items:center;font-size:13px"><span>${escapeHtml(it.name)}${it.left ? ` (còn ${it.left})` : ""} <b data-sold></b></span>${qtyHtml}<input class="input" data-price-in type="number" min="0" aria-label="Giá ký gửi" value="${Number(kgLastPrice(it.key) ?? it.price)}"></div>`;
     }
     function kgStock(place) {
       const map = {};
@@ -5808,7 +5808,7 @@ const menuWidth = Math.max(rect.width, menu.offsetWidth || 180);
         `Đã gửi <b>${fmtVND(total("send"))}</b> • Đã bán <b>${fmtVND(due)}</b> • Đã nhận <b>${fmtVND(paid)}</b> • ${due >= paid ? "Còn phải thu" : "Nhận dư"} <b>${fmtVND(Math.abs(due - paid))}</b>` +
         kgStock(place).map(r => `<div style="border-top:1px solid var(--border);padding:4px 0">${escapeHtml(r.name)}: gửi ${r.sent}, bán ${r.sold}, trả ${r.back}, <b>${r.left ? "còn " + r.left : (r.sold === r.sent ? "bán hết" : "đã hết")}</b></div>`).join("");
       const label = { send: "Gửi", report: "Đã bán", pay: "Nhận tiền" };
-      kgEl("kgHistory").innerHTML = [...log].sort((x, y) => y.date.localeCompare(x.date)).map(e => `<div style="border-top:1px solid var(--border);padding:5px 0">${escapeHtml(e.date)} • ${label[e.type]} <b>${fmtVND(e.amount)}</b> ${escapeHtml(e.items.map(i => `${i.name} ×${i.qty}${i.back ? ` (trả ${i.back})` : ""}`).join(", "))} ${escapeHtml(e.note || "")} <button type="button" class="mini-pill-btn" onclick="kgRemove('${escapeAttrJs(e.entryId)}')">Xóa</button></div>`).join("");
+      kgEl("kgHistory").innerHTML = [...log].sort((x, y) => y.date.localeCompare(x.date)).map(e => `<div style="border-top:1px solid var(--border);padding:5px 0">${escapeHtml(e.date)} • ${e.type === "report" && e.items.every(i => !i.qty && !i.back) ? "Kiểm tồn" : label[e.type]} <b>${fmtVND(e.amount)}</b> ${escapeHtml(e.items.map(i => `${i.name} ×${i.qty}${i.back ? ` (trả ${i.back})` : ""}`).join(", "))} ${escapeHtml(e.note || "")}${e.createdAt ? ` <small>(nhập lúc ${escapeHtml(new Date(e.createdAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }))})</small>` : ""} <button type="button" class="mini-pill-btn" onclick="kgRemove('${escapeAttrJs(e.entryId)}')">Xóa</button></div>`).join("");
       kgForm();
     }
     function kgForm() {
@@ -5820,11 +5820,20 @@ const menuWidth = Math.max(rect.width, menu.offsetWidth || 180);
         box.innerHTML = `<select id="kgOrder" class="select" onchange="kgOrderRows()">${allOrders.filter(o => isConsignmentOrder(o) && o.status !== "Đã hủy" && !used.has(String(o.orderId)) && [kgName(), ""].includes(kgPlaceOf(o))).map(o => `<option value="${escapeHtml(o.orderId)}">#${escapeHtml(o.orderId)} • ${escapeHtml(o.customerName || "")} • ${escapeHtml(o.createdAt || "")}</option>`).join("")}</select><div id="kgOrderRows" style="display:grid;gap:6px"></div>`;
         kgOrderRows();
       } else if (type === "report") {
-        box.innerHTML = kgStock(kgName()).filter(r => r.left > 0).map(r => kgRow(r, `<input class="input" data-qty type="number" min="0" placeholder="Bán"><input class="input" data-back type="number" min="0" placeholder="Trả">`)).join("") || "Địa điểm này chưa có hàng đang gửi.";
+        box.innerHTML = kgStock(kgName()).filter(r => r.left > 0).map(r => kgRow(r, `<input class="input" data-remain type="number" min="0" placeholder="Tồn" aria-label="Số còn tồn" oninput="kgShowSold(this.parentNode)"><input class="input" data-back type="number" min="0" placeholder="Trả" oninput="kgShowSold(this.parentNode)">`)).join("") || "Địa điểm này chưa có hàng đang gửi.";
       } else {
         box.innerHTML = `<button type="button" class="btn btn-soft btn-sm" onclick="kgAddRow()">Thêm mặt hàng</button>`;
         kgAddRow();
       }
+    }
+    // Số bán = đang còn trên sổ - tồn đếm được - số trả. Ô tồn để trống thì không tính bán.
+    function kgSold(row) {
+      const remain = row.querySelector('[data-remain]').value;
+      return remain === '' ? 0 : Number(row.dataset.left) - Number(remain) - Number(row.querySelector('[data-back]').value || 0);
+    }
+    function kgShowSold(row) {
+      const sold = kgSold(row), filled = row.querySelector('[data-remain]').value !== '';
+      row.querySelector('[data-sold]').textContent = !filled ? '' : sold < 0 ? '→ tồn + trả vượt số còn' : `→ bán ${sold}`;
     }
     function kgOrderRows() {
       const order = allOrders.find(o => String(o.orderId) === kgEl("kgOrder").value);
@@ -5876,9 +5885,11 @@ const menuWidth = Math.max(rect.width, menu.offsetWidth || 180);
         items = rows.map(row => {
           const opt = row.querySelector("select")?.selectedOptions[0];
           const d = opt ? { key: opt.value, name: opt.dataset.name } : row.dataset;
-          return { key: d.key, name: d.name, price: Number(row.querySelector("[data-price-in]").value), qty: Number(row.querySelector("[data-qty]").value), back: Number(row.querySelector("[data-back]")?.value || 0) };
-        }).filter(it => it.key && (it.qty || it.back));
+          return { key: d.key, name: d.name, price: Number(row.querySelector("[data-price-in]").value), qty: row.querySelector("[data-remain]") ? kgSold(row) : Number(row.querySelector("[data-qty]").value), back: Number(row.querySelector("[data-back]")?.value || 0), counted: Boolean(row.querySelector("[data-remain]")?.value) };
+        }).filter(it => it.key && (it.qty || it.back || it.counted));
+        if (items.some(it => it.qty < 0)) return showToast("Có mặt hàng tồn + trả nhiều hơn số đang gửi.");
       }
+      if (type === "report" && !items.length) return showToast("Chưa nhập số tồn hoặc số trả.");
       kgSend({ entry: { place: kgName(), type, date: kgEl("kgDate").value, note: kgEl("kgNote").value, items, orderId, amount: Number(kgEl("kgAmount")?.value || 0) } }, "Đã lưu ký gửi");
     }
     async function kgRemove(id) {
