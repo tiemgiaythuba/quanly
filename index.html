@@ -14536,7 +14536,8 @@ html body .modal-backdrop:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_
       const r=await callApi({action:'save_settings',shopUi:{homeSlides:picks}});
       if(!r||r.ok===false)throw new Error(r?.error);
       dirty=false;saved=null;await loadAllData(true);
-      showToast(saved&&JSON.stringify(saved.map(x=>x.u))===want?'Đã lưu ảnh trang chủ':'Máy chủ chưa giữ danh sách ảnh, cần sửa code.gs');
+      if(saved&&JSON.stringify(saved.map(x=>x.u))===want){window.closeSettingWindow?.();showToast('Đã lưu ảnh trang chủ');}
+      else{dirty=true;draw();showToast('Máy chủ chưa giữ danh sách ảnh, cần sửa code.gs');}
     }catch(e){showToast(e.message||'Chưa lưu được, thử lại nhé');}
   };
 })();
